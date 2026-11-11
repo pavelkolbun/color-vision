@@ -36,7 +36,7 @@ export const Header: React.FC = () => {
     wishlist,
     currentUser,
     isLoggedIn,
-    logoutUser,
+    setIsLogoutConfirmOpen,
     setIsAuthModalOpen,
     unreadNotificationsCount,
     notifications,
@@ -638,11 +638,11 @@ export const Header: React.FC = () => {
                     <button
                       onClick={() => {
                         setIsUserMenuOpen(false);
-                        logoutUser();
+                        setIsLogoutConfirmOpen(true);
                       }}
-                      className="flex h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-600 shadow-xs transition-all hover:bg-rose-100"
+                      className="flex h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-btn bg-purple-600 px-3 text-xs font-extrabold whitespace-nowrap text-white transition-colors hover:bg-purple-700 sm:text-sm"
                     >
-                      <LogOut className="h-4 w-4" />
+                      <LogOut className="h-4 w-4 shrink-0" />
                       <span>Выйти из аккаунта</span>
                     </button>
                   </div>

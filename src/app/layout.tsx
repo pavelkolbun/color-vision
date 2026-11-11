@@ -7,6 +7,7 @@ import { MobileBottomNav } from '../components/MobileBottomNav';
 import { StoryModal } from '../components/StoryModal';
 import { CartCheckoutModal } from '../components/CartCheckoutModal';
 import { AuthModal } from '../components/AuthModal';
+import { LogoutConfirmModal } from '../components/LogoutConfirmModal';
 import './globals.css';
 
 const jakarta = Plus_Jakarta_Sans({
@@ -65,6 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <StoryModal />
             <CartCheckoutModal />
             <AuthModal />
+            <LogoutConfirmModal />
           </div>
         </AppProvider>
       </body>

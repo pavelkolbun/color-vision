@@ -111,6 +111,8 @@ interface AppContextType {
     marketingConsent?: boolean,
   ) => void;
   logoutUser: () => void;
+  isLogoutConfirmOpen: boolean;
+  setIsLogoutConfirmOpen: (open: boolean) => void;
   updateUserProfile: (data: Partial<User>) => void;
   deleteUserAccount: () => void;
 
@@ -435,7 +437,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast(`Добро пожаловать, ${user.name}!`);
   };
 
+  const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
+
   const logoutUser = () => {
+    setIsLogoutConfirmOpen(false);
     setIsLoggedIn(false);
     setIsCartOpenRaw(false);
     if (activeTab === 'profile' || activeTab === 'favorites' || activeTab === 'wishlist' || activeTab === 'orders') {
@@ -714,6 +719,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setIsAuthModalOpen,
         loginUser,
         logoutUser,
+        isLogoutConfirmOpen,
+        setIsLogoutConfirmOpen,
         updateUserProfile,
         deleteUserAccount,
         orders,

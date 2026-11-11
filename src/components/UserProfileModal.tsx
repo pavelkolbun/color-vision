@@ -30,7 +30,7 @@ export const UserProfileModal: React.FC = () => {
     setIsAuthModalOpen,
     updateUserProfile,
     deleteUserAccount,
-    logoutUser,
+    setIsLogoutConfirmOpen,
     orders,
     favorites,
     wishlist,
@@ -174,8 +174,6 @@ export const UserProfileModal: React.FC = () => {
                 )}
                 <span>•</span>
                 <span>{currentUser.email}</span>
-                <span>•</span>
-                <span className="font-mono text-[11px] text-slate-400">ID: {currentUser.id}</span>
               </div>
             </div>
           </div>
@@ -192,17 +190,17 @@ export const UserProfileModal: React.FC = () => {
 
             <button
               onClick={() => setIsEditing(!isEditing)}
-              className="h-btn cursor-pointer rounded-xl bg-slate-100 px-4 text-xs font-bold text-slate-800 transition-colors hover:bg-slate-200"
+              className="h-btn cursor-pointer rounded-btn bg-slate-100 px-4 text-xs font-extrabold whitespace-nowrap text-slate-700 transition-colors hover:bg-slate-200 sm:text-sm"
             >
               {isEditing ? 'Отмена' : 'Редактировать'}
             </button>
 
             <button
-              onClick={logoutUser}
-              className="flex h-btn cursor-pointer items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 text-xs font-bold text-rose-600 shadow-xs transition-all hover:bg-rose-100"
+              onClick={() => setIsLogoutConfirmOpen(true)}
+              className="flex h-btn cursor-pointer items-center gap-2 rounded-btn bg-purple-600 px-4 text-xs font-extrabold whitespace-nowrap text-white transition-colors hover:bg-purple-700 sm:text-sm"
               title="Выйти из учетной записи"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-4 w-4 shrink-0" />
               <span>Выйти из аккаунта</span>
             </button>
           </div>
@@ -779,10 +777,10 @@ export const UserProfileModal: React.FC = () => {
           {/* Account Actions */}
           <div className="flex items-center justify-between border-t border-slate-100 pt-6">
             <button
-              onClick={logoutUser}
-              className="flex h-btn cursor-pointer items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 text-xs font-bold text-rose-600 shadow-xs transition-all hover:bg-rose-100"
+              onClick={() => setIsLogoutConfirmOpen(true)}
+              className="flex h-btn cursor-pointer items-center gap-2 rounded-btn bg-purple-600 px-4 text-xs font-extrabold whitespace-nowrap text-white transition-colors hover:bg-purple-700 sm:text-sm"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-4 w-4 shrink-0" />
               <span>Выйти из аккаунта</span>
             </button>
 
