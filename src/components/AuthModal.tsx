@@ -3,17 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import confetti from 'canvas-confetti';
-import {
-  X,
-  Phone,
-  ArrowRight,
-  AlertCircle,
-  CheckCircle2,
-  Lock,
-  Gift,
-  ArrowLeft,
-  Sparkles,
-} from 'lucide-react';
+import { X, Phone, ArrowRight, AlertCircle, CheckCircle2, Lock, Gift, ArrowLeft, Sparkles } from 'lucide-react';
 
 export const AuthModal: React.FC = () => {
   const { isAuthModalOpen, setIsAuthModalOpen, loginUser, showToast } = useApp();
@@ -124,7 +114,7 @@ export const AuthModal: React.FC = () => {
         birthDate: birthDate.trim(),
         name: `${firstName.trim()} ${lastName.trim()}`,
       },
-      consentMarketing
+      consentMarketing,
     );
 
     confetti({ particleCount: 60, spread: 70, origin: { y: 0.5 } });
@@ -160,60 +150,58 @@ export const AuthModal: React.FC = () => {
       {/* Backdrop overlay */}
       <div
         onClick={handleClose}
-        className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity duration-300 animate-in fade-in cursor-pointer"
+        className="animate-in fade-in fixed inset-0 cursor-pointer bg-black/60 backdrop-blur-xs transition-opacity duration-300"
       />
 
       {/* Slide-over panel container on the right */}
-      <div className="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10 z-50 pointer-events-none">
-        <div className="w-screen max-w-md sm:max-w-lg bg-white border-l border-slate-200 shadow-2xl flex flex-col h-full overflow-hidden animate-in slide-in-from-right duration-300 ease-out pointer-events-auto">
+      <div className="pointer-events-none fixed inset-y-0 right-0 z-50 flex max-w-full pl-6 sm:pl-10">
+        <div className="animate-in slide-in-from-right pointer-events-auto flex h-full w-screen max-w-md flex-col overflow-hidden border-l border-slate-200 bg-white shadow-2xl duration-300 ease-out sm:max-w-lg">
           {/* Drawer Header */}
-          <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between flex-shrink-0 bg-slate-50/80">
+          <div className="flex flex-shrink-0 items-center justify-between border-b border-slate-200 bg-slate-50/80 p-4 sm:p-5">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold shadow-xs">
-                <Lock className="w-5 h-5" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-purple-100 font-bold text-purple-700 shadow-xs sm:h-10 sm:w-10">
+                <Lock className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="text-base sm:text-lg font-bold font-display text-slate-900">
+                <h2 className="font-display text-base font-bold text-slate-900 sm:text-lg">
                   {step === 'profile_details'
                     ? 'Завершение регистрации'
                     : authMode === 'register'
-                    ? 'Регистрация в CVL Club'
-                    : 'Вход в аккаунт'}
+                      ? 'Регистрация в CVL Club'
+                      : 'Вход в аккаунт'}
                 </h2>
                 <div className="text-[11px] text-slate-500">
                   {step === 'profile_details'
                     ? 'Шаг 2 из 2: Заполните обязательные данные'
                     : step === 'otp'
-                    ? `Код подтверждения на ${fullPhone}`
-                    : 'Быстрый вход по номеру телефона без паролей'}
+                      ? `Код подтверждения на ${fullPhone}`
+                      : 'Быстрый вход по номеру телефона без паролей'}
                 </div>
               </div>
             </div>
 
             <button
               onClick={handleClose}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-700 flex items-center justify-center transition-colors cursor-pointer"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-slate-200/80 text-slate-700 transition-colors hover:bg-slate-300 sm:h-9 sm:w-9"
               title="Закрыть панель"
             >
-              <X className="w-4 h-4 sm:w-5 sm:h-5" />
+              <X className="h-4 w-4 sm:h-5 sm:w-5" />
             </button>
           </div>
 
           {/* Drawer Body (Scrollable) */}
-          <div className="p-5 sm:p-7 overflow-y-auto space-y-6 flex-1">
+          <div className="flex-1 space-y-6 overflow-y-auto p-5 sm:p-7">
             {/* Mode Switcher Tabs */}
             {step === 'phone' && (
-              <div className="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 border border-slate-200">
+              <div className="grid grid-cols-2 rounded-2xl border border-slate-200 bg-slate-100 p-1">
                 <button
                   type="button"
                   onClick={() => {
                     setAuthMode('login');
                     setOtpError(null);
                   }}
-                  className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    authMode === 'login'
-                      ? 'bg-purple-600 text-white shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                  className={`cursor-pointer rounded-xl py-2 text-xs font-bold transition-all ${
+                    authMode === 'login' ? 'bg-purple-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   Вход
@@ -224,7 +212,7 @@ export const AuthModal: React.FC = () => {
                     setAuthMode('register');
                     setOtpError(null);
                   }}
-                  className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  className={`cursor-pointer rounded-xl py-2 text-xs font-bold transition-all ${
                     authMode === 'register'
                       ? 'bg-purple-600 text-white shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
@@ -237,11 +225,11 @@ export const AuthModal: React.FC = () => {
 
             {/* Loyalty bonus promo banner during registration */}
             {authMode === 'register' && step !== 'profile_details' && (
-              <div className="p-3.5 rounded-2xl bg-gradient-to-r from-purple-50 via-indigo-50/60 to-white border border-purple-200 flex items-center gap-3 shadow-xs">
-                <Gift className="w-6 h-6 text-purple-600 flex-shrink-0" />
+              <div className="flex items-center gap-3 rounded-2xl border border-purple-200 bg-gradient-to-r from-purple-50 via-indigo-50/60 to-white p-3.5 shadow-xs">
+                <Gift className="h-6 w-6 flex-shrink-0 text-purple-600" />
                 <div className="text-xs">
-                  <span className="font-bold text-slate-900 block">+500 приветственных бонусов</span>
-                  <span className="text-slate-600 text-[11px]">
+                  <span className="block font-bold text-slate-900">+500 приветственных бонусов</span>
+                  <span className="text-[11px] text-slate-600">
                     Начислим сразу после завершения регистрации на ваш баланс!
                   </span>
                 </div>
@@ -252,14 +240,14 @@ export const AuthModal: React.FC = () => {
             {step === 'phone' && (
               <form onSubmit={handleRequestOtp} className="space-y-4">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                  <label className="mb-1.5 block text-xs font-bold text-slate-700">
                     Номер телефона <span className="text-rose-500">*</span>
                   </label>
                   <div className="flex gap-2">
                     <select
                       value={countryCode}
                       onChange={(e) => setCountryCode(e.target.value)}
-                      className="bg-slate-50 text-slate-900 text-xs font-mono px-3 py-3 rounded-xl border border-slate-200 outline-none cursor-pointer"
+                      className="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 font-mono text-xs text-slate-900 outline-none"
                     >
                       <option value="+7">🇷🇺 +7</option>
                       <option value="+375">🇧🇾 +375</option>
@@ -275,20 +263,20 @@ export const AuthModal: React.FC = () => {
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
                       placeholder="(999) 123-45-67"
-                      className="flex-1 bg-slate-50 text-slate-900 text-sm font-mono px-4 py-3 rounded-xl border border-slate-200 focus:border-purple-600 focus:bg-white outline-none"
+                      className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-mono text-sm text-slate-900 outline-none focus:border-purple-600 focus:bg-white"
                     />
                   </div>
                 </div>
 
                 {/* Checkboxes */}
                 <div className="space-y-3 pt-2 text-xs">
-                  <label className="flex items-start gap-2.5 cursor-pointer text-slate-700">
+                  <label className="flex cursor-pointer items-start gap-2.5 text-slate-700">
                     <input
                       type="checkbox"
                       required
                       checked={consentGdpr}
                       onChange={(e) => setConsentGdpr(e.target.checked)}
-                      className="mt-0.5 w-4 h-4 accent-purple-600 rounded cursor-pointer"
+                      className="mt-0.5 h-4 w-4 cursor-pointer rounded accent-purple-600"
                     />
                     <span className="leading-snug">
                       Я даю{' '}
@@ -301,7 +289,7 @@ export const AuthModal: React.FC = () => {
                               'Пользователь свободно, своей волей и в своем интересе дает бессрочное согласие бренду Color Vision of Life на обработку персональных данных (номер телефона, имя, фамилия, дата рождения, email, сведения о заказах) в соответствии с ФЗ № 152-ФЗ.',
                           })
                         }
-                        className="text-purple-600 underline font-semibold"
+                        className="font-semibold text-purple-600 underline"
                       >
                         согласие на обработку персональных данных
                       </button>
@@ -309,21 +297,21 @@ export const AuthModal: React.FC = () => {
                     </span>
                   </label>
 
-                  <label className="flex items-start gap-2.5 cursor-pointer text-slate-500">
+                  <label className="flex cursor-pointer items-start gap-2.5 text-slate-500">
                     <input
                       type="checkbox"
                       checked={consentMarketing}
                       onChange={(e) => setConsentMarketing(e.target.checked)}
-                      className="mt-0.5 w-4 h-4 accent-purple-600 rounded cursor-pointer"
+                      className="mt-0.5 h-4 w-4 cursor-pointer rounded accent-purple-600"
                     />
-                    <span className="leading-snug text-[11px]">
+                    <span className="text-[11px] leading-snug">
                       Согласен получать персональные скидки, подарки к дню рождения и анонсы коллекций
                     </span>
                   </label>
                 </div>
 
                 {/* User agreement footnote */}
-                <div className="text-[11px] text-slate-400 leading-tight pt-1">
+                <div className="pt-1 text-[11px] leading-tight text-slate-400">
                   Нажимая кнопку «Получить код», вы принимаете условия{' '}
                   <button
                     type="button"
@@ -356,8 +344,8 @@ export const AuthModal: React.FC = () => {
                 </div>
 
                 {otpError && (
-                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 flex-shrink-0 text-rose-600" />
+                  <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+                    <AlertCircle className="h-4 w-4 flex-shrink-0 text-rose-600" />
                     <span>{otpError}</span>
                   </div>
                 )}
@@ -365,10 +353,10 @@ export const AuthModal: React.FC = () => {
                 <button
                   type="submit"
                   disabled={!phoneNumber.trim()}
-                  className="w-full py-3.5 px-6 rounded-2xl bg-purple-600 hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-extrabold text-sm tracking-wide transition-all shadow-lg shadow-purple-500/25 cursor-pointer flex items-center justify-center gap-2"
+                  className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 py-3.5 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400"
                 >
                   <span>Получить код в SMS</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="h-4 w-4" />
                 </button>
               </form>
             )}
@@ -379,16 +367,14 @@ export const AuthModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setStep('phone')}
-                  className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-purple-700 cursor-pointer font-medium"
+                  className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-purple-700"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <ArrowLeft className="h-3.5 w-3.5" />
                   <span>Вернуться к вводу номера</span>
                 </button>
 
-                <div className="space-y-2 text-center pt-2">
-                  <label className="text-xs text-slate-600 block">
-                    Введите 5-значный код из SMS для {fullPhone}
-                  </label>
+                <div className="space-y-2 pt-2 text-center">
+                  <label className="block text-xs text-slate-600">Введите 5-значный код из SMS для {fullPhone}</label>
 
                   <input
                     type="text"
@@ -400,10 +386,10 @@ export const AuthModal: React.FC = () => {
                       setOtpError(null);
                     }}
                     placeholder="12345"
-                    className="w-full text-center tracking-[0.4em] text-2xl font-mono font-black py-3.5 px-4 bg-slate-50 text-slate-900 rounded-2xl border-2 border-slate-200 focus:border-purple-600 focus:bg-white outline-none transition-all"
+                    className="w-full rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 py-3.5 text-center font-mono text-2xl font-black tracking-[0.4em] text-slate-900 transition-all outline-none focus:border-purple-600 focus:bg-white"
                   />
 
-                  <div className="text-xs text-slate-500 flex items-center justify-between px-1 pt-1">
+                  <div className="flex items-center justify-between px-1 pt-1 text-xs text-slate-500">
                     <span className="text-[11px] text-slate-400">Тест: 12345</span>
 
                     <div>
@@ -413,7 +399,7 @@ export const AuthModal: React.FC = () => {
                         <button
                           type="button"
                           onClick={handleResendOtp}
-                          className="text-purple-600 font-bold hover:underline cursor-pointer"
+                          className="cursor-pointer font-bold text-purple-600 hover:underline"
                         >
                           Отправить повторно
                         </button>
@@ -423,8 +409,8 @@ export const AuthModal: React.FC = () => {
                 </div>
 
                 {otpError && (
-                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs text-center flex items-center justify-center gap-2">
-                    <AlertCircle className="w-4 h-4 flex-shrink-0 text-rose-600" />
+                  <div className="flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-center text-xs text-rose-700">
+                    <AlertCircle className="h-4 w-4 flex-shrink-0 text-rose-600" />
                     <span>{otpError}</span>
                   </div>
                 )}
@@ -432,7 +418,7 @@ export const AuthModal: React.FC = () => {
                 <button
                   type="submit"
                   disabled={otpCode.length !== 5}
-                  className="w-full py-3.5 px-6 rounded-2xl bg-purple-600 hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-extrabold text-sm tracking-wide transition-all shadow-lg shadow-purple-500/25 cursor-pointer"
+                  className="w-full cursor-pointer rounded-2xl bg-purple-600 px-6 py-3.5 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400"
                 >
                   {authMode === 'register' ? 'Подтвердить и продолжить' : 'Подтвердить и войти'}
                 </button>
@@ -442,9 +428,9 @@ export const AuthModal: React.FC = () => {
             {/* ================= STEP 3: REGISTRATION MANDATORY DETAILS ================= */}
             {step === 'profile_details' && (
               <form onSubmit={handleCompleteRegistration} className="space-y-4">
-                <div className="p-3.5 rounded-2xl bg-purple-50 border border-purple-200 text-xs space-y-1">
-                  <div className="font-bold text-slate-900 flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <div className="space-y-1 rounded-2xl border border-purple-200 bg-purple-50 p-3.5 text-xs">
+                  <div className="flex items-center gap-2 font-bold text-slate-900">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                     <span>Номер {fullPhone} подтвержден</span>
                   </div>
                   <p className="text-[11px] text-slate-600">
@@ -454,7 +440,7 @@ export const AuthModal: React.FC = () => {
 
                 {/* First Name (Mandatory) */}
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                  <label className="mb-1 block text-xs font-bold text-slate-700">
                     Имя <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
@@ -468,14 +454,14 @@ export const AuthModal: React.FC = () => {
                         setDetailsError(null);
                       }}
                       placeholder="Александра"
-                      className="w-full bg-slate-50 text-slate-900 text-xs sm:text-sm px-4 py-3 rounded-xl border border-slate-200 focus:border-purple-600 focus:bg-white outline-none"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-900 outline-none focus:border-purple-600 focus:bg-white sm:text-sm"
                     />
                   </div>
                 </div>
 
                 {/* Last Name (Mandatory) */}
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                  <label className="mb-1 block text-xs font-bold text-slate-700">
                     Фамилия <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
@@ -488,14 +474,14 @@ export const AuthModal: React.FC = () => {
                         setDetailsError(null);
                       }}
                       placeholder="Волкова"
-                      className="w-full bg-slate-50 text-slate-900 text-xs sm:text-sm px-4 py-3 rounded-xl border border-slate-200 focus:border-purple-600 focus:bg-white outline-none"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-900 outline-none focus:border-purple-600 focus:bg-white sm:text-sm"
                     />
                   </div>
                 </div>
 
                 {/* Birth Date (Mandatory) */}
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                  <label className="mb-1 block text-xs font-bold text-slate-700">
                     Дата рождения <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
@@ -508,18 +494,18 @@ export const AuthModal: React.FC = () => {
                         setBirthDate(e.target.value);
                         setDetailsError(null);
                       }}
-                      className="w-full bg-slate-50 text-slate-900 text-xs sm:text-sm px-4 py-3 rounded-xl border border-slate-200 focus:border-purple-600 focus:bg-white outline-none"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-900 outline-none focus:border-purple-600 focus:bg-white sm:text-sm"
                     />
                   </div>
-                  <span className="text-[11px] text-amber-700 block mt-1 flex items-center gap-1 font-medium">
-                    <Gift className="w-3.5 h-3.5 text-amber-500" />
+                  <span className="mt-1 block flex items-center gap-1 text-[11px] font-medium text-amber-700">
+                    <Gift className="h-3.5 w-3.5 text-amber-500" />
                     <span>Дарим 1 000 бонусов в ваш день рождения на любую картину!</span>
                   </span>
                 </div>
 
                 {detailsError && (
-                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 flex-shrink-0 text-rose-600" />
+                  <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+                    <AlertCircle className="h-4 w-4 flex-shrink-0 text-rose-600" />
                     <span>{detailsError}</span>
                   </div>
                 )}
@@ -527,9 +513,9 @@ export const AuthModal: React.FC = () => {
                 <button
                   type="submit"
                   disabled={!firstName.trim() || !lastName.trim() || !birthDate.trim()}
-                  className="w-full py-3.5 px-6 rounded-2xl bg-purple-600 hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-extrabold text-sm tracking-wide transition-all shadow-lg shadow-purple-500/25 cursor-pointer flex items-center justify-center gap-2 mt-2"
+                  className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 py-3.5 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400"
                 >
-                  <Sparkles className="w-4 h-4 text-amber-300" />
+                  <Sparkles className="h-4 w-4 text-amber-300" />
                   <span>Завершить регистрацию (+500 бонусов)</span>
                 </button>
               </form>
@@ -540,20 +526,23 @@ export const AuthModal: React.FC = () => {
 
       {/* Legal Document View Modal */}
       {legalModalText && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-lg bg-white border border-slate-200 rounded-3xl p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+        <div className="animate-in fade-in fixed inset-0 z-60 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs duration-150">
+          <div className="w-full max-w-lg space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-2">
               <h4 className="text-sm font-bold text-slate-900">{legalModalText.title}</h4>
-              <button onClick={() => setLegalModalText(null)} className="text-slate-400 hover:text-slate-700 cursor-pointer">
-                <X className="w-4 h-4" />
+              <button
+                onClick={() => setLegalModalText(null)}
+                className="cursor-pointer text-slate-400 hover:text-slate-700"
+              >
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed max-h-64 overflow-y-auto pr-1">
+            <p className="max-h-64 overflow-y-auto pr-1 text-xs leading-relaxed text-slate-600">
               {legalModalText.content}
             </p>
             <button
               onClick={() => setLegalModalText(null)}
-              className="w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 cursor-pointer"
+              className="w-full cursor-pointer rounded-xl bg-slate-100 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-200"
             >
               Закрыть
             </button>

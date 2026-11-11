@@ -32,7 +32,18 @@ import {
   INITIAL_CAMPAIGNS,
 } from '../data/mockData';
 
-export type AppTab = 'catalog' | 'mosaic_studio' | 'ar_live' | 'news' | 'faq' | 'profile' | 'favorites' | 'wishlist' | 'orders' | 'gift_cards' | 'product';
+export type AppTab =
+  | 'catalog'
+  | 'mosaic_studio'
+  | 'ar_live'
+  | 'news'
+  | 'faq'
+  | 'profile'
+  | 'favorites'
+  | 'wishlist'
+  | 'orders'
+  | 'gift_cards'
+  | 'product';
 
 interface Toast {
   id: string;
@@ -98,7 +109,7 @@ interface AppContextType {
   loginUser: (
     phone: string,
     userDataOrName?: string | { name?: string; firstName?: string; lastName?: string; birthDate?: string },
-    marketingConsent?: boolean
+    marketingConsent?: boolean,
   ) => void;
   logoutUser: () => void;
   updateUserProfile: (data: Partial<User>) => void;
@@ -151,8 +162,17 @@ interface AppContextType {
   showToast: (message: string, type?: 'success' | 'error' | 'info') => void;
 
   // Interactive Stories Modal
-  activeStory: { id: string; title: string; image: string; text: string; actionText?: string; actionTab?: AppTab } | null;
-  setActiveStory: (story: { id: string; title: string; image: string; text: string; actionText?: string; actionTab?: AppTab } | null) => void;
+  activeStory: {
+    id: string;
+    title: string;
+    image: string;
+    text: string;
+    actionText?: string;
+    actionTab?: AppTab;
+  } | null;
+  setActiveStory: (
+    story: { id: string; title: string; image: string; text: string; actionText?: string; actionTab?: AppTab } | null,
+  ) => void;
 }
 
 const AppContext = createContext<AppContextType | null>(null);
@@ -230,7 +250,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [isGiftCardsOpen, setIsGiftCardsOpen] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const [activeStory, setActiveStory] = useState<{ id: string; title: string; image: string; text: string; actionText?: string; actionTab?: AppTab } | null>(null);
+  const [activeStory, setActiveStory] = useState<{
+    id: string;
+    title: string;
+    image: string;
+    text: string;
+    actionText?: string;
+    actionTab?: AppTab;
+  } | null>(null);
 
   // Toast helper
   const showToast = (message: string, type: 'success' | 'error' | 'info' = 'success') => {
@@ -246,11 +273,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     product: Product,
     subframe: SubframeOption = product.subframe,
     size: MosaicSize = product.size,
-    qty: number = 1
+    qty: number = 1,
   ) => {
     setCart((prev) => {
       const existingIndex = prev.findIndex(
-        (item) => item.product.id === product.id && item.selectedSubframe === subframe && item.selectedSize === size
+        (item) => item.product.id === product.id && item.selectedSubframe === subframe && item.selectedSize === size,
       );
       if (existingIndex > -1) {
         const next = [...prev];
@@ -265,23 +292,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const removeFromCart = (productId: string, subframe: SubframeOption, size: MosaicSize) => {
     setCart((prev) =>
       prev.filter(
-        (item) => !(item.product.id === productId && item.selectedSubframe === subframe && item.selectedSize === size)
-      )
+        (item) => !(item.product.id === productId && item.selectedSubframe === subframe && item.selectedSize === size),
+      ),
     );
     showToast('Товар удален из корзины', 'info');
   };
 
   const updateCartQuantity = (productId: string, subframe: SubframeOption, size: MosaicSize, delta: number) => {
-    setCart((prev) =>
-      prev
-        .map((item) => {
-          if (item.product.id === productId && item.selectedSubframe === subframe && item.selectedSize === size) {
-            const newQty = item.quantity + delta;
-            return newQty > 0 ? { ...item, quantity: newQty } : null;
-          }
-          return item;
-        })
-        .filter(Boolean) as CartItem[]
+    setCart(
+      (prev) =>
+        prev
+          .map((item) => {
+            if (item.product.id === productId && item.selectedSubframe === subframe && item.selectedSize === size) {
+              const newQty = item.quantity + delta;
+              return newQty > 0 ? { ...item, quantity: newQty } : null;
+            }
+            return item;
+          })
+          .filter(Boolean) as CartItem[],
     );
   };
 
@@ -342,7 +370,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const loginUser = (
     phone: string,
     userDataOrName?: string | { name?: string; firstName?: string; lastName?: string; birthDate?: string },
-    marketingConsent = true
+    marketingConsent = true,
   ) => {
     let resolvedName = currentUser?.name || 'Пользователь CVL';
     let resolvedFirstName: string | undefined = currentUser?.firstName;
@@ -493,10 +521,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const approveReview = (id: string) => {
     setReviews((prev) =>
       prev.map((r) =>
-        r.id === id
-          ? { ...r, status: 'одобрен', adminActionDate: new Date().toISOString(), adminName: 'Admin' }
-          : r
-      )
+        r.id === id ? { ...r, status: 'одобрен', adminActionDate: new Date().toISOString(), adminName: 'Admin' } : r,
+      ),
     );
     showToast('Отзыв опубликован');
   };
@@ -504,10 +530,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const rejectReview = (id: string, reason: string) => {
     setReviews((prev) =>
       prev.map((r) =>
-        r.id === id
-          ? { ...r, status: 'отклонен', rejectReason: reason, adminActionDate: new Date().toISOString() }
-          : r
-      )
+        r.id === id ? { ...r, status: 'отклонен', rejectReason: reason, adminActionDate: new Date().toISOString() } : r,
+      ),
     );
     showToast('Отзыв отклонен', 'info');
   };
@@ -591,7 +615,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           };
         }
         return c;
-      })
+      }),
     );
     if (success && currentUser) {
       updateUserProfile({
@@ -710,20 +734,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       {children}
 
       {/* Floating Toasts container */}
-      <div className="fixed bottom-20 md:bottom-6 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none">
+      <div className="pointer-events-none fixed right-4 bottom-20 z-50 flex max-w-sm flex-col gap-2 md:bottom-6">
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`pointer-events-auto px-4 py-3 rounded-2xl backdrop-blur-md shadow-xl border text-sm font-medium flex items-center gap-3 transition-all transform translate-y-0 ${
+            className={`pointer-events-auto flex translate-y-0 transform items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-medium shadow-xl backdrop-blur-md transition-all ${
               toast.type === 'error'
-                ? 'bg-rose-50 text-rose-800 border-rose-200'
+                ? 'border-rose-200 bg-rose-50 text-rose-800'
                 : toast.type === 'info'
-                ? 'bg-sky-50 text-sky-800 border-sky-200'
-                : 'bg-white/95 text-slate-900 border-purple-200 shadow-purple-500/10'
+                  ? 'border-sky-200 bg-sky-50 text-sky-800'
+                  : 'border-purple-200 bg-white/95 text-slate-900 shadow-purple-500/10'
             }`}
           >
             <div
-              className={`w-2 h-2 rounded-full ${
+              className={`h-2 w-2 rounded-full ${
                 toast.type === 'error' ? 'bg-rose-500' : toast.type === 'info' ? 'bg-sky-500' : 'bg-purple-600'
               }`}
             />

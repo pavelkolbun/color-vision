@@ -108,24 +108,23 @@ export const ARLiveModule: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 pb-20 space-y-8">
+    <div className="mx-auto w-full max-w-5xl space-y-8 px-4 py-8 pb-20 sm:px-6">
       {/* Header */}
-      <div className="text-center max-w-2xl mx-auto space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 border border-purple-200 text-xs font-semibold text-purple-700 uppercase tracking-wider">
-          <Sparkles className="w-3.5 h-3.5 text-purple-600" />
+      <div className="mx-auto max-w-2xl space-y-2 text-center">
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-purple-200 bg-purple-50 px-3 py-1 text-xs font-semibold tracking-wider text-purple-700 uppercase">
+          <Sparkles className="h-3.5 w-3.5 text-purple-600" />
           <span>Дополненная реальность (AR)</span>
         </div>
-        <h1 className="text-2xl sm:text-4xl font-black font-display text-slate-900">
-          Модуль «Оживи!»
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          Наведите камеру смартфона на собранную алмазную картину — приложение распознает изображение и воспроизведет живое видео прямо поверх полотна!
+        <h1 className="font-display text-2xl font-black text-slate-900 sm:text-4xl">Модуль «Оживи!»</h1>
+        <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
+          Наведите камеру смартфона на собранную алмазную картину — приложение распознает изображение и воспроизведет
+          живое видео прямо поверх полотна!
         </p>
       </div>
 
       {/* Main AR Viewport */}
-      <div className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-xl space-y-6">
-        <div className="relative aspect-[16/10] sm:aspect-[16/9] max-h-[520px] rounded-2xl overflow-hidden bg-black border border-slate-200 flex items-center justify-center">
+      <div className="space-y-6 rounded-3xl border border-slate-200 bg-white p-4 shadow-xl sm:p-6">
+        <div className="relative flex aspect-[16/10] max-h-[520px] items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-black sm:aspect-[16/9]">
           {/* Webcam background or Canvas image */}
           {isCameraActive ? (
             <video
@@ -133,18 +132,18 @@ export const ARLiveModule: React.FC = () => {
               autoPlay
               playsInline
               muted
-              className="absolute inset-0 w-full h-full object-cover"
+              className="absolute inset-0 h-full w-full object-cover"
             />
           ) : (
-            <div className="relative w-full h-full">
+            <div className="relative h-full w-full">
               <img
                 src={selectedSample.canvasImage}
                 alt={selectedSample.name}
-                className="w-full h-full object-cover filter brightness-95"
+                className="h-full w-full object-cover brightness-95 filter"
               />
               {/* Diamond facet shimmer */}
               <div
-                className="absolute inset-0 pointer-events-none opacity-25 mix-blend-overlay"
+                className="pointer-events-none absolute inset-0 opacity-25 mix-blend-overlay"
                 style={{
                   backgroundImage: 'radial-gradient(circle, #ffffff 20%, transparent 20%)',
                   backgroundSize: '8px 8px',
@@ -155,7 +154,7 @@ export const ARLiveModule: React.FC = () => {
 
           {/* AR Video Overlay when Locked */}
           {isLocked ? (
-            <div className="absolute inset-4 sm:inset-10 rounded-xl overflow-hidden border-2 border-purple-500 shadow-[0_0_50px_rgba(124,58,237,0.4)] animate-in zoom-in-95 duration-500">
+            <div className="animate-in zoom-in-95 absolute inset-4 overflow-hidden rounded-xl border-2 border-purple-500 shadow-[0_0_50px_rgba(124,58,237,0.4)] duration-500 sm:inset-10">
               <video
                 ref={videoRef}
                 src={selectedSample.videoUrl}
@@ -163,23 +162,23 @@ export const ARLiveModule: React.FC = () => {
                 loop
                 playsInline
                 muted={isMuted}
-                className="w-full h-full object-cover"
+                className="h-full w-full object-cover"
               />
 
               {/* Glowing Aura & Floating Jewels */}
-              <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-black/80 backdrop-blur-md text-[11px] font-bold text-purple-300 border border-purple-500/40 flex items-center gap-1.5 shadow-lg">
-                <span className="w-2 h-2 rounded-full bg-purple-400 animate-ping" />
+              <div className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full border border-purple-500/40 bg-black/80 px-3 py-1 text-[11px] font-bold text-purple-300 shadow-lg backdrop-blur-md">
+                <span className="h-2 w-2 animate-ping rounded-full bg-purple-400" />
                 <span>AR ЭФФЕКТ АКТИВЕН</span>
               </div>
 
               {/* Controls bar inside video */}
-              <div className="absolute bottom-3 right-3 flex items-center gap-2 z-20">
+              <div className="absolute right-3 bottom-3 z-20 flex items-center gap-2">
                 <button
                   onClick={() => setIsMuted(!isMuted)}
-                  className="p-2 rounded-full bg-black/75 hover:bg-black text-white backdrop-blur-md border border-white/20 cursor-pointer"
+                  className="cursor-pointer rounded-full border border-white/20 bg-black/75 p-2 text-white backdrop-blur-md hover:bg-black"
                   title={isMuted ? 'Включить звук' : 'Выключить звук'}
                 >
-                  {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-purple-400" />}
+                  {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4 text-purple-400" />}
                 </button>
               </div>
             </div>
@@ -187,19 +186,19 @@ export const ARLiveModule: React.FC = () => {
 
           {/* Scanning Reticle Overlay */}
           {isScanning && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 backdrop-blur-[2px] z-20">
-              <div className="relative w-48 h-48 sm:w-64 sm:h-64 border-2 border-purple-500 rounded-2xl animate-pulse flex items-center justify-center">
-                <div className="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-purple-500 -translate-x-1 -translate-y-1" />
-                <div className="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-purple-500 translate-x-1 -translate-y-1" />
-                <div className="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-purple-500 -translate-x-1 translate-y-1" />
-                <div className="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-purple-500 translate-x-1 -translate-y-1" />
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/40 backdrop-blur-[2px]">
+              <div className="relative flex h-48 w-48 animate-pulse items-center justify-center rounded-2xl border-2 border-purple-500 sm:h-64 sm:w-64">
+                <div className="absolute top-0 left-0 h-6 w-6 -translate-x-1 -translate-y-1 border-t-4 border-l-4 border-purple-500" />
+                <div className="absolute top-0 right-0 h-6 w-6 translate-x-1 -translate-y-1 border-t-4 border-r-4 border-purple-500" />
+                <div className="absolute bottom-0 left-0 h-6 w-6 -translate-x-1 translate-y-1 border-b-4 border-l-4 border-purple-500" />
+                <div className="absolute right-0 bottom-0 h-6 w-6 translate-x-1 -translate-y-1 border-r-4 border-b-4 border-purple-500" />
 
                 {/* Sweeping laser line */}
-                <div className="w-full h-0.5 bg-purple-400 shadow-[0_0_15px_#a855f7] animate-bounce" />
+                <div className="h-0.5 w-full animate-bounce bg-purple-400 shadow-[0_0_15px_#a855f7]" />
               </div>
 
-              <div className="mt-4 px-4 py-2 rounded-full bg-black/80 text-white text-xs font-bold tracking-wider uppercase flex items-center gap-2">
-                <Scan className="w-4 h-4 text-purple-400 animate-spin" />
+              <div className="mt-4 flex items-center gap-2 rounded-full bg-black/80 px-4 py-2 text-xs font-bold tracking-wider text-white uppercase">
+                <Scan className="h-4 w-4 animate-spin text-purple-400" />
                 <span>Распознаем маркер картины...</span>
               </div>
             </div>
@@ -207,11 +206,11 @@ export const ARLiveModule: React.FC = () => {
 
           {/* Initial State before scan */}
           {!isScanning && !isLocked && (
-            <div className="absolute inset-0 bg-black/50 backdrop-blur-[1px] flex flex-col items-center justify-center p-6 text-center space-y-4 z-10">
-              <div className="w-16 h-16 rounded-full bg-purple-600 text-white flex items-center justify-center shadow-xl shadow-purple-600/30 animate-bounce">
-                <Scan className="w-8 h-8" />
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center space-y-4 bg-black/50 p-6 text-center backdrop-blur-[1px]">
+              <div className="flex h-16 w-16 animate-bounce items-center justify-center rounded-full bg-purple-600 text-white shadow-xl shadow-purple-600/30">
+                <Scan className="h-8 w-8" />
               </div>
-              <div className="space-y-1 max-w-sm">
+              <div className="max-w-sm space-y-1">
                 <h3 className="text-lg font-bold text-white">Картина готова к распознаванию</h3>
                 <p className="text-xs text-neutral-200">
                   Нажмите кнопку ниже, чтобы запустить сканирование и воспроизвести оживление.
@@ -221,16 +220,16 @@ export const ARLiveModule: React.FC = () => {
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <button
                   onClick={startRecognitionScan}
-                  className="px-6 py-3 rounded-full bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs sm:text-sm tracking-wide shadow-xl shadow-purple-600/30 transition-all cursor-pointer flex items-center gap-2 active:scale-95"
+                  className="flex cursor-pointer items-center gap-2 rounded-full bg-purple-600 px-6 py-3 text-xs font-extrabold tracking-wide text-white shadow-xl shadow-purple-600/30 transition-all hover:bg-purple-700 active:scale-95 sm:text-sm"
                 >
-                  <Play className="w-4 h-4" />
+                  <Play className="h-4 w-4" />
                   <span>Распознать и оживить</span>
                 </button>
                 <button
                   onClick={handleStartRealCamera}
-                  className="px-5 py-3 rounded-full bg-white/20 hover:bg-white/30 text-white font-bold text-xs sm:text-sm tracking-wide border border-white/30 transition-all cursor-pointer flex items-center gap-2"
+                  className="flex cursor-pointer items-center gap-2 rounded-full border border-white/30 bg-white/20 px-5 py-3 text-xs font-bold tracking-wide text-white transition-all hover:bg-white/30 sm:text-sm"
                 >
-                  <Camera className="w-4 h-4 text-sky-300" />
+                  <Camera className="h-4 w-4 text-sky-300" />
                   <span>Включить камеру</span>
                 </button>
               </div>
@@ -239,13 +238,13 @@ export const ARLiveModule: React.FC = () => {
         </div>
 
         {/* Toolbar below viewport */}
-        <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
           <div className="space-y-0.5">
-            <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
               <span>{selectedSample.name}</span>
               {isLocked && (
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3" />
+                <span className="flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                  <CheckCircle2 className="h-3 w-3" />
                   Оживлено
                 </span>
               )}
@@ -257,9 +256,9 @@ export const ARLiveModule: React.FC = () => {
             {isLocked && (
               <button
                 onClick={handleResetScan}
-                className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-slate-200 px-4 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-300"
               >
-                <RotateCcw className="w-3.5 h-3.5 text-purple-600" />
+                <RotateCcw className="h-3.5 w-3.5 text-purple-600" />
                 <span>Сбросить AR</span>
               </button>
             )}
@@ -268,11 +267,11 @@ export const ARLiveModule: React.FC = () => {
 
         {/* Preset картины для выбора */}
         <div className="space-y-3">
-          <div className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center justify-between">
+          <div className="flex items-center justify-between text-xs font-bold tracking-wider text-slate-900 uppercase">
             <span>Выберите сюжет для примерки AR:</span>
-            <span className="text-slate-400 font-normal">или сканируйте QR с коробки</span>
+            <span className="font-normal text-slate-400">или сканируйте QR с коробки</span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {AR_SAMPLES.map((sample) => (
               <button
                 key={sample.id}
@@ -281,20 +280,20 @@ export const ARLiveModule: React.FC = () => {
                   setIsLocked(false);
                   setIsScanning(false);
                 }}
-                className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-3 ${
+                className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-3 text-left transition-all ${
                   selectedSample.id === sample.id
-                    ? 'bg-purple-50/60 border-purple-600 shadow-md ring-2 ring-purple-600/30'
-                    : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                    ? 'border-purple-600 bg-purple-50/60 shadow-md ring-2 ring-purple-600/30'
+                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
                 }`}
               >
                 <img
                   src={sample.canvasImage}
                   alt={sample.name}
-                  className="w-12 h-12 object-cover rounded-xl flex-shrink-0"
+                  className="h-12 w-12 flex-shrink-0 rounded-xl object-cover"
                 />
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-slate-900 truncate">{sample.name}</div>
-                  <div className="text-[10px] text-slate-500 truncate mt-0.5">{sample.description}</div>
+                  <div className="truncate text-xs font-bold text-slate-900">{sample.name}</div>
+                  <div className="mt-0.5 truncate text-[10px] text-slate-500">{sample.description}</div>
                 </div>
               </button>
             ))}

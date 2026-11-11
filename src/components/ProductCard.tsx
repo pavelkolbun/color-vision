@@ -23,32 +23,32 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
   const waitlisted = isWaitlisted(product.id);
 
   return (
-    <div className="group relative bg-white hover:bg-white rounded-2xl border border-slate-200/90 hover:border-purple-300 transition-all duration-300 flex flex-col justify-between overflow-hidden shadow-xs hover:shadow-xl hover:-translate-y-1 h-full">
+    <div className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-purple-300 hover:bg-white hover:shadow-xl">
       {/* Top Image Container */}
       <div
-        className="relative w-full aspect-[4/3] bg-slate-100 overflow-hidden cursor-pointer flex-shrink-0"
+        className="relative aspect-[4/3] w-full flex-shrink-0 cursor-pointer overflow-hidden bg-slate-100"
         onClick={() => openProductPage(product)}
       >
         <img
           src={product.images[activeImageIndex] || product.images[0]}
           alt={product.name}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           loading="lazy"
         />
 
         {/* Badges */}
-        <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 items-start z-10 pointer-events-none">
+        <div className="pointer-events-none absolute top-2.5 left-2.5 z-10 flex flex-col items-start gap-1">
           {product.badges?.map((badge) => (
             <span
               key={badge}
-              className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
+              className={`rounded-full px-2.5 py-0.5 text-[10px] font-black tracking-wider uppercase ${
                 badge.includes('-')
                   ? 'bg-rose-500 text-white shadow-sm'
                   : badge === 'Хит продаж'
-                  ? 'bg-purple-600 text-white shadow-md shadow-purple-500/25'
-                  : badge === 'Нет в наличии'
-                  ? 'bg-slate-200 text-slate-700 border border-slate-300'
-                  : 'bg-white/95 backdrop-blur-xs text-slate-800 border border-slate-200 shadow-sm'
+                    ? 'bg-purple-600 text-white shadow-md shadow-purple-500/25'
+                    : badge === 'Нет в наличии'
+                      ? 'border border-slate-300 bg-slate-200 text-slate-700'
+                      : 'border border-slate-200 bg-white/95 text-slate-800 shadow-sm backdrop-blur-xs'
               }`}
             >
               {badge}
@@ -57,46 +57,46 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
         </div>
 
         {/* Action icons: Favorite & Wishlist */}
-        <div className="absolute top-2.5 right-2.5 flex flex-col gap-1.5 z-10">
+        <div className="absolute top-2.5 right-2.5 z-10 flex flex-col gap-1.5">
           <button
             onClick={(e) => {
               e.stopPropagation();
               toggleFavorite(product.id);
             }}
-            className={`w-8 h-8 rounded-full backdrop-blur-md flex items-center justify-center transition-all active:scale-85 cursor-pointer shadow-sm ${
+            className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full shadow-sm backdrop-blur-md transition-all active:scale-85 ${
               favorite
                 ? 'bg-rose-500 text-white shadow-md'
-                : 'bg-white/90 text-slate-600 hover:text-rose-500 hover:bg-white'
+                : 'bg-white/90 text-slate-600 hover:bg-white hover:text-rose-500'
             }`}
             title="В избранное"
           >
-            <Heart className={`w-4 h-4 ${favorite ? 'fill-current' : ''}`} />
+            <Heart className={`h-4 w-4 ${favorite ? 'fill-current' : ''}`} />
           </button>
           <button
             onClick={(e) => {
               e.stopPropagation();
               toggleWishlist(product.id);
             }}
-            className={`w-8 h-8 rounded-full backdrop-blur-md flex items-center justify-center transition-all active:scale-85 cursor-pointer shadow-sm ${
+            className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full shadow-sm backdrop-blur-md transition-all active:scale-85 ${
               wishlisted
                 ? 'bg-purple-600 text-white shadow-md'
-                : 'bg-white/90 text-slate-600 hover:text-purple-600 hover:bg-white'
+                : 'bg-white/90 text-slate-600 hover:bg-white hover:text-purple-600'
             }`}
             title="В вишлист"
           >
-            <Bookmark className={`w-4 h-4 ${wishlisted ? 'fill-current' : ''}`} />
+            <Bookmark className={`h-4 w-4 ${wishlisted ? 'fill-current' : ''}`} />
           </button>
         </div>
 
         {/* Thumbnail Dots on hover if multiple images */}
         {product.images.length > 1 && (
-          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1 z-10">
+          <div className="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1">
             {product.images.map((_, idx) => (
               <span
                 key={idx}
                 onMouseEnter={() => setActiveImageIndex(idx)}
-                className={`w-1.5 h-1.5 rounded-full transition-all ${
-                  activeImageIndex === idx ? 'w-3.5 bg-purple-600' : 'bg-white/80 border border-slate-300'
+                className={`h-1.5 w-1.5 rounded-full transition-all ${
+                  activeImageIndex === idx ? 'w-3.5 bg-purple-600' : 'border border-slate-300 bg-white/80'
                 }`}
               />
             ))}
@@ -105,23 +105,23 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
       </div>
 
       {/* Card Info Details */}
-      <div className="p-4 flex flex-col flex-1 justify-between gap-3">
+      <div className="flex flex-1 flex-col justify-between gap-3 p-4">
         <div className="space-y-1.5">
           {/* Attributes tags */}
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-medium">
-            <span className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700">
+          <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+            <span className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-slate-700">
               {product.size}
             </span>
             <span>•</span>
             <span className="truncate">{product.subframe}</span>
             <span>•</span>
-            <span className="text-purple-700 font-bold font-mono">{product.colorCount} цветов</span>
+            <span className="font-mono font-bold text-purple-700">{product.colorCount} цветов</span>
           </div>
 
           {/* Product Name */}
           <h3
             onClick={() => openProductPage(product)}
-            className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-purple-700 transition-colors line-clamp-2 cursor-pointer leading-snug"
+            className="line-clamp-2 cursor-pointer text-xs leading-snug font-bold text-slate-900 transition-colors group-hover:text-purple-700 sm:text-sm"
           >
             {product.name}
           </h3>
@@ -129,24 +129,24 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
           {/* Rating */}
           <div className="flex items-center gap-1.5 text-xs text-slate-500">
             <div className="flex items-center text-amber-500">
-              <Star className="w-3.5 h-3.5 fill-current" />
-              <span className="ml-1 font-bold text-slate-800 text-xs">{product.rating.toFixed(1)}</span>
+              <Star className="h-3.5 w-3.5 fill-current" />
+              <span className="ml-1 text-xs font-bold text-slate-800">{product.rating.toFixed(1)}</span>
             </div>
             <span>({product.reviewsCount})</span>
             <span className="text-slate-300">•</span>
-            <span className="text-[10px] text-slate-400 font-mono">{product.article}</span>
+            <span className="font-mono text-[10px] text-slate-400">{product.article}</span>
           </div>
         </div>
 
         {/* Price & Action Button */}
-        <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
           <div>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-base sm:text-lg font-black text-purple-700 font-mono">
+              <span className="font-mono text-base font-black text-purple-700 sm:text-lg">
                 {product.price.toLocaleString()} ₽
               </span>
               {product.oldPrice && (
-                <span className="text-[11px] text-slate-400 line-through font-mono">
+                <span className="font-mono text-[11px] text-slate-400 line-through">
                   {product.oldPrice.toLocaleString()} ₽
                 </span>
               )}
@@ -156,21 +156,21 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
           {product.inStock ? (
             <button
               onClick={() => addToCart(product)}
-              className="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs transition-all shadow-md shadow-purple-500/20 cursor-pointer active:scale-95"
+              className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-purple-600 px-3 py-1.5 text-xs font-bold text-white shadow-md shadow-purple-500/20 transition-all hover:bg-purple-700 active:scale-95 sm:px-3.5 sm:py-2"
             >
-              <ShoppingBag className="w-3.5 h-3.5" />
+              <ShoppingBag className="h-3.5 w-3.5" />
               <span>В корзину</span>
             </button>
           ) : (
             <button
               onClick={() => toggleWaitlist(product.id)}
-              className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold transition-all border cursor-pointer ${
+              className={`flex cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold transition-all ${
                 waitlisted
-                  ? 'bg-purple-50 text-purple-700 border-purple-200'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
+                  ? 'border-purple-200 bg-purple-50 text-purple-700'
+                  : 'border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
-              <BellRing className="w-3.5 h-3.5" />
+              <BellRing className="h-3.5 w-3.5" />
               <span>{waitlisted ? 'В листе' : 'Лист'}</span>
             </button>
           )}

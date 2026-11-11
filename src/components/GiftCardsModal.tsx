@@ -3,19 +3,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import confetti from 'canvas-confetti';
-import {
-  X,
-  Gift,
-  Sparkles,
-  CreditCard,
-  QrCode,
-  CheckCircle2,
-  Calendar,
-  Mail,
-  User,
-  Heart,
-  Send,
-} from 'lucide-react';
+import { X, Gift, Sparkles, CreditCard, QrCode, CheckCircle2, Calendar, Mail, User, Heart, Send } from 'lucide-react';
 
 const CARD_DESIGNS = [
   {
@@ -77,24 +65,24 @@ export const GiftCardsModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto animate-in fade-in duration-150">
-      <div className="relative w-full max-w-2xl bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-2xl my-auto max-h-[92vh] overflow-y-auto text-slate-900">
+    <div className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-3 backdrop-blur-sm duration-150 sm:p-6">
+      <div className="relative my-auto max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl sm:p-8">
         <button
           onClick={handleClose}
-          className="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer"
+          className="absolute top-5 right-5 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-800"
         >
-          <X className="w-4 h-4" />
+          <X className="h-4 w-4" />
         </button>
 
         {!isSuccess ? (
           <form onSubmit={handlePurchase} className="space-y-6">
             {/* Header */}
             <div className="space-y-1">
-              <div className="text-xs font-bold uppercase tracking-wider text-purple-600 flex items-center gap-1.5">
-                <Gift className="w-4 h-4" />
+              <div className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-purple-600 uppercase">
+                <Gift className="h-4 w-4" />
                 <span>Электронный подарочный сертификат</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black font-display text-slate-900">
+              <h2 className="font-display text-xl font-black text-slate-900 sm:text-2xl">
                 Подарочная карта Color Vision of Life
               </h2>
               <p className="text-xs text-slate-500">
@@ -104,30 +92,28 @@ export const GiftCardsModal: React.FC = () => {
 
             {/* Virtual Card Preview */}
             <div
-              className={`w-full aspect-[16/9] max-h-56 rounded-3xl p-6 flex flex-col justify-between shadow-xl bg-gradient-to-tr ${selectedDesign.gradient} ${selectedDesign.textColor} relative overflow-hidden transition-all duration-300`}
+              className={`flex aspect-[16/9] max-h-56 w-full flex-col justify-between rounded-3xl bg-gradient-to-tr p-6 shadow-xl ${selectedDesign.gradient} ${selectedDesign.textColor} relative overflow-hidden transition-all duration-300`}
             >
-              <div className="absolute top-0 right-0 -mr-10 -mt-10 w-44 h-44 bg-white/15 rounded-full blur-2xl" />
+              <div className="absolute top-0 right-0 -mt-10 -mr-10 h-44 w-44 rounded-full bg-white/15 blur-2xl" />
 
-              <div className="flex items-center justify-between relative z-10">
+              <div className="relative z-10 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="text-2xl">💎</span>
-                  <span className="text-xs font-black uppercase tracking-widest font-display">
+                  <span className="font-display text-xs font-black tracking-widest uppercase">
                     Color Vision of Life
                   </span>
                 </div>
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-black/20 backdrop-blur-xs">
+                <span className="rounded-full bg-black/20 px-2.5 py-0.5 text-[10px] font-bold tracking-wider uppercase backdrop-blur-xs">
                   GIFT CARD
                 </span>
               </div>
 
               <div className="relative z-10 space-y-1">
-                <div className="text-[10px] uppercase tracking-wider opacity-80">Номинал сертификата</div>
-                <div className="text-3xl sm:text-4xl font-black font-mono">
-                  {finalAmount.toLocaleString()} ₽
-                </div>
+                <div className="text-[10px] tracking-wider uppercase opacity-80">Номинал сертификата</div>
+                <div className="font-mono text-3xl font-black sm:text-4xl">{finalAmount.toLocaleString()} ₽</div>
               </div>
 
-              <div className="flex items-center justify-between text-[11px] relative z-10 pt-2 border-t border-black/10">
+              <div className="relative z-10 flex items-center justify-between border-t border-black/10 pt-2 text-[11px]">
                 <span>Для: {recipientName || 'Счастливого получателя'}</span>
                 <span className="font-mono">CVL-GIFT-2026</span>
               </div>
@@ -135,23 +121,21 @@ export const GiftCardsModal: React.FC = () => {
 
             {/* Select Design */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block">
-                1. Дизайн карты
-              </label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <label className="block text-xs font-bold tracking-wider text-slate-800 uppercase">1. Дизайн карты</label>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {CARD_DESIGNS.map((d) => (
                   <button
                     key={d.id}
                     type="button"
                     onClick={() => setSelectedDesign(d)}
-                    className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                    className={`cursor-pointer rounded-xl border p-2.5 text-left transition-all ${
                       selectedDesign.id === d.id
                         ? 'border-purple-600 bg-purple-50 ring-2 ring-purple-600/30'
                         : 'border-slate-200 bg-slate-50 hover:border-slate-300'
                     }`}
                   >
-                    <div className={`w-full h-4 rounded-lg bg-gradient-to-r ${d.gradient} mb-1.5`} />
-                    <div className="text-xs font-bold text-slate-800 truncate">{d.name}</div>
+                    <div className={`h-4 w-full rounded-lg bg-gradient-to-r ${d.gradient} mb-1.5`} />
+                    <div className="truncate text-xs font-bold text-slate-800">{d.name}</div>
                   </button>
                 ))}
               </div>
@@ -159,7 +143,7 @@ export const GiftCardsModal: React.FC = () => {
 
             {/* Select Denomination */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block">
+              <label className="block text-xs font-bold tracking-wider text-slate-800 uppercase">
                 2. Номинал карты
               </label>
               <div className="grid grid-cols-4 gap-2">
@@ -171,10 +155,10 @@ export const GiftCardsModal: React.FC = () => {
                       setSelectedAmount(amt);
                       setCustomAmount('');
                     }}
-                    className={`py-2.5 px-3 rounded-xl text-xs font-mono font-bold border transition-all cursor-pointer text-center ${
+                    className={`cursor-pointer rounded-xl border px-3 py-2.5 text-center font-mono text-xs font-bold transition-all ${
                       selectedAmount === amt && !customAmount
-                        ? 'bg-purple-600 text-white border-purple-600 shadow-md shadow-purple-600/20'
-                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                        ? 'border-purple-600 bg-purple-600 text-white shadow-md shadow-purple-600/20'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                     }`}
                   >
                     {amt.toLocaleString()} ₽
@@ -185,78 +169,80 @@ export const GiftCardsModal: React.FC = () => {
 
             {/* Recipient Details */}
             <div className="space-y-3">
-              <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block">
+              <label className="block text-xs font-bold tracking-wider text-slate-800 uppercase">
                 3. Данные получателя
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="text-[11px] text-slate-500 block mb-1">Имя получателя</label>
+                  <label className="mb-1 block text-[11px] text-slate-500">Имя получателя</label>
                   <input
                     type="text"
                     required
                     value={recipientName}
                     onChange={(e) => setRecipientName(e.target.value)}
                     placeholder="Например: Анна"
-                    className="w-full py-2.5 px-3.5 rounded-xl bg-slate-50 text-slate-900 text-xs border border-slate-200 focus:border-purple-600 focus:bg-white outline-none transition-colors"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 transition-colors outline-none focus:border-purple-600 focus:bg-white"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] text-slate-500 block mb-1">Email для доставки *</label>
+                  <label className="mb-1 block text-[11px] text-slate-500">Email для доставки *</label>
                   <input
                     type="email"
                     required
                     value={recipientEmail}
                     onChange={(e) => setRecipientEmail(e.target.value)}
                     placeholder="anna@example.com"
-                    className="w-full py-2.5 px-3.5 rounded-xl bg-slate-50 text-slate-900 text-xs border border-slate-200 focus:border-purple-600 focus:bg-white outline-none transition-colors"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 transition-colors outline-none focus:border-purple-600 focus:bg-white"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-500 block mb-1">Текст поздравления</label>
+                <label className="mb-1 block text-[11px] text-slate-500">Текст поздравления</label>
                 <textarea
                   rows={2}
                   value={greetingMessage}
                   onChange={(e) => setGreetingMessage(e.target.value)}
-                  className="w-full p-2.5 rounded-xl bg-slate-50 text-slate-900 text-xs border border-slate-200 focus:border-purple-600 focus:bg-white outline-none resize-none transition-colors"
+                  className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-900 transition-colors outline-none focus:border-purple-600 focus:bg-white"
                 />
               </div>
             </div>
 
             {/* Submit */}
-            <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
+            <div className="flex items-center justify-between border-t border-slate-200 pt-2">
               <div>
                 <div className="text-[11px] text-slate-500">Сумма к оплате:</div>
-                <div className="text-xl font-black font-mono text-purple-700">{finalAmount.toLocaleString()} ₽</div>
+                <div className="font-mono text-xl font-black text-purple-700">{finalAmount.toLocaleString()} ₽</div>
               </div>
 
               <button
                 type="submit"
-                className="py-3.5 px-6 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs sm:text-sm tracking-wide shadow-xl shadow-purple-600/25 transition-all cursor-pointer flex items-center gap-2"
+                className="flex cursor-pointer items-center gap-2 rounded-2xl bg-purple-600 px-6 py-3.5 text-xs font-extrabold tracking-wide text-white shadow-xl shadow-purple-600/25 transition-all hover:bg-purple-700 sm:text-sm"
               >
-                <Send className="w-4 h-4" />
+                <Send className="h-4 w-4" />
                 <span>Оплатить и отправить карту</span>
               </button>
             </div>
           </form>
         ) : (
           /* Success Screen */
-          <div className="p-6 text-center space-y-5">
-            <div className="w-16 h-16 rounded-3xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto border border-emerald-200">
-              <CheckCircle2 className="w-9 h-9" />
+          <div className="space-y-5 p-6 text-center">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl border border-emerald-200 bg-emerald-50 text-emerald-600">
+              <CheckCircle2 className="h-9 w-9" />
             </div>
 
             <div className="space-y-1.5">
-              <h3 className="text-2xl font-black font-display text-slate-900">Карта успешно оформлена!</h3>
-              <p className="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed">
-                Электронный сертификат на <span className="text-purple-700 font-bold">{finalAmount.toLocaleString()} ₽</span> с персональным кодом отправлен на <span className="text-slate-900 font-mono font-medium">{recipientEmail}</span>.
+              <h3 className="font-display text-2xl font-black text-slate-900">Карта успешно оформлена!</h3>
+              <p className="mx-auto max-w-sm text-xs leading-relaxed text-slate-600">
+                Электронный сертификат на{' '}
+                <span className="font-bold text-purple-700">{finalAmount.toLocaleString()} ₽</span> с персональным кодом
+                отправлен на <span className="font-mono font-medium text-slate-900">{recipientEmail}</span>.
               </p>
             </div>
 
             <button
               onClick={handleClose}
-              className="px-6 py-2.5 rounded-full bg-purple-600 text-white font-bold text-xs hover:bg-purple-700 transition-colors"
+              className="rounded-full bg-purple-600 px-6 py-2.5 text-xs font-bold text-white transition-colors hover:bg-purple-700"
             >
               Отлично
             </button>

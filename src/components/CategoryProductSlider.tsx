@@ -36,20 +36,22 @@ export const CategoryProductSlider: React.FC<CategoryProductSliderProps> = ({
   if (products.length === 0) return null;
 
   return (
-    <section className="w-full py-8 border-b border-slate-200/70">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-4">
+    <section className="w-full border-b border-slate-200/70 py-8">
+      <div className="mx-auto max-w-7xl space-y-4 px-4 sm:px-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               {badge && (
-                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${badgeColor}`}>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-black tracking-wider uppercase ${badgeColor}`}
+                >
                   {badge}
                 </span>
               )}
               {icon}
             </div>
-            <h2 className="text-xl sm:text-2xl font-black font-display text-slate-900 tracking-tight flex items-center gap-2">
+            <h2 className="flex items-center gap-2 font-display text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
               <span>{title}</span>
             </h2>
             {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
@@ -59,10 +61,10 @@ export const CategoryProductSlider: React.FC<CategoryProductSliderProps> = ({
             {onViewAll && (
               <button
                 onClick={onViewAll}
-                className="text-xs font-bold text-purple-600 hover:text-purple-700 hover:underline flex items-center gap-1 cursor-pointer mr-2"
+                className="mr-2 flex cursor-pointer items-center gap-1 text-xs font-bold text-purple-600 hover:text-purple-700 hover:underline"
               >
                 <span>Смотреть все</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="h-3.5 w-3.5" />
               </button>
             )}
 
@@ -70,17 +72,17 @@ export const CategoryProductSlider: React.FC<CategoryProductSliderProps> = ({
             <div className="flex items-center gap-1.5">
               <button
                 onClick={() => scroll('left')}
-                className="w-8 h-8 rounded-full bg-white hover:bg-purple-50 text-slate-700 hover:text-purple-700 flex items-center justify-center border border-slate-200 transition-colors shadow-xs cursor-pointer"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-xs transition-colors hover:bg-purple-50 hover:text-purple-700"
                 title="Назад"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="h-4 w-4" />
               </button>
               <button
                 onClick={() => scroll('right')}
-                className="w-8 h-8 rounded-full bg-white hover:bg-purple-50 text-slate-700 hover:text-purple-700 flex items-center justify-center border border-slate-200 transition-colors shadow-xs cursor-pointer"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-xs transition-colors hover:bg-purple-50 hover:text-purple-700"
                 title="Вперед"
               >
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="h-4 w-4" />
               </button>
             </div>
           </div>
@@ -89,10 +91,10 @@ export const CategoryProductSlider: React.FC<CategoryProductSliderProps> = ({
         {/* Horizontal Slider Track */}
         <div
           ref={scrollContainerRef}
-          className="flex items-stretch gap-4 sm:gap-5 overflow-x-auto no-scrollbar py-2 px-1 scroll-smooth"
+          className="no-scrollbar flex items-stretch gap-4 overflow-x-auto scroll-smooth px-1 py-2 sm:gap-5"
         >
           {products.map((product) => (
-            <div key={product.id} className="w-[260px] sm:w-[280px] flex-shrink-0 flex flex-col">
+            <div key={product.id} className="flex w-[260px] flex-shrink-0 flex-col sm:w-[280px]">
               <ProductCard product={product} />
             </div>
           ))}

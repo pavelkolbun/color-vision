@@ -89,7 +89,7 @@ export const Header: React.FC = () => {
             p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
             p.article.toLowerCase().includes(searchQuery.toLowerCase()) ||
             p.collection.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            p.brand.toLowerCase().includes(searchQuery.toLowerCase())
+            p.brand.toLowerCase().includes(searchQuery.toLowerCase()),
         )
         .slice(0, 6)
     : [];
@@ -104,25 +104,25 @@ export const Header: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-xl border-b border-slate-200 transition-colors shadow-xs">
+    <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/95 shadow-xs backdrop-blur-xl transition-colors">
       {/* Top micro-bar: city, delivery promo, phone & gift cards */}
-      <div className="bg-[#f8f9fd] border-b border-slate-200/80 text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-1.5 flex items-center justify-between">
+      <div className="border-b border-slate-200/80 bg-[#f8f9fd] text-xs text-slate-500">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 sm:px-6">
           <div className="flex items-center gap-4">
             {/* City Selector */}
             <div className="relative">
               <button
                 onClick={() => setIsCityDropdownOpen(!isCityDropdownOpen)}
-                className="flex items-center gap-1.5 hover:text-purple-700 transition-colors cursor-pointer py-0.5"
+                className="flex cursor-pointer items-center gap-1.5 py-0.5 transition-colors hover:text-purple-700"
               >
-                <MapPin className="w-3.5 h-3.5 text-purple-600" />
+                <MapPin className="h-3.5 w-3.5 text-purple-600" />
                 <span className="font-semibold text-slate-700">{selectedCity}</span>
-                <ChevronDown className="w-3 h-3 text-slate-400" />
+                <ChevronDown className="h-3 w-3 text-slate-400" />
               </button>
 
               {isCityDropdownOpen && (
-                <div className="absolute top-full left-0 mt-1.5 w-48 bg-white border border-slate-200 rounded-2xl shadow-xl py-2 z-50 animate-in fade-in slide-in-from-top-1 duration-150">
-                  <div className="px-3 py-1 text-[10px] uppercase font-bold tracking-wider text-slate-400">
+                <div className="animate-in fade-in slide-in-from-top-1 absolute top-full left-0 z-50 mt-1.5 w-48 rounded-2xl border border-slate-200 bg-white py-2 shadow-xl duration-150">
+                  <div className="px-3 py-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
                     Выберите город
                   </div>
                   {CITIES.map((city) => (
@@ -132,20 +132,20 @@ export const Header: React.FC = () => {
                         setSelectedCity(city);
                         setIsCityDropdownOpen(false);
                       }}
-                      className={`w-full text-left px-3 py-2 text-xs hover:bg-purple-50 hover:text-purple-700 transition-colors flex items-center justify-between ${
-                        selectedCity === city ? 'text-purple-700 font-bold bg-purple-50/60' : 'text-slate-700'
+                      className={`flex w-full items-center justify-between px-3 py-2 text-left text-xs transition-colors hover:bg-purple-50 hover:text-purple-700 ${
+                        selectedCity === city ? 'bg-purple-50/60 font-bold text-purple-700' : 'text-slate-700'
                       }`}
                     >
                       {city}
-                      {selectedCity === city && <div className="w-1.5 h-1.5 rounded-full bg-purple-600" />}
+                      {selectedCity === city && <div className="h-1.5 w-1.5 rounded-full bg-purple-600" />}
                     </button>
                   ))}
                 </div>
               )}
             </div>
 
-            <div className="hidden md:flex items-center gap-2 text-slate-500">
-              <span className="inline-block w-1 h-1 rounded-full bg-slate-300" />
+            <div className="hidden items-center gap-2 text-slate-500 md:flex">
+              <span className="inline-block h-1 w-1 rounded-full bg-slate-300" />
               <span>Бесплатная доставка по РФ и РБ от 3 000 ₽</span>
             </div>
           </div>
@@ -153,32 +153,32 @@ export const Header: React.FC = () => {
           <div className="flex items-center gap-4">
             <button
               onClick={() => setIsGiftCardsOpen(true)}
-              className="flex items-center gap-1.5 text-xs text-slate-700 hover:text-purple-600 transition-colors cursor-pointer"
+              className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-700 transition-colors hover:text-purple-600"
             >
-              <Gift className="w-3.5 h-3.5 text-purple-600" />
+              <Gift className="h-3.5 w-3.5 text-purple-600" />
               <span className="font-semibold">Подарочные карты</span>
             </button>
-            <span className="hidden sm:inline text-slate-300">•</span>
-            <span className="hidden sm:inline text-slate-600 font-medium">8 (800) 555-35-35</span>
+            <span className="hidden text-slate-300 sm:inline">•</span>
+            <span className="hidden font-medium text-slate-600 sm:inline">8 (800) 555-35-35</span>
           </div>
         </div>
       </div>
 
       {/* Main Header Row */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3 sm:gap-6">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:gap-6 sm:px-6">
         {/* Brand Logo with actual uploaded image */}
         <button
           onClick={() => {
             setActiveTab('catalog');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none flex-shrink-0"
+          className="group flex flex-shrink-0 cursor-pointer items-center gap-2.5 text-left focus:outline-none"
           title="Color Vision of Life - Главная"
         >
           <img
             src="/assets/logo.png"
             alt="Color Vision of Life"
-            className="h-10 sm:h-12 w-auto object-contain transition-transform group-hover:scale-105"
+            className="h-10 w-auto object-contain transition-transform group-hover:scale-105 sm:h-12"
           />
         </button>
 
@@ -186,16 +186,16 @@ export const Header: React.FC = () => {
         <div ref={categoriesRef} className="relative flex-shrink-0">
           <button
             onClick={() => setIsCategoriesDropdownOpen(!isCategoriesDropdownOpen)}
-            className={`flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm tracking-wide transition-all cursor-pointer border ${
+            className={`flex cursor-pointer items-center gap-2 rounded-2xl border px-3.5 py-2.5 text-xs font-bold tracking-wide transition-all sm:px-4 sm:text-sm ${
               isCategoriesDropdownOpen
-                ? 'bg-purple-700 text-white border-purple-700 shadow-md shadow-purple-500/20'
-                : 'bg-purple-600 hover:bg-purple-700 text-white border-purple-600 shadow-sm'
+                ? 'border-purple-700 bg-purple-700 text-white shadow-md shadow-purple-500/20'
+                : 'border-purple-600 bg-purple-600 text-white shadow-sm hover:bg-purple-700'
             }`}
           >
-            <Grid className="w-4 h-4 text-white" />
+            <Grid className="h-4 w-4 text-white" />
             <span>Каталог</span>
             <ChevronDown
-              className={`w-3.5 h-3.5 transition-transform duration-200 ${
+              className={`h-3.5 w-3.5 transition-transform duration-200 ${
                 isCategoriesDropdownOpen ? 'rotate-180' : ''
               }`}
             />
@@ -203,25 +203,25 @@ export const Header: React.FC = () => {
 
           {/* Categories Mega Dropdown Menu */}
           {isCategoriesDropdownOpen && (
-            <div className="absolute top-full left-0 mt-2 w-72 sm:w-80 md:w-96 bg-white border border-slate-200 rounded-3xl shadow-2xl p-4 sm:p-5 z-50 animate-in fade-in slide-in-from-top-2 duration-150 space-y-4">
+            <div className="animate-in fade-in slide-in-from-top-2 absolute top-full left-0 z-50 mt-2 w-72 space-y-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-2xl duration-150 sm:w-80 sm:p-5 md:w-96">
               {/* Highlight special links: Все категории, Мозаика по фото & AR Оживи! & Подарочные карты */}
-              <div className="space-y-2 pb-3 border-b border-slate-100">
+              <div className="space-y-2 border-b border-slate-100 pb-3">
                 <button
                   onClick={() => handleSelectCategory()}
-                  className="w-full p-2.5 rounded-2xl bg-gradient-to-r from-purple-100/90 via-purple-50 to-white hover:from-purple-200/80 border border-purple-200 text-left transition-all cursor-pointer flex items-center justify-between group shadow-xs"
+                  className="group flex w-full cursor-pointer items-center justify-between rounded-2xl border border-purple-200 bg-gradient-to-r from-purple-100/90 via-purple-50 to-white p-2.5 text-left shadow-xs transition-all hover:from-purple-200/80"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-xl bg-purple-600 text-white flex items-center justify-center font-bold shadow-md shadow-purple-500/20">
-                      <Grid className="w-4 h-4" />
+                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-600 font-bold text-white shadow-md shadow-purple-500/20">
+                      <Grid className="h-4 w-4" />
                     </div>
                     <div>
-                      <div className="text-xs font-black text-slate-900 group-hover:text-purple-700 transition-colors">
+                      <div className="text-xs font-black text-slate-900 transition-colors group-hover:text-purple-700">
                         Все категории
                       </div>
                       <div className="text-[10px] text-slate-500">Посмотреть весь каталог картин</div>
                     </div>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-purple-600 group-hover:translate-x-0.5 transition-transform" />
+                  <ArrowRight className="h-4 w-4 text-purple-600 transition-transform group-hover:translate-x-0.5" />
                 </button>
 
                 <button
@@ -230,20 +230,20 @@ export const Header: React.FC = () => {
                     setIsCategoriesDropdownOpen(false);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="w-full p-2.5 rounded-2xl bg-gradient-to-r from-purple-50 via-purple-50/60 to-transparent hover:from-purple-100/80 border border-purple-200 text-left transition-all cursor-pointer flex items-center justify-between group"
+                  className="group flex w-full cursor-pointer items-center justify-between rounded-2xl border border-purple-200 bg-gradient-to-r from-purple-50 via-purple-50/60 to-transparent p-2.5 text-left transition-all hover:from-purple-100/80"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-xl bg-purple-600 text-white flex items-center justify-center font-bold shadow-md shadow-purple-500/20">
-                      <Sparkles className="w-4 h-4" />
+                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-600 font-bold text-white shadow-md shadow-purple-500/20">
+                      <Sparkles className="h-4 w-4" />
                     </div>
                     <div>
-                      <div className="text-xs font-black text-slate-900 group-hover:text-purple-700 transition-colors">
+                      <div className="text-xs font-black text-slate-900 transition-colors group-hover:text-purple-700">
                         Мозаика по фото
                       </div>
                       <div className="text-[10px] text-slate-500">Генератор по любому вашему фото</div>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded-full bg-purple-600 text-white text-[9px] font-black uppercase">
+                  <span className="rounded-full bg-purple-600 px-2 py-0.5 text-[9px] font-black text-white uppercase">
                     ХИТ
                   </span>
                 </button>
@@ -254,20 +254,20 @@ export const Header: React.FC = () => {
                     setIsCategoriesDropdownOpen(false);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="w-full p-2.5 rounded-2xl bg-sky-50 hover:bg-sky-100/80 border border-sky-200 text-left transition-all cursor-pointer flex items-center justify-between group"
+                  className="group flex w-full cursor-pointer items-center justify-between rounded-2xl border border-sky-200 bg-sky-50 p-2.5 text-left transition-all hover:bg-sky-100/80"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-xl bg-sky-500 text-white flex items-center justify-center font-bold shadow-md shadow-sky-500/20">
-                      <Smartphone className="w-4 h-4" />
+                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-500 font-bold text-white shadow-md shadow-sky-500/20">
+                      <Smartphone className="h-4 w-4" />
                     </div>
                     <div>
-                      <div className="text-xs font-black text-slate-900 group-hover:text-sky-700 transition-colors">
+                      <div className="text-xs font-black text-slate-900 transition-colors group-hover:text-sky-700">
                         AR «Оживи!»
                       </div>
                       <div className="text-[10px] text-slate-500">Оживление картины через камеру</div>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded-full bg-sky-500 text-white text-[9px] font-black uppercase">
+                  <span className="rounded-full bg-sky-500 px-2 py-0.5 text-[9px] font-black text-white uppercase">
                     3D
                   </span>
                 </button>
@@ -277,20 +277,20 @@ export const Header: React.FC = () => {
                     setIsGiftCardsOpen(true);
                     setIsCategoriesDropdownOpen(false);
                   }}
-                  className="w-full p-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100/80 border border-amber-200 text-left transition-all cursor-pointer flex items-center justify-between group"
+                  className="group flex w-full cursor-pointer items-center justify-between rounded-2xl border border-amber-200 bg-amber-50 p-2.5 text-left transition-all hover:bg-amber-100/80"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold shadow-md shadow-amber-500/20">
-                      <Gift className="w-4 h-4" />
+                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500 font-bold text-white shadow-md shadow-amber-500/20">
+                      <Gift className="h-4 w-4" />
                     </div>
                     <div>
-                      <div className="text-xs font-black text-slate-900 group-hover:text-amber-700 transition-colors">
+                      <div className="text-xs font-black text-slate-900 transition-colors group-hover:text-amber-700">
                         Подарочные карты
                       </div>
                       <div className="text-[10px] text-slate-500">Электронные и пластиковые сертификаты</div>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[9px] font-black uppercase">
+                  <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[9px] font-black text-white uppercase">
                     ПОДАРОК
                   </span>
                 </button>
@@ -298,7 +298,7 @@ export const Header: React.FC = () => {
 
               {/* Collections */}
               <div className="space-y-1">
-                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2">
+                <div className="px-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
                   Коллекции картин
                 </div>
                 {[
@@ -311,29 +311,29 @@ export const Header: React.FC = () => {
                   <button
                     key={c.col}
                     onClick={() => handleSelectCategory(c.col)}
-                    className="w-full px-3 py-1.5 rounded-xl hover:bg-purple-50 text-xs text-slate-700 hover:text-purple-700 transition-colors text-left flex items-center justify-between cursor-pointer font-medium"
+                    className="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-1.5 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
                   >
                     <span>{c.name}</span>
-                    <ArrowRight className="w-3 h-3 text-slate-400" />
+                    <ArrowRight className="h-3 w-3 text-slate-400" />
                   </button>
                 ))}
               </div>
 
               {/* Sizes */}
-              <div className="space-y-1 pt-2 border-t border-slate-100">
-                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2">
+              <div className="space-y-1 border-t border-slate-100 pt-2">
+                <div className="px-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
                   По размеру картины
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     onClick={() => handleSelectCategory(undefined, '30×40')}
-                    className="p-2 rounded-xl bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-200 text-xs text-center font-bold text-slate-800 hover:text-purple-700 transition-colors cursor-pointer"
+                    className="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 p-2 text-center text-xs font-bold text-slate-800 transition-colors hover:border-purple-200 hover:bg-purple-50 hover:text-purple-700"
                   >
                     30 × 40 см
                   </button>
                   <button
                     onClick={() => handleSelectCategory(undefined, '40×50')}
-                    className="p-2 rounded-xl bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-200 text-xs text-center font-bold text-slate-800 hover:text-purple-700 transition-colors cursor-pointer"
+                    className="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 p-2 text-center text-xs font-bold text-slate-800 transition-colors hover:border-purple-200 hover:bg-purple-50 hover:text-purple-700"
                   >
                     40 × 50 см
                   </button>
@@ -344,7 +344,7 @@ export const Header: React.FC = () => {
               <div className="pt-2">
                 <button
                   onClick={() => handleSelectCategory()}
-                  className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-purple-50 hover:text-purple-700 text-slate-800 font-bold text-xs text-center transition-colors block cursor-pointer"
+                  className="block w-full cursor-pointer rounded-xl bg-slate-100 py-2.5 text-center text-xs font-bold text-slate-800 transition-colors hover:bg-purple-50 hover:text-purple-700"
                 >
                   Все картины каталога
                 </button>
@@ -354,33 +354,33 @@ export const Header: React.FC = () => {
         </div>
 
         {/* Longer Search Bar */}
-        <div ref={searchContainerRef} className="relative flex-1 max-w-xl lg:max-w-3xl">
+        <div ref={searchContainerRef} className="relative max-w-xl flex-1 lg:max-w-3xl">
           <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Search className="absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => setIsSearchFocused(true)}
               placeholder="Поиск по названию, стилю, размеру (30×40, 40×50), артикулу..."
-              className="w-full bg-[#f1f3f9] hover:bg-[#eaeef6] focus:bg-white text-slate-900 text-xs sm:text-sm pl-11 pr-10 py-2.5 sm:py-3 rounded-full border border-slate-200/90 focus:border-purple-600 focus:ring-3 focus:ring-purple-500/15 outline-none transition-all placeholder:text-slate-400 shadow-inner"
+              className="w-full rounded-full border border-slate-200/90 bg-[#f1f3f9] py-2.5 pr-10 pl-11 text-xs text-slate-900 shadow-inner transition-all outline-none placeholder:text-slate-400 hover:bg-[#eaeef6] focus:border-purple-600 focus:bg-white focus:ring-3 focus:ring-purple-500/15 sm:py-3 sm:text-sm"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
+                className="absolute top-1/2 right-3.5 -translate-y-1/2 cursor-pointer p-1 text-slate-400 hover:text-slate-700"
               >
-                <X className="w-4 h-4" />
+                <X className="h-4 w-4" />
               </button>
             )}
           </div>
 
           {/* Autocomplete Dropdown */}
           {isSearchFocused && (
-            <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-slate-200 rounded-2xl shadow-2xl p-4 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+            <div className="animate-in fade-in slide-in-from-top-2 absolute top-full right-0 left-0 z-50 mt-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl duration-150">
               {searchQuery.trim() ? (
                 <div>
-                  <div className="text-[11px] font-bold text-slate-400 px-2 pb-2 uppercase tracking-wider">
+                  <div className="px-2 pb-2 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
                     Результаты поиска ({searchResults.length})
                   </div>
                   {searchResults.length > 0 ? (
@@ -392,17 +392,23 @@ export const Header: React.FC = () => {
                             openProductPage(p);
                             setIsSearchFocused(false);
                           }}
-                          className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-purple-50 transition-colors cursor-pointer group"
+                          className="group flex cursor-pointer items-center gap-3 rounded-xl p-2.5 transition-colors hover:bg-purple-50"
                         >
-                          <img src={p.images[0]} alt={p.name} className="w-12 h-12 object-cover rounded-lg border border-slate-100" />
-                          <div className="flex-1 min-w-0">
-                            <div className="text-xs font-bold text-slate-800 group-hover:text-purple-700 truncate">{p.name}</div>
-                            <div className="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5">
+                          <img
+                            src={p.images[0]}
+                            alt={p.name}
+                            className="h-12 w-12 rounded-lg border border-slate-100 object-cover"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-xs font-bold text-slate-800 group-hover:text-purple-700">
+                              {p.name}
+                            </div>
+                            <div className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-500">
                               <span>{p.size}</span>
                               <span>•</span>
                               <span>{p.subframe}</span>
                               <span>•</span>
-                              <span className="text-purple-600 font-bold font-mono">{p.price.toLocaleString()} ₽</span>
+                              <span className="font-mono font-bold text-purple-600">{p.price.toLocaleString()} ₽</span>
                             </div>
                           </div>
                         </div>
@@ -416,27 +422,34 @@ export const Header: React.FC = () => {
                 </div>
               ) : (
                 <div>
-                  <div className="text-[11px] font-bold text-slate-400 px-2 pb-2 uppercase tracking-wider">Часто ищут</div>
+                  <div className="px-2 pb-2 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+                    Часто ищут
+                  </div>
                   <div className="flex flex-wrap gap-1.5 p-1">
-                    {['По фото 40×50', 'Классик 30×40', 'Неоновый тигр', 'На подрамнике', 'Моне', 'Подарочные карты'].map(
-                      (tag) => (
-                        <button
-                          key={tag}
-                          onClick={() => {
-                            if (tag === 'Подарочные карты') {
-                              setIsGiftCardsOpen(true);
-                            } else {
-                              setSearchQuery(tag);
-                              setActiveTab('catalog');
-                            }
-                            setIsSearchFocused(false);
-                          }}
-                          className="px-3 py-1 rounded-full bg-slate-100 hover:bg-purple-100 hover:text-purple-700 text-slate-700 text-xs font-medium transition-colors border border-slate-200 cursor-pointer"
-                        >
-                          {tag}
-                        </button>
-                      )
-                    )}
+                    {[
+                      'По фото 40×50',
+                      'Классик 30×40',
+                      'Неоновый тигр',
+                      'На подрамнике',
+                      'Моне',
+                      'Подарочные карты',
+                    ].map((tag) => (
+                      <button
+                        key={tag}
+                        onClick={() => {
+                          if (tag === 'Подарочные карты') {
+                            setIsGiftCardsOpen(true);
+                          } else {
+                            setSearchQuery(tag);
+                            setActiveTab('catalog');
+                          }
+                          setIsSearchFocused(false);
+                        }}
+                        className="cursor-pointer rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-purple-100 hover:text-purple-700"
+                      >
+                        {tag}
+                      </button>
+                    ))}
                   </div>
                 </div>
               )}
@@ -445,7 +458,7 @@ export const Header: React.FC = () => {
         </div>
 
         {/* Right Action Icons: Auth/Login, Notifications, Favorites, Cart */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
+        <div className="flex flex-shrink-0 items-center gap-1.5 sm:gap-2.5">
           {/* Notifications Dropdown */}
           <div ref={notifContainerRef} className="relative">
             <button
@@ -456,25 +469,25 @@ export const Header: React.FC = () => {
                 }
                 setIsNotificationsOpen(!isNotificationsOpen);
               }}
-              className="relative p-2.5 rounded-full hover:bg-slate-100 text-slate-700 hover:text-purple-700 transition-colors cursor-pointer"
+              className="relative cursor-pointer rounded-full p-2.5 text-slate-700 transition-colors hover:bg-slate-100 hover:text-purple-700"
               title="Уведомления"
               aria-label="Уведомления"
             >
-              <Bell className="w-5 h-5" />
+              <Bell className="h-5 w-5" />
               {unreadNotificationsCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-purple-600 text-white text-[10px] font-black rounded-full flex items-center justify-center">
+                <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-purple-600 text-[10px] font-black text-white">
                   {unreadNotificationsCount}
                 </span>
               )}
             </button>
 
             {isNotificationsOpen && (
-              <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-white border border-slate-200 rounded-2xl shadow-2xl p-4 z-50 animate-in fade-in duration-150">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-2">
-                  <div className="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <div className="animate-in fade-in absolute top-full right-0 z-50 mt-2 w-80 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl duration-150 sm:w-96">
+                <div className="mb-2 flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
                     <span>Уведомления</span>
                     {unreadNotificationsCount > 0 && (
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 font-extrabold">
+                      <span className="rounded-full bg-purple-100 px-2 py-0.5 text-[10px] font-extrabold text-purple-700">
                         {unreadNotificationsCount} новых
                       </span>
                     )}
@@ -482,14 +495,14 @@ export const Header: React.FC = () => {
                   {unreadNotificationsCount > 0 && (
                     <button
                       onClick={markAllNotificationsAsRead}
-                      className="text-[11px] text-purple-600 hover:underline font-semibold cursor-pointer"
+                      className="cursor-pointer text-[11px] font-semibold text-purple-600 hover:underline"
                     >
                       Прочитать все
                     </button>
                   )}
                 </div>
 
-                <div className="max-h-72 overflow-y-auto space-y-2 pr-1">
+                <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
                   {notifications.length === 0 ? (
                     <div className="py-8 text-center text-xs text-slate-400">Уведомлений пока нет</div>
                   ) : (
@@ -503,20 +516,20 @@ export const Header: React.FC = () => {
                           if (n.targetScreen === 'profile') setActiveTab('profile');
                           setIsNotificationsOpen(false);
                         }}
-                        className={`p-2.5 rounded-xl transition-colors cursor-pointer border ${
-                          n.isRead ? 'bg-slate-50 border-transparent opacity-75' : 'bg-purple-50/70 border-purple-200'
+                        className={`cursor-pointer rounded-xl border p-2.5 transition-colors ${
+                          n.isRead ? 'border-transparent bg-slate-50 opacity-75' : 'border-purple-200 bg-purple-50/70'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="text-xs font-bold text-slate-900">{n.title}</div>
-                          <span className="text-[9px] text-slate-400 whitespace-nowrap">{n.date}</span>
+                          <span className="text-[9px] whitespace-nowrap text-slate-400">{n.date}</span>
                         </div>
-                        <div className="text-[11px] text-slate-600 mt-1 leading-relaxed">{n.message}</div>
+                        <div className="mt-1 text-[11px] leading-relaxed text-slate-600">{n.message}</div>
                         <div className="mt-2 flex items-center justify-between">
-                          <span className="text-[9px] px-2 py-0.5 rounded bg-white text-slate-500 border border-slate-200 font-mono uppercase">
+                          <span className="rounded border border-slate-200 bg-white px-2 py-0.5 font-mono text-[9px] text-slate-500 uppercase">
                             {n.channel}
                           </span>
-                          {!n.isRead && <span className="w-2 h-2 rounded-full bg-purple-600" />}
+                          {!n.isRead && <span className="h-2 w-2 rounded-full bg-purple-600" />}
                         </div>
                       </div>
                     ))
@@ -536,13 +549,13 @@ export const Header: React.FC = () => {
               setActiveTab('favorites');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="relative p-2.5 rounded-full hover:bg-slate-100 text-slate-700 hover:text-purple-700 transition-colors cursor-pointer"
+            className="relative cursor-pointer rounded-full p-2.5 text-slate-700 transition-colors hover:bg-slate-100 hover:text-purple-700"
             title="Избранное"
             aria-label="Избранное"
           >
-            <Heart className="w-5 h-5" />
+            <Heart className="h-5 w-5" />
             {favorites.length > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-rose-500 text-white text-[10px] font-black rounded-full flex items-center justify-center">
+              <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[10px] font-black text-white">
                 {favorites.length}
               </span>
             )}
@@ -558,26 +571,28 @@ export const Header: React.FC = () => {
                   setIsAuthModalOpen(true);
                 }
               }}
-              className="relative p-2.5 rounded-full hover:bg-slate-100 text-slate-700 hover:text-purple-700 transition-colors cursor-pointer flex items-center justify-center"
-              title={isLoggedIn ? (currentUser?.name || 'Мой аккаунт') : 'Вход / Регистрация'}
-              aria-label={isLoggedIn ? (currentUser?.name || 'Мой аккаунт') : 'Вход / Регистрация'}
+              className="relative flex cursor-pointer items-center justify-center rounded-full p-2.5 text-slate-700 transition-colors hover:bg-slate-100 hover:text-purple-700"
+              title={isLoggedIn ? currentUser?.name || 'Мой аккаунт' : 'Вход / Регистрация'}
+              aria-label={isLoggedIn ? currentUser?.name || 'Мой аккаунт' : 'Вход / Регистрация'}
             >
               {isLoggedIn ? (
-                <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-purple-600 via-indigo-600 to-sky-500 text-white flex items-center justify-center font-bold text-xs shadow-xs">
-                  {currentUser?.name ? currentUser.name.charAt(0).toUpperCase() : <UserIcon className="w-4 h-4" />}
+                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-tr from-purple-600 via-indigo-600 to-sky-500 text-xs font-bold text-white shadow-xs">
+                  {currentUser?.name ? currentUser.name.charAt(0).toUpperCase() : <UserIcon className="h-4 w-4" />}
                 </div>
               ) : (
-                <UserIcon className="w-5 h-5" />
+                <UserIcon className="h-5 w-5" />
               )}
             </button>
 
             {/* Account Quick Dropdown */}
             {isLoggedIn && isUserMenuOpen && (
-              <div className="absolute right-0 top-full mt-2 w-64 bg-white border border-slate-200 rounded-2xl shadow-2xl p-3 z-50 animate-in fade-in slide-in-from-top-2 duration-150 space-y-2">
-                <div className="p-2.5 rounded-xl bg-purple-50/70 border border-purple-100">
-                  <div className="text-xs font-black text-slate-900 truncate">{currentUser?.name || 'Пользователь CVL'}</div>
-                  <div className="text-[11px] text-slate-500 font-mono mt-0.5">{currentUser?.phone}</div>
-                  <div className="text-[11px] text-purple-700 font-mono font-bold mt-1">
+              <div className="animate-in fade-in slide-in-from-top-2 absolute top-full right-0 z-50 mt-2 w-64 space-y-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl duration-150">
+                <div className="rounded-xl border border-purple-100 bg-purple-50/70 p-2.5">
+                  <div className="truncate text-xs font-black text-slate-900">
+                    {currentUser?.name || 'Пользователь CVL'}
+                  </div>
+                  <div className="mt-0.5 font-mono text-[11px] text-slate-500">{currentUser?.phone}</div>
+                  <div className="mt-1 font-mono text-[11px] font-bold text-purple-700">
                     {currentUser?.bonusPoints.toLocaleString()} бонусов CVL Club
                   </div>
                 </div>
@@ -588,9 +603,9 @@ export const Header: React.FC = () => {
                       setActiveTab('profile');
                       setIsUserMenuOpen(false);
                     }}
-                    className="w-full text-left px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-purple-50 hover:text-purple-700 transition-colors flex items-center gap-2 cursor-pointer font-medium"
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
                   >
-                    <UserIcon className="w-4 h-4 text-purple-600" />
+                    <UserIcon className="h-4 w-4 text-purple-600" />
                     <span>Личный кабинет</span>
                   </button>
 
@@ -599,9 +614,9 @@ export const Header: React.FC = () => {
                       setActiveTab('orders');
                       setIsUserMenuOpen(false);
                     }}
-                    className="w-full text-left px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-purple-50 hover:text-purple-700 transition-colors flex items-center gap-2 cursor-pointer font-medium"
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
                   >
-                    <ShoppingBag className="w-4 h-4 text-sky-600" />
+                    <ShoppingBag className="h-4 w-4 text-sky-600" />
                     <span>Мои заказы</span>
                   </button>
 
@@ -610,9 +625,9 @@ export const Header: React.FC = () => {
                       setActiveTab('favorites');
                       setIsUserMenuOpen(false);
                     }}
-                    className="w-full text-left px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-purple-50 hover:text-purple-700 transition-colors flex items-center gap-2 cursor-pointer font-medium"
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
                   >
-                    <Heart className="w-4 h-4 text-rose-500" />
+                    <Heart className="h-4 w-4 text-rose-500" />
                     <span>Избранное ({favorites.length})</span>
                   </button>
 
@@ -621,22 +636,22 @@ export const Header: React.FC = () => {
                       setActiveTab('wishlist');
                       setIsUserMenuOpen(false);
                     }}
-                    className="w-full text-left px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-purple-50 hover:text-purple-700 transition-colors flex items-center gap-2 cursor-pointer font-medium"
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
                   >
-                    <Bookmark className="w-4 h-4 text-purple-600" />
+                    <Bookmark className="h-4 w-4 text-purple-600" />
                     <span>Вишлист ({wishlist.length})</span>
                   </button>
                 </div>
 
-                <div className="pt-2 border-t border-slate-100">
+                <div className="border-t border-slate-100 pt-2">
                   <button
                     onClick={() => {
                       setIsUserMenuOpen(false);
                       logoutUser();
                     }}
-                    className="w-full py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs font-bold text-rose-600 shadow-xs transition-all hover:bg-rose-100"
                   >
-                    <LogOut className="w-4 h-4" />
+                    <LogOut className="h-4 w-4" />
                     <span>Выйти из аккаунта</span>
                   </button>
                 </div>
@@ -653,13 +668,13 @@ export const Header: React.FC = () => {
               }
               setIsCartOpen(true);
             }}
-            className="relative p-2.5 rounded-full hover:bg-slate-100 text-slate-700 hover:text-purple-700 transition-colors cursor-pointer"
+            className="relative cursor-pointer rounded-full p-2.5 text-slate-700 transition-colors hover:bg-slate-100 hover:text-purple-700"
             title="Корзина"
             aria-label="Корзина"
           >
-            <ShoppingBag className="w-5 h-5" />
+            <ShoppingBag className="h-5 w-5" />
             {cartTotalCount > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-purple-600 text-white text-[10px] font-black rounded-full flex items-center justify-center shadow-xs">
+              <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-purple-600 text-[10px] font-black text-white shadow-xs">
                 {cartTotalCount}
               </span>
             )}

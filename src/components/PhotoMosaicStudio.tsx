@@ -211,7 +211,7 @@ export const PhotoMosaicStudio: React.FC = () => {
     const totalCrystals = size === '30×40' ? 19200 : 32000;
 
     const basePalettes: { [key in MosaicStyle]: { name: string; hex: string; symbol: string; code: string }[] } = {
-      'Мультиколор': [
+      Мультиколор: [
         { name: 'Ультрамарин глубокий', hex: '#1E3A8A', symbol: '▲', code: 'DMC-796' },
         { name: 'Лазурный яркий', hex: '#0284C7', symbol: '◆', code: 'DMC-996' },
         { name: 'Изумрудный хвойный', hex: '#065F46', symbol: '■', code: 'DMC-909' },
@@ -221,7 +221,7 @@ export const PhotoMosaicStudio: React.FC = () => {
         { name: 'Темный графит', hex: '#1F2937', symbol: '✦', code: 'DMC-310' },
         { name: 'Белоснежный жемчуг', hex: '#F9FAFB', symbol: '○', code: 'DMC-B5200' },
       ],
-      'Винтаж': [
+      Винтаж: [
         { name: 'Жженый янтарь', hex: '#78350F', symbol: '▲', code: 'DMC-433' },
         { name: 'Теплый кофе', hex: '#451A03', symbol: '◆', code: 'DMC-898' },
         { name: 'Сепия золотистая', hex: '#B45309', symbol: '■', code: 'DMC-780' },
@@ -230,7 +230,7 @@ export const PhotoMosaicStudio: React.FC = () => {
         { name: 'Оливковый дымчатый', hex: '#706E59', symbol: '✦', code: 'DMC-3051' },
         { name: 'Горький шоколад', hex: '#292524', symbol: '○', code: 'DMC-3371' },
       ],
-      'ЧБ': [
+      ЧБ: [
         { name: 'Глубокий угольный', hex: '#090A0F', symbol: '▲', code: 'DMC-310' },
         { name: 'Мокрый асфальт', hex: '#27272A', symbol: '◆', code: 'DMC-3799' },
         { name: 'Серый антрацит', hex: '#52525B', symbol: '■', code: 'DMC-414' },
@@ -238,7 +238,7 @@ export const PhotoMosaicStudio: React.FC = () => {
         { name: 'Платиновый светлый', hex: '#E4E4E7', symbol: '★', code: 'DMC-762' },
         { name: 'Абсолютный белый', hex: '#FFFFFF', symbol: '○', code: 'DMC-B5200' },
       ],
-      'Океан': [
+      Океан: [
         { name: 'Абиссальная синева', hex: '#0F172A', symbol: '▲', code: 'DMC-939' },
         { name: 'Королевский индиго', hex: '#1E40AF', symbol: '◆', code: 'DMC-797' },
         { name: 'Глубокий аквамарин', hex: '#0E7490', symbol: '■', code: 'DMC-597' },
@@ -268,7 +268,7 @@ export const PhotoMosaicStudio: React.FC = () => {
 
       // Breakdown calculation
       const colorsBreakdown: MosaicColorSegment[] = curPalette.map((col, cIdx) => {
-        const factor = (index * 7 + cIdx * 13) % 20 + 5;
+        const factor = ((index * 7 + cIdx * 13) % 20) + 5;
         const count = Math.round((totalCrystals * factor) / 100);
         return {
           name: col.name,
@@ -357,22 +357,20 @@ ${selectedVariant?.colorsBreakdown
   const selectedVariant = generatedVariants[selectedVariantIndex];
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 pb-20">
+    <div className="mx-auto w-full max-w-5xl px-4 py-8 pb-20 sm:px-6">
       {/* Header breadcrumb & Stepper */}
       <div className="mb-8">
-        <div className="flex items-center justify-between mb-4">
+        <div className="mb-4 flex items-center justify-between">
           <div>
-            <div className="text-xs font-semibold text-purple-600 uppercase tracking-wider flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-purple-600 uppercase">
+              <Sparkles className="h-3.5 w-3.5" />
               <span>Генератор инструкций Color Vision of Life</span>
             </div>
-            <h1 className="text-2xl sm:text-4xl font-black font-display text-slate-900 mt-1">
-              Мозаика по фото
-            </h1>
+            <h1 className="mt-1 font-display text-2xl font-black text-slate-900 sm:text-4xl">Мозаика по фото</h1>
           </div>
           {validatedCodeObj && (
-            <div className="px-3.5 py-1.5 rounded-full bg-purple-50 border border-purple-200 text-xs text-purple-800 flex items-center gap-2">
-              <span className="font-mono text-purple-700 font-bold">Код: {validatedCodeObj.code}</span>
+            <div className="flex items-center gap-2 rounded-full border border-purple-200 bg-purple-50 px-3.5 py-1.5 text-xs text-purple-800">
+              <span className="font-mono font-bold text-purple-700">Код: {validatedCodeObj.code}</span>
               <span className="text-purple-300">•</span>
               <span>{validatedCodeObj.size}</span>
             </div>
@@ -380,7 +378,7 @@ ${selectedVariant?.colorsBreakdown
         </div>
 
         {/* Visual Progress Steps Bar */}
-        <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5 text-center text-[10px] sm:text-xs font-semibold">
+        <div className="grid grid-cols-4 gap-1.5 text-center text-[10px] font-semibold sm:grid-cols-6 sm:text-xs">
           {[
             { id: 'code', label: '1. Код' },
             { id: 'style', label: '2. Стиль' },
@@ -390,19 +388,21 @@ ${selectedVariant?.colorsBreakdown
             { id: 'email', label: '6. Инструкция' },
           ].map((st, i) => {
             const stepOrder: StudioStep[] = ['code', 'style', 'tips', 'crop', 'variants', 'email'];
-            const currentIndex = stepOrder.indexOf(currentStep === 'generating' ? 'variants' : currentStep === 'success' ? 'email' : currentStep);
+            const currentIndex = stepOrder.indexOf(
+              currentStep === 'generating' ? 'variants' : currentStep === 'success' ? 'email' : currentStep,
+            );
             const isCompleted = i < currentIndex;
             const isCurrent = i === currentIndex;
 
             return (
               <div
                 key={st.id}
-                className={`py-2 px-1 rounded-xl transition-all border ${
+                className={`rounded-xl border px-1 py-2 transition-all ${
                   isCurrent
-                    ? 'bg-purple-600 text-white border-purple-600 font-bold shadow-md shadow-purple-600/20'
+                    ? 'border-purple-600 bg-purple-600 font-bold text-white shadow-md shadow-purple-600/20'
                     : isCompleted
-                    ? 'bg-purple-100 text-purple-800 border-purple-200'
-                    : 'bg-slate-100 text-slate-500 border-transparent'
+                      ? 'border-purple-200 bg-purple-100 text-purple-800'
+                      : 'border-transparent bg-slate-100 text-slate-500'
                 }`}
               >
                 {st.label}
@@ -414,22 +414,20 @@ ${selectedVariant?.colorsBreakdown
 
       {/* ================= STEP 1: ENTER CODE ================= */}
       {currentStep === 'code' && (
-        <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 max-w-2xl mx-auto shadow-xl space-y-6 animate-in fade-in text-slate-900">
-          <div className="text-center space-y-2">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white flex items-center justify-center mx-auto shadow-lg shadow-purple-600/25">
-              <KeyRound className="w-7 h-7" />
+        <div className="animate-in fade-in mx-auto max-w-2xl space-y-6 rounded-3xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xl sm:p-10">
+          <div className="space-y-2 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-600/25">
+              <KeyRound className="h-7 w-7" />
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold font-display text-slate-900">
-              Введите 8-значный код набора
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
+            <h2 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">Введите 8-значный код набора</h2>
+            <p className="mx-auto max-w-md text-xs text-slate-500 sm:text-sm">
               Секретный код указан на фирменном сертификате внутри вашей коробки с набором. Он состоит из 8 цифр.
             </p>
           </div>
 
           <form onSubmit={handleVerifyCode} className="space-y-4">
             <div>
-              <div className="relative max-w-md mx-auto">
+              <div className="relative mx-auto max-w-md">
                 <input
                   type="text"
                   maxLength={8}
@@ -439,13 +437,13 @@ ${selectedVariant?.colorsBreakdown
                     setCodeError(null);
                   }}
                   placeholder="87654321"
-                  className="w-full text-center tracking-[0.35em] text-2xl sm:text-3xl font-mono font-black py-4 px-6 bg-slate-50 text-slate-900 rounded-2xl border-2 border-slate-200 focus:border-purple-600 focus:ring-4 focus:ring-purple-600/15 focus:bg-white outline-none transition-all placeholder:text-slate-400"
+                  className="w-full rounded-2xl border-2 border-slate-200 bg-slate-50 px-6 py-4 text-center font-mono text-2xl font-black tracking-[0.35em] text-slate-900 transition-all outline-none placeholder:text-slate-400 focus:border-purple-600 focus:bg-white focus:ring-4 focus:ring-purple-600/15 sm:text-3xl"
                 />
               </div>
 
               {codeError && (
-                <div className="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs text-center flex items-center justify-center gap-2">
-                  <AlertCircle className="w-4 h-4 flex-shrink-0 text-rose-600" />
+                <div className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-center text-xs text-rose-700">
+                  <AlertCircle className="h-4 w-4 flex-shrink-0 text-rose-600" />
                   <span>{codeError}</span>
                 </div>
               )}
@@ -454,32 +452,36 @@ ${selectedVariant?.colorsBreakdown
             <button
               type="submit"
               disabled={inputCode.length !== 8}
-              className="w-full max-w-md mx-auto block py-3.5 px-6 rounded-2xl bg-purple-600 disabled:bg-slate-200 disabled:text-slate-400 hover:bg-purple-700 text-white font-extrabold text-sm tracking-wide transition-all shadow-xl shadow-purple-600/20 cursor-pointer disabled:cursor-not-allowed active:scale-95"
+              className="mx-auto block w-full max-w-md cursor-pointer rounded-2xl bg-purple-600 px-6 py-3.5 text-sm font-extrabold tracking-wide text-white shadow-xl shadow-purple-600/20 transition-all hover:bg-purple-700 active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
             >
               Продолжить
             </button>
           </form>
 
           {/* Quick-Test Code Helper for reviewer/testers */}
-          <div className="pt-6 border-t border-slate-100 space-y-3">
-            <div className="text-[11px] uppercase tracking-wider font-bold text-slate-500 text-center">
+          <div className="space-y-3 border-t border-slate-100 pt-6">
+            <div className="text-center text-[11px] font-bold tracking-wider text-slate-500 uppercase">
               Тестовые коды для быстрой проверки:
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {codes.map((c) => (
                 <button
                   key={c.code}
                   onClick={() => handleQuickFillCode(c.code)}
-                  className={`p-2.5 rounded-xl text-left border transition-all text-xs cursor-pointer ${
+                  className={`cursor-pointer rounded-xl border p-2.5 text-left text-xs transition-all ${
                     inputCode === c.code
-                      ? 'bg-purple-50 border-purple-600 text-purple-900 ring-2 ring-purple-600/20'
-                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 hover:border-slate-300'
+                      ? 'border-purple-600 bg-purple-50 text-purple-900 ring-2 ring-purple-600/20'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100'
                   }`}
                 >
                   <div className="font-mono font-bold text-purple-700">{c.code}</div>
                   <div className="text-[10px] text-slate-500">{c.size}</div>
                   <div className="text-[9px] text-slate-400">
-                    {c.status === 'blocked' ? 'Заблокирован' : c.remainingLimit === 0 ? 'Лимит 0' : `Осталось: ${c.remainingLimit}`}
+                    {c.status === 'blocked'
+                      ? 'Заблокирован'
+                      : c.remainingLimit === 0
+                        ? 'Лимит 0'
+                        : `Осталось: ${c.remainingLimit}`}
                   </div>
                 </button>
               ))}
@@ -490,28 +492,27 @@ ${selectedVariant?.colorsBreakdown
 
       {/* ================= STEP 2: SELECT STYLE ================= */}
       {currentStep === 'style' && (
-        <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 max-w-3xl mx-auto shadow-xl space-y-6 animate-in fade-in text-slate-900">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+        <div className="animate-in fade-in mx-auto max-w-3xl space-y-6 rounded-3xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xl sm:p-10">
+          <div className="flex items-center justify-between border-b border-slate-200 pb-4">
             <button
               onClick={() => setCurrentStep('code')}
-              className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-900 cursor-pointer transition-colors"
+              className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-500 transition-colors hover:text-slate-900"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="h-4 w-4" />
               <span>Назад к вводу кода</span>
             </button>
-            <div className="text-xs text-purple-700 font-mono font-bold">Шаг 2 из 6</div>
+            <div className="font-mono text-xs font-bold text-purple-700">Шаг 2 из 6</div>
           </div>
 
-          <div className="text-center space-y-2">
-            <h2 className="text-xl sm:text-2xl font-bold font-display text-slate-900">
-              Выберите стиль цветопередачи
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-500 max-w-lg mx-auto">
-              Алгоритм скорректирует оттенки фотографии под выбранную цветовую гамму перед созданием 12 вариантов картины.
+          <div className="space-y-2 text-center">
+            <h2 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">Выберите стиль цветопередачи</h2>
+            <p className="mx-auto max-w-lg text-xs text-slate-500 sm:text-sm">
+              Алгоритм скорректирует оттенки фотографии под выбранную цветовую гамму перед созданием 12 вариантов
+              картины.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {[
               {
                 style: 'Мультиколор' as MosaicStyle,
@@ -542,77 +543,75 @@ ${selectedVariant?.colorsBreakdown
               <button
                 key={item.style}
                 onClick={() => setSelectedStyle(item.style)}
-                className={`p-5 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden group ${
+                className={`group relative cursor-pointer overflow-hidden rounded-2xl border p-5 text-left transition-all ${
                   selectedStyle === item.style
-                    ? 'bg-purple-50/50 border-purple-600 shadow-md ring-2 ring-purple-600/30'
-                    : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                    ? 'border-purple-600 bg-purple-50/50 shadow-md ring-2 ring-purple-600/30'
+                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
                 }`}
               >
                 {item.popular && (
-                  <span className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-purple-600 text-white text-[9px] font-black uppercase shadow-xs">
+                  <span className="absolute top-3 right-3 rounded-full bg-purple-600 px-2 py-0.5 text-[9px] font-black text-white uppercase shadow-xs">
                     ХИТ
                   </span>
                 )}
                 {/* Gradient color bar preview */}
-                <div className={`w-full h-3 rounded-full bg-gradient-to-r ${item.gradient} mb-3`} />
+                <div className={`h-3 w-full rounded-full bg-gradient-to-r ${item.gradient} mb-3`} />
                 <div className="flex items-center justify-between">
-                  <h3 className="text-base font-bold text-slate-900 group-hover:text-purple-700 transition-colors">
+                  <h3 className="text-base font-bold text-slate-900 transition-colors group-hover:text-purple-700">
                     {item.title}
                   </h3>
                   {selectedStyle === item.style && (
-                    <div className="w-5 h-5 rounded-full bg-purple-600 text-white flex items-center justify-center">
-                      <Check className="w-3.5 h-3.5" />
+                    <div className="flex h-5 w-5 items-center justify-center rounded-full bg-purple-600 text-white">
+                      <Check className="h-3.5 w-3.5" />
                     </div>
                   )}
                 </div>
-                <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">{item.desc}</p>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-500">{item.desc}</p>
               </button>
             ))}
           </div>
 
           <button
             onClick={() => setCurrentStep('tips')}
-            className="w-full py-3.5 px-6 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-sm tracking-wide transition-all shadow-xl shadow-purple-600/20 cursor-pointer flex items-center justify-center gap-2"
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 py-3.5 text-sm font-extrabold tracking-wide text-white shadow-xl shadow-purple-600/20 transition-all hover:bg-purple-700"
           >
             <span>Далее: советы по выбору фото</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="h-4 w-4" />
           </button>
         </div>
       )}
 
       {/* ================= STEP 3: TIPS ================= */}
       {currentStep === 'tips' && (
-        <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 max-w-3xl mx-auto shadow-xl space-y-6 animate-in fade-in text-slate-900">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+        <div className="animate-in fade-in mx-auto max-w-3xl space-y-6 rounded-3xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xl sm:p-10">
+          <div className="flex items-center justify-between border-b border-slate-200 pb-4">
             <button
               onClick={() => setCurrentStep('style')}
-              className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-900 cursor-pointer transition-colors"
+              className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-500 transition-colors hover:text-slate-900"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="h-4 w-4" />
               <span>Назад к выбору стиля</span>
             </button>
-            <div className="text-xs text-purple-700 font-mono font-bold">Шаг 3 из 6</div>
+            <div className="font-mono text-xs font-bold text-purple-700">Шаг 3 из 6</div>
           </div>
 
-          <div className="text-center space-y-2">
-            <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto border border-amber-200">
-              <Lightbulb className="w-6 h-6" />
+          <div className="space-y-2 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-200 bg-amber-100 text-amber-600">
+              <Lightbulb className="h-6 w-6" />
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold font-display text-slate-900">
-              Рекомендации колористов
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-500 max-w-lg mx-auto">
+            <h2 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">Рекомендации колористов</h2>
+            <p className="mx-auto max-w-lg text-xs text-slate-500 sm:text-sm">
               Чтобы мозаика сверкала и была максимально четкой, обратите внимание на следующие советы:
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
-              <div className="flex items-center gap-2 text-emerald-800 text-xs font-bold uppercase tracking-wider">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+              <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-emerald-800 uppercase">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                 <span>Идеально подойдет:</span>
               </div>
-              <ul className="text-xs text-slate-700 space-y-1.5 list-disc list-inside leading-relaxed">
+              <ul className="list-inside list-disc space-y-1.5 text-xs leading-relaxed text-slate-700">
                 <li>Крупный план лиц или питомцев (портреты)</li>
                 <li>Мягкое дневное или студийное освещение</li>
                 <li>Четкий фокус и выразительные глаза</li>
@@ -620,12 +619,12 @@ ${selectedVariant?.colorsBreakdown
               </ul>
             </div>
 
-            <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-2">
-              <div className="flex items-center gap-2 text-rose-800 text-xs font-bold uppercase tracking-wider">
-                <AlertCircle className="w-4 h-4 text-rose-600" />
+            <div className="space-y-2 rounded-2xl border border-rose-200 bg-rose-50 p-4">
+              <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-rose-800 uppercase">
+                <AlertCircle className="h-4 w-4 text-rose-600" />
                 <span>Не рекомендуется:</span>
               </div>
-              <ul className="text-xs text-slate-700 space-y-1.5 list-disc list-inside leading-relaxed">
+              <ul className="list-inside list-disc space-y-1.5 text-xs leading-relaxed text-slate-700">
                 <li>Групповые фото более 5 человек в полный рост</li>
                 <li>Слишком темные снимки без направленного света</li>
                 <li>Сильно размытые фотографии с низким разрешением</li>
@@ -636,45 +635,53 @@ ${selectedVariant?.colorsBreakdown
 
           <button
             onClick={() => setCurrentStep('crop')}
-            className="w-full py-3.5 px-6 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-sm tracking-wide transition-all shadow-xl shadow-purple-600/20 cursor-pointer flex items-center justify-center gap-2"
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 py-3.5 text-sm font-extrabold tracking-wide text-white shadow-xl shadow-purple-600/20 transition-all hover:bg-purple-700"
           >
             <span>Перейти к загрузке фото</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="h-4 w-4" />
           </button>
         </div>
       )}
 
       {/* ================= STEP 4: PHOTO UPLOAD & EDITOR ================= */}
       {currentStep === 'crop' && (
-        <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 max-w-4xl mx-auto shadow-xl space-y-6 animate-in fade-in text-slate-900">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+        <div className="animate-in fade-in mx-auto max-w-4xl space-y-6 rounded-3xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xl sm:p-8">
+          <div className="flex items-center justify-between border-b border-slate-200 pb-4">
             <button
               onClick={() => setCurrentStep('tips')}
-              className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-900 cursor-pointer transition-colors"
+              className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-500 transition-colors hover:text-slate-900"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="h-4 w-4" />
               <span>Назад к советам</span>
             </button>
-            <div className="text-xs text-purple-700 font-mono font-bold">Шаг 4 из 6 • {validatedCodeObj?.size || '30×40'}</div>
+            <div className="font-mono text-xs font-bold text-purple-700">
+              Шаг 4 из 6 • {validatedCodeObj?.size || '30×40'}
+            </div>
           </div>
 
           {/* Quick Samples Bar */}
           <div className="space-y-2">
-            <div className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center justify-between">
+            <div className="flex items-center justify-between text-xs font-bold tracking-wider text-slate-800 uppercase">
               <span>Или выберите готовое фото для теста:</span>
-              <span className="text-slate-400 font-normal">кликните для выбора</span>
+              <span className="font-normal text-slate-400">кликните для выбора</span>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {SAMPLE_PHOTOS.map((sample) => (
                 <button
                   key={sample.title}
                   onClick={() => handleSelectSample(sample.url)}
-                  className={`relative aspect-[4/3] rounded-xl overflow-hidden border-2 transition-all cursor-pointer group ${
-                    photoUrl === sample.url ? 'border-purple-600 shadow-md ring-2 ring-purple-600/30 scale-102' : 'border-slate-200 hover:border-slate-400'
+                  className={`group relative aspect-[4/3] cursor-pointer overflow-hidden rounded-xl border-2 transition-all ${
+                    photoUrl === sample.url
+                      ? 'scale-102 border-purple-600 shadow-md ring-2 ring-purple-600/30'
+                      : 'border-slate-200 hover:border-slate-400'
                   }`}
                 >
-                  <img src={sample.url} alt={sample.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                  <span className="absolute bottom-1.5 left-1.5 right-1.5 px-2 py-0.5 rounded bg-black/75 backdrop-blur-xs text-[10px] font-bold text-white truncate text-center">
+                  <img
+                    src={sample.url}
+                    alt={sample.title}
+                    className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                  />
+                  <span className="absolute right-1.5 bottom-1.5 left-1.5 truncate rounded bg-black/75 px-2 py-0.5 text-center text-[10px] font-bold text-white backdrop-blur-xs">
                     {sample.title}
                   </span>
                 </button>
@@ -684,9 +691,9 @@ ${selectedVariant?.colorsBreakdown
 
           {/* Canvas Preview Area with Mosaic Grid Overlay */}
           <div className="space-y-4">
-            <div className="relative w-full aspect-[4/3] max-h-[460px] bg-slate-950 rounded-2xl overflow-hidden border-2 border-dashed border-slate-300 flex items-center justify-center">
+            <div className="relative flex aspect-[4/3] max-h-[460px] w-full items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-300 bg-slate-950">
               {photoUrl ? (
-                <div className="relative w-full h-full overflow-hidden flex items-center justify-center">
+                <div className="relative flex h-full w-full items-center justify-center overflow-hidden">
                   <img
                     src={photoUrl}
                     alt="Uploaded preview"
@@ -694,13 +701,13 @@ ${selectedVariant?.colorsBreakdown
                       transform: `scale(${zoom}) rotate(${rotation}deg) translate(${panX}px, ${panY}px)`,
                       transition: 'transform 0.15s ease-out',
                     }}
-                    className="max-w-full max-h-full object-contain pointer-events-none select-none"
+                    className="pointer-events-none max-h-full max-w-full object-contain select-none"
                   />
 
                   {/* Grid Overlay */}
                   {isGridVisible && (
                     <div
-                      className="absolute inset-0 pointer-events-none opacity-40 border border-purple-400/50"
+                      className="pointer-events-none absolute inset-0 border border-purple-400/50 opacity-40"
                       style={{
                         backgroundImage:
                           'linear-gradient(to right, rgba(168, 85, 247, 0.3) 1px, transparent 1px), linear-gradient(to bottom, rgba(168, 85, 247, 0.3) 1px, transparent 1px)',
@@ -710,17 +717,17 @@ ${selectedVariant?.colorsBreakdown
                   )}
 
                   {/* Canvas Size Watermark */}
-                  <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/80 backdrop-blur-md text-[11px] font-mono text-purple-300 border border-white/20">
+                  <div className="absolute right-3 bottom-3 rounded-lg border border-white/20 bg-black/80 px-2.5 py-1 font-mono text-[11px] text-purple-300 backdrop-blur-md">
                     Область: {validatedCodeObj?.size || '30×40'} см
                   </div>
                 </div>
               ) : (
-                <div className="text-center p-8 space-y-3">
-                  <div className="w-12 h-12 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center mx-auto">
-                    <Upload className="w-6 h-6" />
+                <div className="space-y-3 p-8 text-center">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-800 text-slate-300">
+                    <Upload className="h-6 w-6" />
                   </div>
                   <div className="text-sm font-bold text-white">Загрузите фотографию</div>
-                  <p className="text-xs text-slate-400 max-w-sm">
+                  <p className="max-w-sm text-xs text-slate-400">
                     Поддерживаются форматы JPG, JPEG, PNG весом до 15 МБ. Разрешение от 800×800 px.
                   </p>
                 </div>
@@ -728,14 +735,14 @@ ${selectedVariant?.colorsBreakdown
             </div>
 
             {photoError && (
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs text-center flex items-center justify-center gap-2">
-                <AlertCircle className="w-4 h-4 flex-shrink-0 text-rose-600" />
+              <div className="flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-center text-xs text-rose-700">
+                <AlertCircle className="h-4 w-4 flex-shrink-0 text-rose-600" />
                 <span>{photoError}</span>
               </div>
             )}
 
             {/* Photo Editor Controls Toolbar */}
-            <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3">
               <div className="flex items-center gap-2">
                 <input
                   type="file"
@@ -746,20 +753,20 @@ ${selectedVariant?.colorsBreakdown
                 />
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-semibold transition-colors cursor-pointer"
+                  className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-purple-200 bg-purple-50 px-3.5 py-2 text-xs font-semibold text-purple-700 transition-colors hover:bg-purple-100"
                 >
-                  <Upload className="w-4 h-4 text-purple-600" />
+                  <Upload className="h-4 w-4 text-purple-600" />
                   <span>Загрузить фото</span>
                 </button>
                 <button
                   onClick={() => setIsGridVisible(!isGridVisible)}
-                  className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer border ${
+                  className={`flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
                     isGridVisible
-                      ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
-                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+                      ? 'border-purple-600 bg-purple-600 text-white shadow-xs'
+                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
                   }`}
                 >
-                  <Grid className="w-4 h-4" />
+                  <Grid className="h-4 w-4" />
                   <span>Сетка</span>
                 </button>
               </div>
@@ -768,37 +775,35 @@ ${selectedVariant?.colorsBreakdown
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => setZoom((z) => Math.max(0.6, z - 0.1))}
-                  className="p-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer"
+                  className="cursor-pointer rounded-xl border border-slate-200 bg-white p-2 text-slate-700 transition-colors hover:bg-slate-100"
                   title="Отдалить"
                 >
-                  <ZoomOut className="w-4 h-4" />
+                  <ZoomOut className="h-4 w-4" />
                 </button>
-                <span className="text-xs font-mono text-slate-600 w-12 text-center">
-                  {Math.round(zoom * 100)}%
-                </span>
+                <span className="w-12 text-center font-mono text-xs text-slate-600">{Math.round(zoom * 100)}%</span>
                 <button
                   onClick={() => setZoom((z) => Math.min(2.5, z + 0.1))}
-                  className="p-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer"
+                  className="cursor-pointer rounded-xl border border-slate-200 bg-white p-2 text-slate-700 transition-colors hover:bg-slate-100"
                   title="Приблизить"
                 >
-                  <ZoomIn className="w-4 h-4" />
+                  <ZoomIn className="h-4 w-4" />
                 </button>
 
-                <div className="w-px h-6 bg-slate-200 mx-1" />
+                <div className="mx-1 h-6 w-px bg-slate-200" />
 
                 <button
                   onClick={() => setRotation((r) => (r - 90 + 360) % 360)}
-                  className="p-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer"
+                  className="cursor-pointer rounded-xl border border-slate-200 bg-white p-2 text-slate-700 transition-colors hover:bg-slate-100"
                   title="Повернуть против часовой"
                 >
-                  <RotateCcw className="w-4 h-4" />
+                  <RotateCcw className="h-4 w-4" />
                 </button>
                 <button
                   onClick={() => setRotation((r) => (r + 90) % 360)}
-                  className="p-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer"
+                  className="cursor-pointer rounded-xl border border-slate-200 bg-white p-2 text-slate-700 transition-colors hover:bg-slate-100"
                   title="Повернуть по часовой"
                 >
-                  <RotateCw className="w-4 h-4" />
+                  <RotateCw className="h-4 w-4" />
                 </button>
               </div>
             </div>
@@ -807,9 +812,9 @@ ${selectedVariant?.colorsBreakdown
           <button
             onClick={handleStartGeneration}
             disabled={!photoUrl}
-            className="w-full py-4 px-6 rounded-2xl bg-purple-600 hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-extrabold text-sm tracking-wide transition-all shadow-xl shadow-purple-600/20 cursor-pointer flex items-center justify-center gap-2"
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 py-4 text-sm font-extrabold tracking-wide text-white shadow-xl shadow-purple-600/20 transition-all hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400"
           >
-            <Sparkles className="w-4 h-4" />
+            <Sparkles className="h-4 w-4" />
             <span>Запустить генерацию 12 вариантов</span>
           </button>
         </div>
@@ -817,29 +822,23 @@ ${selectedVariant?.colorsBreakdown
 
       {/* ================= STEP 5: GENERATING PROGRESS ================= */}
       {currentStep === 'generating' && (
-        <div className="bg-white border border-slate-200 rounded-3xl p-8 sm:p-14 max-w-lg mx-auto shadow-xl text-center space-y-6 animate-in fade-in text-slate-900">
-          <div className="relative w-24 h-24 mx-auto">
+        <div className="animate-in fade-in mx-auto max-w-lg space-y-6 rounded-3xl border border-slate-200 bg-white p-8 text-center text-slate-900 shadow-xl sm:p-14">
+          <div className="relative mx-auto h-24 w-24">
             <div className="absolute inset-0 rounded-full border-4 border-slate-100" />
-            <div
-              className="absolute inset-0 rounded-full border-4 border-purple-600 border-t-transparent animate-spin"
-            />
-            <div className="absolute inset-0 flex items-center justify-center font-mono font-black text-xl text-purple-700">
+            <div className="absolute inset-0 animate-spin rounded-full border-4 border-purple-600 border-t-transparent" />
+            <div className="absolute inset-0 flex items-center justify-center font-mono text-xl font-black text-purple-700">
               {genProgress}%
             </div>
           </div>
 
           <div className="space-y-2">
-            <h3 className="text-xl font-bold font-display text-slate-900">
-              Создаем 12 вариантов мозаики
-            </h3>
-            <p className="text-xs text-slate-600 font-medium h-8 flex items-center justify-center">
-              {genStageMessage}
-            </p>
+            <h3 className="font-display text-xl font-bold text-slate-900">Создаем 12 вариантов мозаики</h3>
+            <p className="flex h-8 items-center justify-center text-xs font-medium text-slate-600">{genStageMessage}</p>
           </div>
 
-          <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
             <div
-              className="bg-purple-600 h-full transition-all duration-150 rounded-full"
+              className="h-full rounded-full bg-purple-600 transition-all duration-150"
               style={{ width: `${genProgress}%` }}
             />
           </div>
@@ -852,52 +851,50 @@ ${selectedVariant?.colorsBreakdown
 
       {/* ================= STEP 6: 12 VARIANTS SELECTOR ================= */}
       {currentStep === 'variants' && selectedVariant && (
-        <div className="space-y-6 animate-in fade-in text-slate-900">
+        <div className="animate-in fade-in space-y-6 text-slate-900">
           {/* Top variant details bar */}
-          <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+          <div className="space-y-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
+            <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-4 sm:flex-row sm:items-center">
               <div>
-                <div className="text-xs font-semibold text-purple-600 uppercase tracking-wider">
+                <div className="text-xs font-semibold tracking-wider text-purple-600 uppercase">
                   Вариант #{selectedVariant.id} из 12
                 </div>
-                <h2 className="text-xl sm:text-2xl font-bold font-display text-slate-900 mt-0.5">
+                <h2 className="mt-0.5 font-display text-xl font-bold text-slate-900 sm:text-2xl">
                   {selectedVariant.title}
                 </h2>
               </div>
 
               {/* View Mode Switcher: Crystals vs Scheme */}
-              <div className="flex items-center gap-2 p-1 bg-slate-100 rounded-xl border border-slate-200">
+              <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-100 p-1">
                 <button
                   onClick={() => setViewMode('crystals')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
                     viewMode === 'crystals'
                       ? 'bg-purple-600 text-white shadow-sm'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  <Eye className="w-3.5 h-3.5" />
+                  <Eye className="h-3.5 w-3.5" />
                   <span>Кристаллы 5D</span>
                 </button>
                 <button
                   onClick={() => setViewMode('scheme')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                    viewMode === 'scheme'
-                      ? 'bg-purple-600 text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
+                  className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
+                    viewMode === 'scheme' ? 'bg-purple-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  <Layers className="w-3.5 h-3.5" />
+                  <Layers className="h-3.5 w-3.5" />
                   <span>Схема сборки</span>
                 </button>
               </div>
             </div>
 
             {/* Main Interactive Canvas Viewer */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
               {/* Preview Box */}
-              <div className="lg:col-span-2 relative aspect-[4/3] rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 group">
+              <div className="group relative aspect-[4/3] overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 lg:col-span-2">
                 {viewMode === 'crystals' ? (
-                  <div className="relative w-full h-full">
+                  <div className="relative h-full w-full">
                     {/* Simulated faceted diamond mosaic canvas */}
                     <img
                       src={selectedVariant.image}
@@ -905,11 +902,11 @@ ${selectedVariant?.colorsBreakdown
                       style={{
                         filter: `contrast(${selectedVariant.contrast}) saturate(${selectedVariant.saturation})`,
                       }}
-                      className="w-full h-full object-cover"
+                      className="h-full w-full object-cover"
                     />
                     {/* Crystal texture overlay */}
                     <div
-                      className="absolute inset-0 pointer-events-none opacity-30 mix-blend-overlay"
+                      className="pointer-events-none absolute inset-0 opacity-30 mix-blend-overlay"
                       style={{
                         backgroundImage:
                           'radial-gradient(circle, #ffffff 15%, transparent 20%), radial-gradient(circle, #000000 15%, transparent 20%)',
@@ -917,28 +914,28 @@ ${selectedVariant?.colorsBreakdown
                         backgroundPosition: '0 0, 3px 3px',
                       }}
                     />
-                    <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-black/80 backdrop-blur-md text-[11px] font-bold text-white border border-white/20 flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+                    <div className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full border border-white/20 bg-black/80 px-3 py-1 text-[11px] font-bold text-white backdrop-blur-md">
+                      <Sparkles className="h-3.5 w-3.5 text-purple-400" />
                       <span>{selectedVariant.totalCrystals.toLocaleString()} кристаллов</span>
                     </div>
                   </div>
                 ) : (
                   /* Interactive Assembly Diagram Simulation */
-                  <div className="w-full h-full bg-slate-900 p-4 flex flex-col justify-between select-none">
-                    <div className="flex items-center justify-between text-[11px] text-slate-300 font-mono pb-2 border-b border-slate-800">
+                  <div className="flex h-full w-full flex-col justify-between bg-slate-900 p-4 select-none">
+                    <div className="flex items-center justify-between border-b border-slate-800 pb-2 font-mono text-[11px] text-slate-300">
                       <span>СЕКТОР А1 • СХЕМА ВЫКЛАДКИ СИМВОЛОВ</span>
-                      <span className="text-purple-400 font-bold">ШАГ 1-12</span>
+                      <span className="font-bold text-purple-400">ШАГ 1-12</span>
                     </div>
 
                     {/* Matrix grid simulation with symbols */}
-                    <div className="grid grid-cols-12 gap-1 my-auto p-2 bg-slate-950 rounded-xl border border-slate-800">
+                    <div className="my-auto grid grid-cols-12 gap-1 rounded-xl border border-slate-800 bg-slate-950 p-2">
                       {Array.from({ length: 96 }).map((_, cellIdx) => {
                         const col = selectedVariant.colorsBreakdown[cellIdx % selectedVariant.colorsBreakdown.length];
                         return (
                           <div
                             key={cellIdx}
                             style={{ backgroundColor: `${col.hex}22`, borderColor: `${col.hex}55` }}
-                            className="aspect-square rounded border flex items-center justify-center font-mono text-[9px] sm:text-xs font-black text-white hover:scale-125 transition-transform cursor-pointer"
+                            className="flex aspect-square cursor-pointer items-center justify-center rounded border font-mono text-[9px] font-black text-white transition-transform hover:scale-125 sm:text-xs"
                             title={`${col.symbol} - ${col.code} (${col.name})`}
                           >
                             <span style={{ color: col.hex }}>{col.symbol}</span>
@@ -947,7 +944,7 @@ ${selectedVariant?.colorsBreakdown
                       })}
                     </div>
 
-                    <div className="text-[10px] text-slate-400 text-center">
+                    <div className="text-center text-[10px] text-slate-400">
                       Наведите на клетку схемы, чтобы увидеть номер цвета и символ стразы
                     </div>
                   </div>
@@ -955,36 +952,36 @@ ${selectedVariant?.colorsBreakdown
               </div>
 
               {/* Palette & Crystal Stats sidebar */}
-              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 flex flex-col justify-between">
+              <div className="flex flex-col justify-between space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-5">
                 <div>
-                  <div className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2 flex items-center justify-between">
+                  <div className="mb-2 flex items-center justify-between text-xs font-bold tracking-wider text-slate-900 uppercase">
                     <span>Расход страз ({selectedVariant.colorsCount} цветов)</span>
-                    <span className="text-[11px] font-mono text-purple-700 font-bold">
+                    <span className="font-mono text-[11px] font-bold text-purple-700">
                       {selectedVariant.totalCrystals.toLocaleString()} шт.
                     </span>
                   </div>
 
-                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                  <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
                     {selectedVariant.colorsBreakdown.map((item, idx) => (
                       <div
                         key={idx}
-                        className="p-2 rounded-xl bg-white border border-slate-200/80 shadow-xs flex items-center justify-between text-xs"
+                        className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-white p-2 text-xs shadow-xs"
                       >
                         <div className="flex items-center gap-2">
                           <div
-                            className="w-5 h-5 rounded flex items-center justify-center text-xs font-bold text-white shadow-xs"
+                            className="flex h-5 w-5 items-center justify-center rounded text-xs font-bold text-white shadow-xs"
                             style={{ backgroundColor: item.hex }}
                           >
                             {item.symbol}
                           </div>
                           <div>
-                            <div className="text-slate-800 font-medium text-[11px] truncate max-w-[120px]">
+                            <div className="max-w-[120px] truncate text-[11px] font-medium text-slate-800">
                               {item.name}
                             </div>
-                            <div className="text-[9px] font-mono text-slate-400">{item.code}</div>
+                            <div className="font-mono text-[9px] text-slate-400">{item.code}</div>
                           </div>
                         </div>
-                        <span className="font-mono font-bold text-slate-800 text-[11px]">{item.count} шт.</span>
+                        <span className="font-mono text-[11px] font-bold text-slate-800">{item.count} шт.</span>
                       </div>
                     ))}
                   </div>
@@ -992,10 +989,10 @@ ${selectedVariant?.colorsBreakdown
 
                 <button
                   onClick={() => setCurrentStep('email')}
-                  className="w-full py-3.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs sm:text-sm tracking-wide shadow-lg shadow-purple-600/20 transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-95"
+                  className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-purple-600 px-4 py-3.5 text-xs font-extrabold tracking-wide text-white shadow-lg shadow-purple-600/20 transition-all hover:bg-purple-700 active:scale-95 sm:text-sm"
                 >
                   <span>Выбрать этот вариант</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
             </div>
@@ -1003,37 +1000,37 @@ ${selectedVariant?.colorsBreakdown
 
           {/* 12 Variants Thumbnail Switcher Carousel */}
           <div className="space-y-3">
-            <div className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center justify-between">
+            <div className="flex items-center justify-between text-xs font-bold tracking-wider text-slate-900 uppercase">
               <span>Все 12 вариантов генерации:</span>
-              <span className="text-slate-400 font-normal">кликните для примерки</span>
+              <span className="font-normal text-slate-400">кликните для примерки</span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
               {generatedVariants.map((v, idx) => (
                 <button
                   key={v.id}
                   onClick={() => setSelectedVariantIndex(idx)}
-                  className={`p-2.5 rounded-2xl border text-left transition-all cursor-pointer relative ${
+                  className={`relative cursor-pointer rounded-2xl border p-2.5 text-left transition-all ${
                     selectedVariantIndex === idx
-                      ? 'bg-purple-50/60 border-purple-600 shadow-md scale-102 ring-2 ring-purple-600/30'
-                      : 'bg-white border-slate-200 hover:border-slate-300 opacity-80 hover:opacity-100 shadow-xs'
+                      ? 'scale-102 border-purple-600 bg-purple-50/60 shadow-md ring-2 ring-purple-600/30'
+                      : 'border-slate-200 bg-white opacity-80 shadow-xs hover:border-slate-300 hover:opacity-100'
                   }`}
                 >
-                  <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 mb-2">
+                  <div className="relative mb-2 aspect-[4/3] overflow-hidden rounded-xl bg-slate-100">
                     <img
                       src={v.image}
                       alt={v.title}
                       style={{ filter: `contrast(${v.contrast}) saturate(${v.saturation})` }}
-                      className="w-full h-full object-cover"
+                      className="h-full w-full object-cover"
                     />
-                    <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-bold text-white font-mono">
+                    <span className="absolute top-1 left-1 rounded bg-black/80 px-1.5 py-0.5 font-mono text-[9px] font-bold text-white">
                       #{v.id}
                     </span>
                   </div>
-                  <div className="text-[11px] font-bold text-slate-900 truncate">{v.title}</div>
-                  <div className="text-[10px] text-slate-500 flex items-center justify-between mt-0.5">
+                  <div className="truncate text-[11px] font-bold text-slate-900">{v.title}</div>
+                  <div className="mt-0.5 flex items-center justify-between text-[10px] text-slate-500">
                     <span>{v.colorsCount} цветов</span>
-                    <span className="text-purple-700 font-bold font-mono">{v.difficulty}</span>
+                    <span className="font-mono font-bold text-purple-700">{v.difficulty}</span>
                   </div>
                 </button>
               ))}
@@ -1044,70 +1041,73 @@ ${selectedVariant?.colorsBreakdown
 
       {/* ================= STEP 7: ENTER EMAIL ================= */}
       {currentStep === 'email' && (
-        <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 max-w-xl mx-auto shadow-xl space-y-6 animate-in fade-in text-slate-900">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+        <div className="animate-in fade-in mx-auto max-w-xl space-y-6 rounded-3xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xl sm:p-10">
+          <div className="flex items-center justify-between border-b border-slate-200 pb-4">
             <button
               onClick={() => setCurrentStep('variants')}
-              className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-900 cursor-pointer transition-colors"
+              className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-500 transition-colors hover:text-slate-900"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="h-4 w-4" />
               <span>Назад к выбору варианта</span>
             </button>
-            <div className="text-xs text-purple-700 font-mono font-bold">Шаг 6 из 6</div>
+            <div className="font-mono text-xs font-bold text-purple-700">Шаг 6 из 6</div>
           </div>
 
-          <div className="text-center space-y-2">
-            <div className="w-14 h-14 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center mx-auto border border-purple-200">
-              <Mail className="w-7 h-7" />
+          <div className="space-y-2 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-purple-200 bg-purple-100 text-purple-700">
+              <Mail className="h-7 w-7" />
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold font-display text-slate-900">
+            <h2 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">
               Куда отправить готовую инструкцию?
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 max-w-sm mx-auto">
-              Мы вышлем PDF-схему со всеми секторами, расчетом деталей и памяткой по сборке на ваш адрес электронной почты.
+            <p className="mx-auto max-w-sm text-xs text-slate-500 sm:text-sm">
+              Мы вышлем PDF-схему со всеми секторами, расчетом деталей и памяткой по сборке на ваш адрес электронной
+              почты.
             </p>
           </div>
 
           <form onSubmit={handleSendEmail} className="space-y-4">
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1.5">
-                Ваш Email *
-              </label>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">Ваш Email *</label>
               <input
                 type="email"
                 required
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
                 placeholder="example@mail.ru"
-                className="w-full py-3.5 px-4 rounded-xl bg-slate-50 text-slate-900 border border-slate-200 focus:border-purple-600 focus:bg-white outline-none text-sm transition-colors"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-900 transition-colors outline-none focus:border-purple-600 focus:bg-white"
               />
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1">
+            <div className="space-y-1 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-700">
               <div className="font-semibold text-slate-900">Выбранные параметры:</div>
               <div className="flex justify-between text-slate-500">
                 <span>Вариант картины:</span>
-                <span className="text-slate-900 font-medium">#{selectedVariant?.id} «{selectedVariant?.title}»</span>
+                <span className="font-medium text-slate-900">
+                  #{selectedVariant?.id} «{selectedVariant?.title}»
+                </span>
               </div>
               <div className="flex justify-between text-slate-500">
                 <span>Стиль и размер:</span>
-                <span className="text-slate-900 font-medium">{selectedStyle} • {validatedCodeObj?.size || '30×40'}</span>
+                <span className="font-medium text-slate-900">
+                  {selectedStyle} • {validatedCodeObj?.size || '30×40'}
+                </span>
               </div>
             </div>
 
             <button
               type="submit"
               disabled={isSendingEmail}
-              className="w-full py-4 px-6 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-sm tracking-wide transition-all shadow-xl shadow-purple-600/20 cursor-pointer flex items-center justify-center gap-2"
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 py-4 text-sm font-extrabold tracking-wide text-white shadow-xl shadow-purple-600/20 transition-all hover:bg-purple-700"
             >
               {isSendingEmail ? (
                 <>
-                  <RefreshCw className="w-4 h-4 animate-spin" />
+                  <RefreshCw className="h-4 w-4 animate-spin" />
                   <span>Формируем и отправляем инструкцию...</span>
                 </>
               ) : (
                 <>
-                  <Mail className="w-4 h-4" />
+                  <Mail className="h-4 w-4" />
                   <span>Отправить инструкцию и получить схему</span>
                 </>
               )}
@@ -1118,61 +1118,60 @@ ${selectedVariant?.colorsBreakdown
 
       {/* ================= STEP 8: SUCCESS & DOWNLOAD ================= */}
       {currentStep === 'success' && (
-        <div className="bg-white border border-slate-200 rounded-3xl p-8 sm:p-12 max-w-xl mx-auto shadow-xl text-center space-y-6 animate-in zoom-in-95 duration-200 text-slate-900">
-          <div className="w-16 h-16 rounded-3xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto border border-emerald-200">
-            <CheckCircle2 className="w-9 h-9" />
+        <div className="animate-in zoom-in-95 mx-auto max-w-xl space-y-6 rounded-3xl border border-slate-200 bg-white p-8 text-center text-slate-900 shadow-xl duration-200 sm:p-12">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl border border-emerald-200 bg-emerald-100 text-emerald-600">
+            <CheckCircle2 className="h-9 w-9" />
           </div>
 
           <div className="space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-black font-display text-slate-900">
-              Инструкция готова!
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+            <h2 className="font-display text-2xl font-black text-slate-900 sm:text-3xl">Инструкция готова!</h2>
+            <p className="mx-auto max-w-md text-xs leading-relaxed text-slate-600 sm:text-sm">
               Схема сборки с детальной разбивкой символов и расчетом кристаллов успешно сформирована и отправлена на{' '}
-              <span className="text-purple-700 font-bold">{emailInput}</span>.
+              <span className="font-bold text-purple-700">{emailInput}</span>.
             </p>
           </div>
 
           {/* Download Action Box */}
-          <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-            <div className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center justify-center gap-2">
-              <FileText className="w-4 h-4 text-purple-600" />
+          <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-5">
+            <div className="flex items-center justify-center gap-2 text-xs font-bold tracking-wider text-slate-900 uppercase">
+              <FileText className="h-4 w-4 text-purple-600" />
               <span>PDF-Инструкция (12 секторов раскладки)</span>
             </div>
             <button
               onClick={handleDownloadPDF}
-              className="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer border border-slate-200 shadow-xs"
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold text-slate-900 shadow-xs transition-colors hover:bg-slate-100"
             >
-              <Download className="w-4 h-4 text-purple-600" />
+              <Download className="h-4 w-4 text-purple-600" />
               <span>Скачать схему сборки прямо сейчас</span>
             </button>
           </div>
 
           {/* AR Callout */}
-          <div className="p-4 rounded-2xl bg-gradient-to-r from-purple-50 to-indigo-50 border border-purple-100 text-left space-y-2">
-            <div className="text-xs font-bold text-purple-700 flex items-center gap-2">
-              <Sparkles className="w-4 h-4" />
+          <div className="space-y-2 rounded-2xl border border-purple-100 bg-gradient-to-r from-purple-50 to-indigo-50 p-4 text-left">
+            <div className="flex items-center gap-2 text-xs font-bold text-purple-700">
+              <Sparkles className="h-4 w-4" />
               <span>Не забудьте оживить картину!</span>
             </div>
-            <p className="text-[11px] text-slate-600 leading-relaxed">
-              Когда мозаика будет готова, откройте раздел «Оживи!» в нашем приложении и наведите камеру — картина начнет двигаться!
+            <p className="text-[11px] leading-relaxed text-slate-600">
+              Когда мозаика будет готова, откройте раздел «Оживи!» в нашем приложении и наведите камеру — картина начнет
+              двигаться!
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-3 pt-2">
+          <div className="flex flex-col gap-3 pt-2 sm:flex-row">
             <button
               onClick={() => {
                 setCurrentStep('code');
                 setInputCode('');
                 setPhotoUrl('');
               }}
-              className="flex-1 py-3 px-4 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 transition-colors cursor-pointer"
+              className="flex-1 cursor-pointer rounded-xl bg-slate-100 px-4 py-3 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-200"
             >
               Сгенерировать еще одну
             </button>
             <button
               onClick={() => setActiveTab('catalog')}
-              className="flex-1 py-3 px-4 rounded-xl bg-purple-600 text-white font-extrabold text-xs hover:bg-purple-700 transition-colors cursor-pointer shadow-md shadow-purple-600/20"
+              className="flex-1 cursor-pointer rounded-xl bg-purple-600 px-4 py-3 text-xs font-extrabold text-white shadow-md shadow-purple-600/20 transition-colors hover:bg-purple-700"
             >
               Вернуться в каталог
             </button>
