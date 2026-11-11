@@ -457,229 +457,216 @@ export const Header: React.FC = () => {
           )}
         </div>
 
-        {/* Right Action Icons: Auth/Login, Notifications, Favorites, Cart */}
-        <div className="flex flex-shrink-0 items-center gap-1.5 sm:gap-2.5">
-          {/* Notifications Dropdown */}
-          <div ref={notifContainerRef} className="relative">
+        {/* Right Action Icons. A guest sees only the sign-in button: notifications, favorites,
+            the account menu and the cart are for signed-in users. */}
+        {!isLoggedIn ? (
+          <button
+            onClick={() => setIsAuthModalOpen(true)}
+            className="flex flex-shrink-0 cursor-pointer items-center gap-2 rounded-2xl border border-purple-200 bg-purple-50 px-3 py-2.5 text-xs font-bold text-purple-700 transition-colors hover:bg-purple-100 sm:px-4 sm:text-sm"
+            title="Вход / Регистрация"
+            aria-label="Вход / Регистрация"
+          >
+            <UserIcon className="h-4 w-4" />
+            <span className="hidden sm:inline">Войти</span>
+          </button>
+        ) : (
+          <div className="flex flex-shrink-0 items-center gap-1.5 sm:gap-2.5">
+            {/* Notifications Dropdown */}
+            <div ref={notifContainerRef} className="relative">
+              <button
+                onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
+                className="relative cursor-pointer rounded-full p-2.5 text-slate-700 transition-colors hover:bg-slate-100 hover:text-purple-700"
+                title="Уведомления"
+                aria-label="Уведомления"
+              >
+                <Bell className="h-5 w-5" />
+                {unreadNotificationsCount > 0 && (
+                  <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-purple-600 text-[10px] font-black text-white">
+                    {unreadNotificationsCount}
+                  </span>
+                )}
+              </button>
+
+              {isNotificationsOpen && (
+                <div className="animate-in fade-in absolute top-full right-0 z-50 mt-2 w-80 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl duration-150 sm:w-96">
+                  <div className="mb-2 flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                      <span>Уведомления</span>
+                      {unreadNotificationsCount > 0 && (
+                        <span className="rounded-full bg-purple-100 px-2 py-0.5 text-[10px] font-extrabold text-purple-700">
+                          {unreadNotificationsCount} новых
+                        </span>
+                      )}
+                    </div>
+                    {unreadNotificationsCount > 0 && (
+                      <button
+                        onClick={markAllNotificationsAsRead}
+                        className="cursor-pointer text-[11px] font-semibold text-purple-600 hover:underline"
+                      >
+                        Прочитать все
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+                    {notifications.length === 0 ? (
+                      <div className="py-8 text-center text-xs text-slate-400">Уведомлений пока нет</div>
+                    ) : (
+                      notifications.map((n) => (
+                        <div
+                          key={n.id}
+                          onClick={() => {
+                            markNotificationAsRead(n.id);
+                            if (n.targetScreen === 'orders') setActiveTab('orders');
+                            if (n.targetScreen === 'mosaic_studio') setActiveTab('mosaic_studio');
+                            if (n.targetScreen === 'profile') setActiveTab('profile');
+                            setIsNotificationsOpen(false);
+                          }}
+                          className={`cursor-pointer rounded-xl border p-2.5 transition-colors ${
+                            n.isRead ? 'border-transparent bg-slate-50 opacity-75' : 'border-purple-200 bg-purple-50/70'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="text-xs font-bold text-slate-900">{n.title}</div>
+                            <span className="text-[9px] whitespace-nowrap text-slate-400">{n.date}</span>
+                          </div>
+                          <div className="mt-1 text-[11px] leading-relaxed text-slate-600">{n.message}</div>
+                          <div className="mt-2 flex items-center justify-between">
+                            <span className="rounded border border-slate-200 bg-white px-2 py-0.5 font-mono text-[9px] text-slate-500 uppercase">
+                              {n.channel}
+                            </span>
+                            {!n.isRead && <span className="h-2 w-2 rounded-full bg-purple-600" />}
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Favorites */}
             <button
               onClick={() => {
-                if (!isLoggedIn) {
-                  setIsAuthModalOpen(true);
-                  return;
-                }
-                setIsNotificationsOpen(!isNotificationsOpen);
+                setActiveTab('favorites');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               className="relative cursor-pointer rounded-full p-2.5 text-slate-700 transition-colors hover:bg-slate-100 hover:text-purple-700"
-              title="Уведомления"
-              aria-label="Уведомления"
+              title="Избранное"
+              aria-label="Избранное"
             >
-              <Bell className="h-5 w-5" />
-              {unreadNotificationsCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-purple-600 text-[10px] font-black text-white">
-                  {unreadNotificationsCount}
+              <Heart className="h-5 w-5" />
+              {favorites.length > 0 && (
+                <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[10px] font-black text-white">
+                  {favorites.length}
                 </span>
               )}
             </button>
 
-            {isNotificationsOpen && (
-              <div className="animate-in fade-in absolute top-full right-0 z-50 mt-2 w-80 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl duration-150 sm:w-96">
-                <div className="mb-2 flex items-center justify-between border-b border-slate-100 pb-3">
-                  <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                    <span>Уведомления</span>
-                    {unreadNotificationsCount > 0 && (
-                      <span className="rounded-full bg-purple-100 px-2 py-0.5 text-[10px] font-extrabold text-purple-700">
-                        {unreadNotificationsCount} новых
-                      </span>
-                    )}
-                  </div>
-                  {unreadNotificationsCount > 0 && (
-                    <button
-                      onClick={markAllNotificationsAsRead}
-                      className="cursor-pointer text-[11px] font-semibold text-purple-600 hover:underline"
-                    >
-                      Прочитать все
-                    </button>
-                  )}
-                </div>
-
-                <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
-                  {notifications.length === 0 ? (
-                    <div className="py-8 text-center text-xs text-slate-400">Уведомлений пока нет</div>
-                  ) : (
-                    notifications.map((n) => (
-                      <div
-                        key={n.id}
-                        onClick={() => {
-                          markNotificationAsRead(n.id);
-                          if (n.targetScreen === 'orders') setActiveTab('orders');
-                          if (n.targetScreen === 'mosaic_studio') setActiveTab('mosaic_studio');
-                          if (n.targetScreen === 'profile') setActiveTab('profile');
-                          setIsNotificationsOpen(false);
-                        }}
-                        className={`cursor-pointer rounded-xl border p-2.5 transition-colors ${
-                          n.isRead ? 'border-transparent bg-slate-50 opacity-75' : 'border-purple-200 bg-purple-50/70'
-                        }`}
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="text-xs font-bold text-slate-900">{n.title}</div>
-                          <span className="text-[9px] whitespace-nowrap text-slate-400">{n.date}</span>
-                        </div>
-                        <div className="mt-1 text-[11px] leading-relaxed text-slate-600">{n.message}</div>
-                        <div className="mt-2 flex items-center justify-between">
-                          <span className="rounded border border-slate-200 bg-white px-2 py-0.5 font-mono text-[9px] text-slate-500 uppercase">
-                            {n.channel}
-                          </span>
-                          {!n.isRead && <span className="h-2 w-2 rounded-full bg-purple-600" />}
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Favorites */}
-          <button
-            onClick={() => {
-              if (!isLoggedIn) {
-                setIsAuthModalOpen(true);
-                return;
-              }
-              setActiveTab('favorites');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="relative cursor-pointer rounded-full p-2.5 text-slate-700 transition-colors hover:bg-slate-100 hover:text-purple-700"
-            title="Избранное"
-            aria-label="Избранное"
-          >
-            <Heart className="h-5 w-5" />
-            {favorites.length > 0 && (
-              <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[10px] font-black text-white">
-                {favorites.length}
-              </span>
-            )}
-          </button>
-
-          {/* User Profile / Phone OTP Login Drawer Trigger (Icon only without text) */}
-          <div ref={userMenuRef} className="relative">
-            <button
-              onClick={() => {
-                if (isLoggedIn) {
-                  setIsUserMenuOpen(!isUserMenuOpen);
-                } else {
-                  setIsAuthModalOpen(true);
-                }
-              }}
-              className="relative flex cursor-pointer items-center justify-center rounded-full p-2.5 text-slate-700 transition-colors hover:bg-slate-100 hover:text-purple-700"
-              title={isLoggedIn ? currentUser?.name || 'Мой аккаунт' : 'Вход / Регистрация'}
-              aria-label={isLoggedIn ? currentUser?.name || 'Мой аккаунт' : 'Вход / Регистрация'}
-            >
-              {isLoggedIn ? (
+            {/* User Profile / Phone OTP Login Drawer Trigger (Icon only without text) */}
+            <div ref={userMenuRef} className="relative">
+              <button
+                onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                className="relative flex cursor-pointer items-center justify-center rounded-full p-2.5 text-slate-700 transition-colors hover:bg-slate-100 hover:text-purple-700"
+                title={currentUser?.name || 'Мой аккаунт'}
+                aria-label={currentUser?.name || 'Мой аккаунт'}
+              >
                 <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-tr from-purple-600 via-indigo-600 to-sky-500 text-xs font-bold text-white shadow-xs">
                   {currentUser?.name ? currentUser.name.charAt(0).toUpperCase() : <UserIcon className="h-4 w-4" />}
                 </div>
-              ) : (
-                <UserIcon className="h-5 w-5" />
+              </button>
+
+              {/* Account Quick Dropdown */}
+              {isUserMenuOpen && (
+                <div className="animate-in fade-in slide-in-from-top-2 absolute top-full right-0 z-50 mt-2 w-64 space-y-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl duration-150">
+                  <div className="rounded-xl border border-purple-100 bg-purple-50/70 p-2.5">
+                    <div className="truncate text-xs font-black text-slate-900">
+                      {currentUser?.name || 'Пользователь CVL'}
+                    </div>
+                    <div className="mt-0.5 font-mono text-[11px] text-slate-500">{currentUser?.phone}</div>
+                    <div className="mt-1 font-mono text-[11px] font-bold text-purple-700">
+                      {currentUser?.bonusPoints.toLocaleString()} бонусов CVL Club
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <button
+                      onClick={() => {
+                        setActiveTab('profile');
+                        setIsUserMenuOpen(false);
+                      }}
+                      className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
+                    >
+                      <UserIcon className="h-4 w-4 text-purple-600" />
+                      <span>Личный кабинет</span>
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        setActiveTab('orders');
+                        setIsUserMenuOpen(false);
+                      }}
+                      className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
+                    >
+                      <ShoppingBag className="h-4 w-4 text-sky-600" />
+                      <span>Мои заказы</span>
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        setActiveTab('favorites');
+                        setIsUserMenuOpen(false);
+                      }}
+                      className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
+                    >
+                      <Heart className="h-4 w-4 text-rose-500" />
+                      <span>Избранное ({favorites.length})</span>
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        setActiveTab('wishlist');
+                        setIsUserMenuOpen(false);
+                      }}
+                      className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
+                    >
+                      <Bookmark className="h-4 w-4 text-purple-600" />
+                      <span>Вишлист ({wishlist.length})</span>
+                    </button>
+                  </div>
+
+                  <div className="border-t border-slate-100 pt-2">
+                    <button
+                      onClick={() => {
+                        setIsUserMenuOpen(false);
+                        logoutUser();
+                      }}
+                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs font-bold text-rose-600 shadow-xs transition-all hover:bg-rose-100"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      <span>Выйти из аккаунта</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Cart Button */}
+            <button
+              onClick={() => setIsCartOpen(true)}
+              className="relative cursor-pointer rounded-full p-2.5 text-slate-700 transition-colors hover:bg-slate-100 hover:text-purple-700"
+              title="Корзина"
+              aria-label="Корзина"
+            >
+              <ShoppingBag className="h-5 w-5" />
+              {cartTotalCount > 0 && (
+                <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-purple-600 text-[10px] font-black text-white shadow-xs">
+                  {cartTotalCount}
+                </span>
               )}
             </button>
-
-            {/* Account Quick Dropdown */}
-            {isLoggedIn && isUserMenuOpen && (
-              <div className="animate-in fade-in slide-in-from-top-2 absolute top-full right-0 z-50 mt-2 w-64 space-y-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl duration-150">
-                <div className="rounded-xl border border-purple-100 bg-purple-50/70 p-2.5">
-                  <div className="truncate text-xs font-black text-slate-900">
-                    {currentUser?.name || 'Пользователь CVL'}
-                  </div>
-                  <div className="mt-0.5 font-mono text-[11px] text-slate-500">{currentUser?.phone}</div>
-                  <div className="mt-1 font-mono text-[11px] font-bold text-purple-700">
-                    {currentUser?.bonusPoints.toLocaleString()} бонусов CVL Club
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <button
-                    onClick={() => {
-                      setActiveTab('profile');
-                      setIsUserMenuOpen(false);
-                    }}
-                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
-                  >
-                    <UserIcon className="h-4 w-4 text-purple-600" />
-                    <span>Личный кабинет</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setActiveTab('orders');
-                      setIsUserMenuOpen(false);
-                    }}
-                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
-                  >
-                    <ShoppingBag className="h-4 w-4 text-sky-600" />
-                    <span>Мои заказы</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setActiveTab('favorites');
-                      setIsUserMenuOpen(false);
-                    }}
-                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
-                  >
-                    <Heart className="h-4 w-4 text-rose-500" />
-                    <span>Избранное ({favorites.length})</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setActiveTab('wishlist');
-                      setIsUserMenuOpen(false);
-                    }}
-                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
-                  >
-                    <Bookmark className="h-4 w-4 text-purple-600" />
-                    <span>Вишлист ({wishlist.length})</span>
-                  </button>
-                </div>
-
-                <div className="border-t border-slate-100 pt-2">
-                  <button
-                    onClick={() => {
-                      setIsUserMenuOpen(false);
-                      logoutUser();
-                    }}
-                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs font-bold text-rose-600 shadow-xs transition-all hover:bg-rose-100"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    <span>Выйти из аккаунта</span>
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
-
-          {/* Cart Button (Icon only without text, opens auth if not logged in) */}
-          <button
-            onClick={() => {
-              if (!isLoggedIn) {
-                setIsAuthModalOpen(true);
-                return;
-              }
-              setIsCartOpen(true);
-            }}
-            className="relative cursor-pointer rounded-full p-2.5 text-slate-700 transition-colors hover:bg-slate-100 hover:text-purple-700"
-            title="Корзина"
-            aria-label="Корзина"
-          >
-            <ShoppingBag className="h-5 w-5" />
-            {cartTotalCount > 0 && (
-              <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-purple-600 text-[10px] font-black text-white shadow-xs">
-                {cartTotalCount}
-              </span>
-            )}
-          </button>
-        </div>
+        )}
       </div>
     </header>
   );

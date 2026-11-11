@@ -5,6 +5,10 @@ import { useApp } from '../context/AppContext';
 import confetti from 'canvas-confetti';
 import { X, Phone, ArrowRight, AlertCircle, CheckCircle2, Lock, Gift, ArrowLeft, Sparkles } from 'lucide-react';
 
+// Mock OTP until the API is wired up.
+const MOCK_OTP = '12345';
+const MAX_OTP_ATTEMPTS = 5;
+
 export const AuthModal: React.FC = () => {
   const { isAuthModalOpen, setIsAuthModalOpen, loginUser, showToast } = useApp();
 
@@ -16,6 +20,8 @@ export const AuthModal: React.FC = () => {
   const [otpTimer, setOtpTimer] = useState(300); // 5 minutes
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const [otpError, setOtpError] = useState<string | null>(null);
+  // ТЗ 2.1: no more than 5 wrong attempts per code, after that the code is void and a new one must be requested.
+  const [otpAttemptsLeft, setOtpAttemptsLeft] = useState(MAX_OTP_ATTEMPTS);
 
   // Mandatory fields for registration step:
   const [firstName, setFirstName] = useState('');
@@ -57,6 +63,7 @@ export const AuthModal: React.FC = () => {
     }
 
     setOtpError(null);
+    setOtpAttemptsLeft(MAX_OTP_ATTEMPTS);
     setStep('otp');
     setOtpTimer(300);
     setIsTimerRunning(true);
@@ -70,8 +77,21 @@ export const AuthModal: React.FC = () => {
       return;
     }
 
-    if (otpCode.length !== 5 && otpCode !== '12345') {
-      setOtpError('Неверный код подтверждения (используйте 12345)');
+    if (otpAttemptsLeft <= 0) {
+      setOtpError('Превышено количество попыток. Запросите новый код');
+      return;
+    }
+
+    if (otpCode !== MOCK_OTP) {
+      const left = otpAttemptsLeft - 1;
+      setOtpAttemptsLeft(left);
+      if (left <= 0) {
+        // The code is void: stop the timer so «Отправить повторно» becomes available.
+        setIsTimerRunning(false);
+        setOtpError('Превышено количество попыток. Запросите новый код');
+      } else {
+        setOtpError(`Неверный код, попробуйте еще раз. Осталось попыток: ${left}`);
+      }
       return;
     }
 
@@ -122,6 +142,7 @@ export const AuthModal: React.FC = () => {
   };
 
   const handleResendOtp = () => {
+    setOtpAttemptsLeft(MAX_OTP_ATTEMPTS);
     setOtpTimer(300);
     setIsTimerRunning(true);
     setOtpCode('');
@@ -417,7 +438,7 @@ export const AuthModal: React.FC = () => {
 
                 <button
                   type="submit"
-                  disabled={otpCode.length !== 5}
+                  disabled={otpCode.length !== 5 || otpAttemptsLeft <= 0}
                   className="w-full cursor-pointer rounded-2xl bg-purple-600 px-6 py-3.5 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400"
                 >
                   {authMode === 'register' ? 'Подтвердить и продолжить' : 'Подтвердить и войти'}

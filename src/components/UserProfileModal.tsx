@@ -20,11 +20,14 @@ import {
   AlertTriangle,
   X,
   LogOut,
+  Lock,
 } from 'lucide-react';
 
 export const UserProfileModal: React.FC = () => {
   const {
     currentUser,
+    isLoggedIn,
+    setIsAuthModalOpen,
     updateUserProfile,
     deleteUserAccount,
     logoutUser,
@@ -70,7 +73,25 @@ export const UserProfileModal: React.FC = () => {
   // Share Wishlist modal
   const [isShareWishlistOpen, setIsShareWishlistOpen] = useState(false);
 
-  if (!currentUser) return null;
+  if (!isLoggedIn || !currentUser) {
+    return (
+      <div className="mx-auto flex max-w-md flex-col items-center px-4 py-20 text-center">
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-100 text-purple-700">
+          <Lock className="h-6 w-6" />
+        </div>
+        <h1 className="font-display text-lg font-bold text-slate-900">Войдите в аккаунт</h1>
+        <p className="mt-2 text-sm text-slate-500">
+          Профиль, заказы, избранное и вишлист доступны после входа по номеру телефона.
+        </p>
+        <button
+          onClick={() => setIsAuthModalOpen(true)}
+          className="mt-6 cursor-pointer rounded-2xl bg-purple-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-purple-500/25 transition-colors hover:bg-purple-700"
+        >
+          Войти или зарегистрироваться
+        </button>
+      </div>
+    );
+  }
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();

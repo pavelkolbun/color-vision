@@ -7,7 +7,8 @@ import { Layers, Sparkles, Smartphone, Heart, User as UserIcon } from 'lucide-re
 export const MobileBottomNav: React.FC = () => {
   const { activeTab, setActiveTab, favorites, isLoggedIn, setIsAuthModalOpen } = useApp();
 
-  const navItems: { tab: AppTab; label: string; icon: React.ReactNode; badge?: number; special?: boolean }[] = [
+  type NavItem = { tab: AppTab; label: string; icon: React.ReactNode; badge?: number; special?: boolean };
+  const allNavItems: NavItem[] = [
     { tab: 'catalog', label: 'Каталог', icon: <Layers className="h-5 w-5" /> },
     {
       tab: 'mosaic_studio',
@@ -17,8 +18,9 @@ export const MobileBottomNav: React.FC = () => {
     },
     { tab: 'ar_live', label: 'Оживи!', icon: <Smartphone className="h-5 w-5" /> },
     { tab: 'favorites', label: 'Избранное', icon: <Heart className="h-5 w-5" />, badge: favorites.length },
-    { tab: 'profile', label: 'Профиль', icon: <UserIcon className="h-5 w-5" /> },
+    { tab: 'profile', label: isLoggedIn ? 'Профиль' : 'Войти', icon: <UserIcon className="h-5 w-5" /> },
   ];
+  const navItems = allNavItems.filter((item) => isLoggedIn || item.tab !== 'favorites');
 
   return (
     <div className="safe-area-pb fixed right-0 bottom-0 left-0 z-40 border-t border-slate-200 bg-white/95 px-2 py-1.5 shadow-lg backdrop-blur-xl md:hidden">
@@ -29,7 +31,7 @@ export const MobileBottomNav: React.FC = () => {
             <button
               key={item.tab}
               onClick={() => {
-                if ((item.tab === 'profile' || item.tab === 'favorites') && !isLoggedIn) {
+                if (item.tab === 'profile' && !isLoggedIn) {
                   setIsAuthModalOpen(true);
                   return;
                 }

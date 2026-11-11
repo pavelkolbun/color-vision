@@ -26,7 +26,6 @@ import {
   INITIAL_CODES,
   INITIAL_NEWS,
   INITIAL_NOTIFICATIONS,
-  INITIAL_USER,
   INITIAL_ORDERS,
   INITIAL_FAQS,
   INITIAL_CAMPAIGNS,
@@ -214,7 +213,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Cart
   const [cart, setCart] = usePersistentState<CartItem[]>('cvl_cart', []);
-  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isCartOpenRaw, setIsCartOpenRaw] = useState(false);
 
   // Favorites, Wishlist, Waitlist
   const [favorites, setFavorites] = usePersistentState<string[]>('cvl_favorites', ['prod-1', 'prod-3']);
@@ -222,9 +221,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [waitlist, setWaitlist] = usePersistentState<string[]>('cvl_waitlist', ['prod-7']);
 
   // User
-  const [currentUser, setCurrentUser] = usePersistentState<User | null>('cvl_user', INITIAL_USER);
-  const [isLoggedIn, setIsLoggedIn] = usePersistentState<boolean>('cvl_logged_in', true);
+  // Guest by default. Auth is still a mock: the session lives in localStorage until the API is wired up.
+  const [currentUser, setCurrentUser] = usePersistentState<User | null>('cvl_user', null);
+  const [isLoggedInRaw, setIsLoggedIn] = usePersistentState<boolean>('cvl_logged_in', false);
+  const isLoggedIn = isLoggedInRaw && currentUser !== null;
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+
+  // Cart, favorites, wishlist, waitlist and notifications are available to signed-in users only (ТЗ 2.9, 2.10, 4.1).
+  // Returns false and opens the sign-in drawer for a guest.
+  const requireAuth = () => {
+    if (isLoggedIn) return true;
+    setIsAuthModalOpen(true);
+    return false;
+  };
+  const isCartOpen = isCartOpenRaw && isLoggedIn;
+  const setIsCartOpen = (open: boolean) => {
+    if (open && !requireAuth()) return;
+    setIsCartOpenRaw(open);
+  };
 
   // Orders
   const [orders, setOrders] = usePersistentState<Order[]>('cvl_orders', INITIAL_ORDERS);
@@ -275,6 +289,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     size: MosaicSize = product.size,
     qty: number = 1,
   ) => {
+    if (!requireAuth()) return;
     setCart((prev) => {
       const existingIndex = prev.findIndex(
         (item) => item.product.id === product.id && item.selectedSubframe === subframe && item.selectedSize === size,
@@ -320,6 +335,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Favorites
   const toggleFavorite = (productId: string) => {
+    if (!requireAuth()) return;
     setFavorites((prev) => {
       const exists = prev.includes(productId);
       if (exists) {
@@ -336,6 +352,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Wishlist
   const toggleWishlist = (productId: string) => {
+    if (!requireAuth()) return;
     setWishlist((prev) => {
       const exists = prev.includes(productId);
       if (exists) {
@@ -352,6 +369,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Waitlist
   const toggleWaitlist = (productId: string) => {
+    if (!requireAuth()) return;
     setWaitlist((prev) => {
       const exists = prev.includes(productId);
       if (exists) {
@@ -424,6 +442,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const logoutUser = () => {
     setIsLoggedIn(false);
+    setIsCartOpenRaw(false);
+    if (activeTab === 'profile' || activeTab === 'favorites' || activeTab === 'wishlist' || activeTab === 'orders') {
+      router.push('/');
+    }
     showToast('Вы вышли из учетной записи', 'info');
   };
 
