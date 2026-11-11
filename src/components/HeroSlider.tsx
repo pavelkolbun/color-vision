@@ -70,7 +70,7 @@ const HERO_SLIDES: HeroSlide[] = [
 ];
 
 export const HeroSlider: React.FC = () => {
-  const { setActiveTab, setIsGiftCardsOpen, setIsAuthModalOpen, isLoggedIn } = useApp();
+  const { setActiveTab, setIsAuthModalOpen, isLoggedIn } = useApp();
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
@@ -87,7 +87,7 @@ export const HeroSlider: React.FC = () => {
 
   const handleAction = (s: HeroSlide) => {
     if (s.openGiftCards) {
-      setIsGiftCardsOpen(true);
+      setActiveTab('gift_cards');
     } else if (s.openAuth && !isLoggedIn) {
       setIsAuthModalOpen(true);
     } else if (s.primaryActionTab) {
@@ -141,7 +141,7 @@ export const HeroSlider: React.FC = () => {
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <button
               onClick={() => handleAction(slide)}
-              className="flex cursor-pointer items-center gap-2 rounded-full bg-purple-600 px-6 py-3.5 text-xs font-extrabold tracking-wide text-white shadow-xl shadow-purple-500/30 transition-all hover:bg-purple-700 active:scale-95 sm:text-sm"
+              className="flex h-btn cursor-pointer items-center gap-2 rounded-full bg-purple-600 px-6 text-xs font-extrabold tracking-wide text-white shadow-xl shadow-purple-500/30 transition-all hover:bg-purple-700 active:scale-95 sm:text-sm"
             >
               <Sparkles className="h-4 w-4 text-amber-300" />
               <span>{slide.primaryActionText}</span>
@@ -153,7 +153,7 @@ export const HeroSlider: React.FC = () => {
                 setActiveTab('catalog');
                 window.scrollTo({ top: 600, behavior: 'smooth' });
               }}
-              className="cursor-pointer rounded-full border border-white/25 bg-white/20 px-5 py-3.5 text-xs font-bold tracking-wide text-white backdrop-blur-md transition-all hover:bg-white/30 sm:text-sm"
+              className="h-btn cursor-pointer rounded-full border border-white/25 bg-white/20 px-5 text-xs font-bold tracking-wide text-white backdrop-blur-md transition-all hover:bg-white/30 sm:text-sm"
             >
               Перейти в каталог
             </button>

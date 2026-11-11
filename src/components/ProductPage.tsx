@@ -84,7 +84,7 @@ export const ProductPage: React.FC = () => {
         <h2 className="mb-4 text-xl font-bold text-slate-900">Товар не выбран</h2>
         <button
           onClick={() => setActiveTab('catalog')}
-          className="rounded-full bg-purple-600 px-6 py-2.5 text-xs font-bold text-white"
+          className="h-btn rounded-full bg-purple-600 px-6 text-xs font-bold text-white"
         >
           Вернуться в каталог
         </button>
@@ -231,7 +231,7 @@ export const ProductPage: React.FC = () => {
               {product.arVideoUrl && (
                 <button
                   onClick={() => setActiveTab('ar_live')}
-                  className="absolute bottom-4 left-4 flex cursor-pointer items-center gap-2 rounded-2xl border border-purple-200 bg-white/95 px-4 py-2.5 text-xs font-bold text-slate-900 shadow-lg backdrop-blur-md transition-all group-hover:border-purple-400 hover:bg-white"
+                  className="absolute bottom-4 left-4 flex h-btn cursor-pointer items-center gap-2 rounded-2xl border border-purple-200 bg-white/95 px-4 text-xs font-bold text-slate-900 shadow-lg backdrop-blur-md transition-all group-hover:border-purple-400 hover:bg-white"
                 >
                   <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-sky-500 text-white shadow-xs">
                     <Play className="h-3.5 w-3.5 fill-current" />
@@ -470,7 +470,7 @@ export const ProductPage: React.FC = () => {
                 {product.inStock ? (
                   <button
                     onClick={handleAddToCart}
-                    className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 py-4 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 active:scale-95"
+                    className="flex h-btn flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 active:scale-95"
                   >
                     <ShoppingBag className="h-4 w-4" />
                     <span>Добавить в корзину • {(calculatedPrice * quantity).toLocaleString()} ₽</span>
@@ -478,7 +478,7 @@ export const ProductPage: React.FC = () => {
                 ) : (
                   <button
                     onClick={() => toggleWaitlist(product.id)}
-                    className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl border px-6 py-4 text-sm font-bold transition-all ${
+                    className={`flex h-btn flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl border px-6 text-sm font-bold transition-all ${
                       waitlisted
                         ? 'border-purple-200 bg-purple-50 text-purple-700'
                         : 'border-slate-200 bg-white text-slate-700 shadow-xs hover:bg-slate-50'
@@ -727,7 +727,7 @@ export const ProductPage: React.FC = () => {
 
             <button
               onClick={() => setIsReviewModalOpen(true)}
-              className="flex cursor-pointer items-center gap-2 rounded-xl border border-purple-200 bg-purple-50 px-5 py-2.5 text-xs font-bold text-purple-700 shadow-xs transition-colors hover:bg-purple-100"
+              className="flex h-btn cursor-pointer items-center gap-2 rounded-xl border border-purple-200 bg-purple-50 px-5 text-xs font-bold text-purple-700 shadow-xs transition-colors hover:bg-purple-100"
             >
               <MessageSquarePlus className="h-4 w-4 text-purple-600" />
               <span>Оставить свой отзыв</span>
@@ -855,7 +855,7 @@ export const ProductPage: React.FC = () => {
                   value={newAuthorName}
                   onChange={(e) => setNewAuthorName(e.target.value)}
                   placeholder="Екатерина"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 outline-none focus:border-purple-600"
+                  className="h-input w-full rounded-xl border border-input-border bg-white px-3.5 input-text text-slate-900 outline-none focus:border-purple-600"
                 />
               </div>
 
@@ -867,13 +867,13 @@ export const ProductPage: React.FC = () => {
                   value={newReviewText}
                   onChange={(e) => setNewReviewText(e.target.value)}
                   placeholder="Поделитесь впечатлениями о качестве кристаллов, клеевого слоя и результате сборки..."
-                  className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-900 outline-none focus:border-purple-600"
+                  className="w-full resize-none rounded-xl border border-input-border bg-white p-3 input-text text-slate-900 outline-none focus:border-purple-600"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full cursor-pointer rounded-xl bg-purple-600 py-3 text-xs font-extrabold text-white shadow-md shadow-purple-500/25 transition-all hover:bg-purple-700"
+                className="h-btn w-full cursor-pointer rounded-xl bg-purple-600 text-xs font-extrabold text-white shadow-md shadow-purple-500/25 transition-all hover:bg-purple-700"
               >
                 Отправить отзыв
               </button>

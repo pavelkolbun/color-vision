@@ -78,7 +78,7 @@ export const StoryModal: React.FC = () => {
               }
               setActiveStory(null);
             }}
-            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 py-3.5 text-sm font-bold tracking-wide text-white shadow-xl shadow-purple-600/30 transition-all hover:bg-purple-700 active:scale-95"
+            className="flex h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 text-sm font-bold tracking-wide text-white shadow-xl shadow-purple-600/30 transition-all hover:bg-purple-700 active:scale-95"
           >
             <span>{activeStory.actionText || 'Подробнее'}</span>
             <ArrowRight className="h-4 w-4" />

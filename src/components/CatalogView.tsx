@@ -36,7 +36,6 @@ export const CatalogView: React.FC = () => {
     setSortBy,
     resetFilters,
     setActiveTab,
-    setIsGiftCardsOpen,
   } = useApp();
 
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
@@ -134,7 +133,7 @@ export const CatalogView: React.FC = () => {
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {/* Banner A: Gift Cards */}
               <div
-                onClick={() => setIsGiftCardsOpen(true)}
+                onClick={() => setActiveTab('gift_cards')}
                 className="group relative cursor-pointer overflow-hidden rounded-3xl border border-amber-200/90 bg-gradient-to-br from-amber-50 via-orange-50/40 to-white p-6 shadow-sm transition-all hover:border-amber-300 hover:shadow-md sm:p-8"
               >
                 <div className="relative z-10 space-y-3">
@@ -148,7 +147,7 @@ export const CatalogView: React.FC = () => {
                     Сертификаты от 1 500 ₽ с мгновенной доставкой на email. Получатель сам выберет или сгенерирует
                     картину.
                   </p>
-                  <button className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-amber-600">
+                  <button className="flex h-btn cursor-pointer items-center gap-1.5 rounded-xl bg-amber-500 px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-amber-600">
                     <Gift className="h-3.5 w-3.5" />
                     <span>Выбрать карту</span>
                   </button>
@@ -177,7 +176,7 @@ export const CatalogView: React.FC = () => {
                     Наведите смартфон на готовую собранную мозаику и посмотрите, как изображение начинает двигаться со
                     звуком.
                   </p>
-                  <button className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-sky-600">
+                  <button className="flex h-btn cursor-pointer items-center gap-1.5 rounded-xl bg-sky-500 px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-sky-600">
                     <Smartphone className="h-3.5 w-3.5" />
                     <span>Запустить AR</span>
                   </button>
@@ -237,7 +236,7 @@ export const CatalogView: React.FC = () => {
             {/* Mobile Filter Button */}
             <button
               onClick={() => setIsMobileFiltersOpen(true)}
-              className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-800 shadow-xs md:hidden"
+              className="flex h-btn cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-800 shadow-xs md:hidden"
             >
               <Filter className="h-4 w-4 text-purple-600" />
               <span>Фильтры {activeFiltersCount > 0 && `(${activeFiltersCount})`}</span>
@@ -295,7 +294,7 @@ export const CatalogView: React.FC = () => {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white px-3 py-2 pr-8 text-xs font-medium text-slate-800 shadow-xs outline-none focus:border-purple-600"
+                className="h-input cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white px-3 pr-8 text-xs font-medium text-slate-800 shadow-xs outline-none focus:border-purple-600"
               >
                 <option value="popular">По популярности</option>
                 <option value="price_asc">Сначала дешевле</option>
@@ -443,7 +442,7 @@ export const CatalogView: React.FC = () => {
                 </p>
                 <button
                   onClick={resetFilters}
-                  className="cursor-pointer rounded-full bg-purple-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-purple-500/20 transition-all hover:bg-purple-700"
+                  className="h-btn cursor-pointer rounded-full bg-purple-600 px-5 text-xs font-bold text-white shadow-md shadow-purple-500/20 transition-all hover:bg-purple-700"
                 >
                   Сбросить все фильтры
                 </button>
@@ -484,7 +483,7 @@ export const CatalogView: React.FC = () => {
                   <button
                     key={s}
                     onClick={() => setSelectedSizeFilter(s)}
-                    className={`cursor-pointer rounded-lg border py-2 text-xs font-semibold ${
+                    className={`h-btn cursor-pointer rounded-lg border text-xs font-semibold ${
                       selectedSizeFilter === s
                         ? 'border-purple-600 bg-purple-600 text-white shadow-xs'
                         : 'border-slate-200 text-slate-700 hover:bg-slate-50'
@@ -504,7 +503,7 @@ export const CatalogView: React.FC = () => {
                   <button
                     key={sf}
                     onClick={() => setSelectedSubframeFilter(sf)}
-                    className={`w-full cursor-pointer rounded-lg px-3 py-2 text-left text-xs ${
+                    className={`h-btn w-full cursor-pointer rounded-lg px-3 text-left text-xs ${
                       selectedSubframeFilter === sf
                         ? 'bg-purple-50 font-bold text-purple-700'
                         : 'text-slate-600 hover:bg-slate-50'
@@ -522,13 +521,13 @@ export const CatalogView: React.FC = () => {
                   resetFilters();
                   setIsMobileFiltersOpen(false);
                 }}
-                className="flex-1 cursor-pointer rounded-xl bg-slate-100 py-3 text-xs font-bold text-slate-700 hover:bg-slate-200"
+                className="h-btn flex-1 cursor-pointer rounded-xl bg-slate-100 text-xs font-bold text-slate-700 hover:bg-slate-200"
               >
                 Сбросить
               </button>
               <button
                 onClick={() => setIsMobileFiltersOpen(false)}
-                className="flex-1 cursor-pointer rounded-xl bg-purple-600 py-3 text-xs font-bold text-white shadow-md shadow-purple-500/20 hover:bg-purple-700"
+                className="h-btn flex-1 cursor-pointer rounded-xl bg-purple-600 text-xs font-bold text-white shadow-md shadow-purple-500/20 hover:bg-purple-700"
               >
                 Показать ({sortedProducts.length})
               </button>

@@ -82,7 +82,7 @@ export const FAQSection: React.FC = () => {
         <div className="flex flex-wrap items-center justify-center gap-3">
           <button
             onClick={() => setActiveTab('mosaic_studio')}
-            className="flex cursor-pointer items-center gap-1.5 rounded-full bg-purple-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-purple-600/20 transition-all hover:bg-purple-700"
+            className="flex h-btn cursor-pointer items-center gap-1.5 rounded-full bg-purple-600 px-5 text-xs font-bold text-white shadow-md shadow-purple-600/20 transition-all hover:bg-purple-700"
           >
             <Sparkles className="h-3.5 w-3.5" />
             <span>Попробовать генератор</span>

@@ -7,7 +7,7 @@ import { LEGAL_PAGES } from '../lib/legalPages';
 import { Sparkles, Phone, Mail, MapPin, Heart, ShieldCheck, Gift } from 'lucide-react';
 
 export const Footer: React.FC = () => {
-  const { setActiveTab, setIsGiftCardsOpen } = useApp();
+  const { setActiveTab } = useApp();
 
   return (
     <footer className="w-full border-t border-slate-200 bg-white text-xs text-slate-600">
@@ -79,7 +79,7 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <button
-                  onClick={() => setIsGiftCardsOpen(true)}
+                  onClick={() => setActiveTab('gift_cards')}
                   className="flex cursor-pointer items-center gap-1.5 font-semibold text-slate-700 transition-colors hover:text-purple-700"
                 >
                   <Gift className="h-3.5 w-3.5 text-purple-600" />

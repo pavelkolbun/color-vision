@@ -11,8 +11,7 @@ const TAB_PATHS: Record<Exclude<AppTab, 'product'>, string> = {
   orders: '/profile/orders',
   favorites: '/profile/favorites',
   wishlist: '/profile/wishlist',
-  // Gift cards open as a modal over the catalog.
-  gift_cards: '/',
+  gift_cards: '/gift-cards',
 };
 
 export function productPath(productId: string) {
@@ -34,6 +33,7 @@ export function pathToTab(pathname: string): AppTab {
   if (pathname === '/ar' || pathname.startsWith('/ar/')) return 'ar_live';
   if (pathname.startsWith('/news')) return 'news';
   if (pathname.startsWith('/faq')) return 'faq';
+  if (pathname.startsWith('/gift-cards')) return 'gift_cards';
   return 'catalog';
 }
 

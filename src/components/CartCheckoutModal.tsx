@@ -129,7 +129,7 @@ export const CartCheckoutModal: React.FC = () => {
                   </p>
                   <button
                     onClick={handleClose}
-                    className="cursor-pointer rounded-full bg-purple-600 px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-purple-500/20 transition-all hover:bg-purple-700"
+                    className="h-btn cursor-pointer rounded-full bg-purple-600 px-6 text-xs font-bold text-white shadow-md shadow-purple-500/20 transition-all hover:bg-purple-700"
                   >
                     Перейти в каталог
                   </button>
@@ -254,7 +254,7 @@ export const CartCheckoutModal: React.FC = () => {
 
                     <button
                       onClick={handleProceedToCheckout}
-                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 py-4 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 active:scale-95"
+                      className="flex h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 active:scale-95"
                     >
                       <span>Перейти к оформлению</span>
                       <ArrowRight className="h-4 w-4" />
@@ -291,7 +291,7 @@ export const CartCheckoutModal: React.FC = () => {
                       value={recipientName}
                       onChange={(e) => setRecipientName(e.target.value)}
                       placeholder="Александра Волкова"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 outline-none focus:border-purple-600"
+                      className="h-input w-full rounded-xl border border-input-border bg-white px-3.5 input-text text-slate-900 outline-none focus:border-purple-600"
                     />
                   </div>
                   <div>
@@ -302,7 +302,7 @@ export const CartCheckoutModal: React.FC = () => {
                       value={recipientPhone}
                       onChange={(e) => setRecipientPhone(e.target.value)}
                       placeholder="+7 (999) 000-00-00"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono text-xs text-slate-900 outline-none focus:border-purple-600"
+                      className="h-input w-full rounded-xl border border-input-border bg-white px-3.5 input-text text-slate-900 outline-none focus:border-purple-600"
                     />
                   </div>
                 </div>
@@ -319,7 +319,7 @@ export const CartCheckoutModal: React.FC = () => {
                       key={type}
                       type="button"
                       onClick={() => setDeliveryType(type)}
-                      className={`cursor-pointer rounded-xl border px-3 py-2 text-center text-xs font-semibold transition-all ${
+                      className={`h-btn cursor-pointer rounded-xl border px-3 text-center text-xs font-semibold transition-all ${
                         deliveryType === type
                           ? 'border-purple-600 bg-purple-600 text-white shadow-xs'
                           : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -337,7 +337,7 @@ export const CartCheckoutModal: React.FC = () => {
                     value={deliveryAddress}
                     onChange={(e) => setDeliveryAddress(e.target.value)}
                     placeholder="г. Москва, ул. Арбат, д. 24, кв. 12"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 outline-none focus:border-purple-600"
+                    className="h-input w-full rounded-xl border border-input-border bg-white px-3.5 input-text text-slate-900 outline-none focus:border-purple-600"
                   />
                 </div>
               </div>
@@ -413,7 +413,7 @@ export const CartCheckoutModal: React.FC = () => {
                 </div>
                 <button
                   type="submit"
-                  className="cursor-pointer rounded-2xl bg-purple-600 px-8 py-3.5 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 active:scale-95"
+                  className="h-btn cursor-pointer rounded-2xl bg-purple-600 px-8 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 active:scale-95"
                 >
                   Оплатить {finalPrice.toLocaleString()} ₽
                 </button>
@@ -468,13 +468,13 @@ export const CartCheckoutModal: React.FC = () => {
                     handleClose();
                     setActiveTab('orders');
                   }}
-                  className="flex-1 cursor-pointer rounded-xl bg-slate-100 px-4 py-3 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-200"
+                  className="h-btn flex-1 cursor-pointer rounded-xl bg-slate-100 px-4 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-200"
                 >
                   Мои заказы
                 </button>
                 <button
                   onClick={handleClose}
-                  className="flex-1 cursor-pointer rounded-xl bg-purple-600 px-4 py-3 text-xs font-extrabold text-white shadow-md shadow-purple-500/20 transition-colors hover:bg-purple-700"
+                  className="h-btn flex-1 cursor-pointer rounded-xl bg-purple-600 px-4 text-xs font-extrabold text-white shadow-md shadow-purple-500/20 transition-colors hover:bg-purple-700"
                 >
                   Продолжить покупки
                 </button>

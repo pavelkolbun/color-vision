@@ -45,7 +45,6 @@ export const Header: React.FC = () => {
     setSelectedSizeFilter,
     setSelectedSubframeFilter,
     setSelectedCollectionFilter,
-    setIsGiftCardsOpen,
   } = useApp();
 
   const [isCityDropdownOpen, setIsCityDropdownOpen] = useState(false);
@@ -132,7 +131,7 @@ export const Header: React.FC = () => {
                         setSelectedCity(city);
                         setIsCityDropdownOpen(false);
                       }}
-                      className={`flex w-full items-center justify-between px-3 py-2 text-left text-xs transition-colors hover:bg-purple-50 hover:text-purple-700 ${
+                      className={`flex h-btn w-full items-center justify-between px-3 text-left text-xs transition-colors hover:bg-purple-50 hover:text-purple-700 ${
                         selectedCity === city ? 'bg-purple-50/60 font-bold text-purple-700' : 'text-slate-700'
                       }`}
                     >
@@ -152,7 +151,7 @@ export const Header: React.FC = () => {
 
           <div className="flex items-center gap-4">
             <button
-              onClick={() => setIsGiftCardsOpen(true)}
+              onClick={() => setActiveTab('gift_cards')}
               className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-700 transition-colors hover:text-purple-600"
             >
               <Gift className="h-3.5 w-3.5 text-purple-600" />
@@ -186,7 +185,7 @@ export const Header: React.FC = () => {
         <div ref={categoriesRef} className="relative flex-shrink-0">
           <button
             onClick={() => setIsCategoriesDropdownOpen(!isCategoriesDropdownOpen)}
-            className={`flex cursor-pointer items-center gap-2 rounded-2xl border px-3.5 py-2.5 text-xs font-bold tracking-wide transition-all sm:px-4 sm:text-sm ${
+            className={`flex h-btn cursor-pointer items-center gap-2 rounded-2xl border px-3.5 text-xs font-bold tracking-wide transition-all sm:px-4 sm:text-sm ${
               isCategoriesDropdownOpen
                 ? 'border-purple-700 bg-purple-700 text-white shadow-md shadow-purple-500/20'
                 : 'border-purple-600 bg-purple-600 text-white shadow-sm hover:bg-purple-700'
@@ -274,7 +273,7 @@ export const Header: React.FC = () => {
 
                 <button
                   onClick={() => {
-                    setIsGiftCardsOpen(true);
+                    setActiveTab('gift_cards');
                     setIsCategoriesDropdownOpen(false);
                   }}
                   className="group flex w-full cursor-pointer items-center justify-between rounded-2xl border border-amber-200 bg-amber-50 p-2.5 text-left transition-all hover:bg-amber-100/80"
@@ -344,7 +343,7 @@ export const Header: React.FC = () => {
               <div className="pt-2">
                 <button
                   onClick={() => handleSelectCategory()}
-                  className="block w-full cursor-pointer rounded-xl bg-slate-100 py-2.5 text-center text-xs font-bold text-slate-800 transition-colors hover:bg-purple-50 hover:text-purple-700"
+                  className="block h-btn w-full cursor-pointer rounded-xl bg-slate-100 text-center text-xs font-bold text-slate-800 transition-colors hover:bg-purple-50 hover:text-purple-700"
                 >
                   Все картины каталога
                 </button>
@@ -438,7 +437,7 @@ export const Header: React.FC = () => {
                         key={tag}
                         onClick={() => {
                           if (tag === 'Подарочные карты') {
-                            setIsGiftCardsOpen(true);
+                            setActiveTab('gift_cards');
                           } else {
                             setSearchQuery(tag);
                             setActiveTab('catalog');
@@ -462,7 +461,7 @@ export const Header: React.FC = () => {
         {!isLoggedIn ? (
           <button
             onClick={() => setIsAuthModalOpen(true)}
-            className="flex flex-shrink-0 cursor-pointer items-center gap-2 rounded-2xl border border-purple-200 bg-purple-50 px-3 py-2.5 text-xs font-bold text-purple-700 transition-colors hover:bg-purple-100 sm:px-4 sm:text-sm"
+            className="flex h-btn flex-shrink-0 cursor-pointer items-center gap-2 rounded-2xl border border-purple-200 bg-purple-50 px-3 text-xs font-bold text-purple-700 transition-colors hover:bg-purple-100 sm:px-4 sm:text-sm"
             title="Вход / Регистрация"
             aria-label="Вход / Регистрация"
           >
@@ -595,7 +594,7 @@ export const Header: React.FC = () => {
                         setActiveTab('profile');
                         setIsUserMenuOpen(false);
                       }}
-                      className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
+                      className="flex h-btn w-full cursor-pointer items-center gap-2 rounded-xl px-3 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
                     >
                       <UserIcon className="h-4 w-4 text-purple-600" />
                       <span>Личный кабинет</span>
@@ -606,7 +605,7 @@ export const Header: React.FC = () => {
                         setActiveTab('orders');
                         setIsUserMenuOpen(false);
                       }}
-                      className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
+                      className="flex h-btn w-full cursor-pointer items-center gap-2 rounded-xl px-3 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
                     >
                       <ShoppingBag className="h-4 w-4 text-sky-600" />
                       <span>Мои заказы</span>
@@ -617,7 +616,7 @@ export const Header: React.FC = () => {
                         setActiveTab('favorites');
                         setIsUserMenuOpen(false);
                       }}
-                      className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
+                      className="flex h-btn w-full cursor-pointer items-center gap-2 rounded-xl px-3 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
                     >
                       <Heart className="h-4 w-4 text-rose-500" />
                       <span>Избранное ({favorites.length})</span>
@@ -628,7 +627,7 @@ export const Header: React.FC = () => {
                         setActiveTab('wishlist');
                         setIsUserMenuOpen(false);
                       }}
-                      className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
+                      className="flex h-btn w-full cursor-pointer items-center gap-2 rounded-xl px-3 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
                     >
                       <Bookmark className="h-4 w-4 text-purple-600" />
                       <span>Вишлист ({wishlist.length})</span>
@@ -641,7 +640,7 @@ export const Header: React.FC = () => {
                         setIsUserMenuOpen(false);
                         logoutUser();
                       }}
-                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs font-bold text-rose-600 shadow-xs transition-all hover:bg-rose-100"
+                      className="flex h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-600 shadow-xs transition-all hover:bg-rose-100"
                     >
                       <LogOut className="h-4 w-4" />
                       <span>Выйти из аккаунта</span>
