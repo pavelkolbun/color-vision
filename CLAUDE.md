@@ -31,3 +31,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - ТЗ: `doc/tz.txt` (текст, UTF-8; `doc/` в .gitignore, есть только локально). Целевой стек в ТЗ — React Native + Laravel; для веба берём оттуда функциональность и правила, не стек. Для экранов предусматривать состояния из ТЗ: загрузка, ошибка, пусто, нет сети, недоступно, повтор.
 - Тексты интерфейса — на русском.
+
+## Figma
+
+- Макеты в Figma — только для чтения. Не редактировать их ни при каких условиях: никаких `use_figma`, `send_code_to_figma`, `html_to_figma`, `upload_assets`, `add_code_connect_map`, `send_code_connect_mappings`, `create_new_file` и других инструментов, изменяющих файлы Figma. Разрешены только чтение: `get_design_context`, `get_screenshot`, `get_metadata`, `get_variable_defs`, `search_design_system` и т.п.
