@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useRef } from 'react';
 import { Product } from '../types';
 import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';

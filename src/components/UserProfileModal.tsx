@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+'use client';
+
+import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import {
   User as UserIcon,
@@ -37,11 +39,17 @@ export const UserProfileModal: React.FC = () => {
     toggleWishlist,
     toggleWaitlist,
     showToast,
+    activeTab,
   } = useApp();
 
+  // /profile/orders, /profile/favorites and /profile/wishlist open the matching section.
+  const sectionFromUrl = activeTab === 'orders' || activeTab === 'favorites' || activeTab === 'wishlist' ? activeTab : 'overview';
   const [activeProfileTab, setActiveProfileTab] = useState<
     'overview' | 'orders' | 'favorites' | 'wishlist' | 'waitlist' | 'loyalty' | 'settings' | 'legal'
-  >('overview');
+  >(sectionFromUrl);
+  useEffect(() => {
+    setActiveProfileTab(sectionFromUrl);
+  }, [sectionFromUrl]);
 
   // Edit profile form
   const [isEditing, setIsEditing] = useState(false);

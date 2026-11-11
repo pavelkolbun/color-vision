@@ -1,0 +1,43 @@
+import type { AppTab } from '../context/AppContext';
+
+// Single source of truth for tab <-> URL mapping.
+const TAB_PATHS: Record<Exclude<AppTab, 'product'>, string> = {
+  catalog: '/',
+  mosaic_studio: '/mosaic-studio',
+  ar_live: '/ar',
+  news: '/news',
+  faq: '/faq',
+  profile: '/profile',
+  orders: '/profile/orders',
+  favorites: '/profile/favorites',
+  wishlist: '/profile/wishlist',
+  // Gift cards open as a modal over the catalog.
+  gift_cards: '/',
+};
+
+export function productPath(productId: string) {
+  return `/product/${encodeURIComponent(productId)}`;
+}
+
+export function tabToPath(tab: AppTab, productId?: string): string {
+  if (tab === 'product') return productId ? productPath(productId) : '/';
+  return TAB_PATHS[tab];
+}
+
+export function pathToTab(pathname: string): AppTab {
+  if (pathname.startsWith('/product/')) return 'product';
+  if (pathname === '/profile/orders') return 'orders';
+  if (pathname === '/profile/favorites') return 'favorites';
+  if (pathname === '/profile/wishlist') return 'wishlist';
+  if (pathname.startsWith('/profile')) return 'profile';
+  if (pathname.startsWith('/mosaic-studio')) return 'mosaic_studio';
+  if (pathname === '/ar' || pathname.startsWith('/ar/')) return 'ar_live';
+  if (pathname.startsWith('/news')) return 'news';
+  if (pathname.startsWith('/faq')) return 'faq';
+  return 'catalog';
+}
+
+export function pathToProductId(pathname: string): string | null {
+  const match = pathname.match(/^\/product\/([^/]+)/);
+  return match ? decodeURIComponent(match[1]) : null;
+}

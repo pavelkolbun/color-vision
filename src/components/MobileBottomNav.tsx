@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { useApp, AppTab } from '../context/AppContext';
 import { Layers, Sparkles, Smartphone, Heart, User as UserIcon } from 'lucide-react';

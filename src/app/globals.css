@@ -1,17 +1,23 @@
 @import "tailwindcss";
 
+/* Font variables come from next/font in src/app/layout.tsx */
+@theme {
+  --font-sans: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-unbounded), var(--font-jakarta), sans-serif;
+}
+
 @layer base {
   * {
     border-color: rgba(15, 23, 42, 0.1);
   }
   body {
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    font-family: var(--font-sans);
     color: #0f172a;
     background-color: #f8f9fc;
     overflow-x: hidden;
   }
-  h1, h2, h3, .font-display {
-    font-family: 'Unbounded', 'Plus Jakarta Sans', sans-serif;
+  h1, h2, h3 {
+    font-family: var(--font-display);
   }
 }
 

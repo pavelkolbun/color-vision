@@ -1,4 +1,9 @@
+'use client';
+
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { usePersistentState } from '../hooks/usePersistentState';
+import { pathToProductId, pathToTab, productPath, tabToPath } from '../lib/routes';
 import {
   Product,
   Review,
@@ -153,15 +158,15 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Navigation
-  const [activeTab, setActiveTab] = useState<AppTab>('catalog');
+  // Navigation: the URL is the source of truth, setActiveTab navigates.
+  const router = useRouter();
+  const pathname = usePathname();
+  const activeTab = pathToTab(pathname);
+  const setActiveTab = (tab: AppTab) => router.push(tabToPath(tab, selectedProductModal?.id));
   const [selectedCity, setSelectedCity] = useState<string>('Москва');
 
   // Products
-  const [products, setProducts] = useState<Product[]>(() => {
-    const saved = localStorage.getItem('cvl_products');
-    return saved ? JSON.parse(saved) : INITIAL_PRODUCTS;
-  });
+  const [products, setProducts] = usePersistentState<Product[]>('cvl_products', INITIAL_PRODUCTS);
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -170,7 +175,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [selectedBrandFilter, setSelectedBrandFilter] = useState('all');
   const [selectedCollectionFilter, setSelectedCollectionFilter] = useState('all');
   const [sortBy, setSortBy] = useState<'popular' | 'price_asc' | 'price_desc' | 'rating' | 'colors'>('popular');
-  const [selectedProductModal, setSelectedProductModal] = useState<Product | null>(null);
+  const productIdFromUrl = pathToProductId(pathname);
+  const selectedProductModal = productIdFromUrl ? (products.find((p) => p.id === productIdFromUrl) ?? null) : null;
+  const setSelectedProductModal = (product: Product | null) => router.push(product ? productPath(product.id) : '/');
 
   const resetFilters = () => {
     setSearchQuery('');
@@ -182,137 +189,48 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const openProductPage = (product: Product) => {
-    setSelectedProductModal(product);
-    setActiveTab('product');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    router.push(productPath(product.id));
   };
 
   // Cart
-  const [cart, setCart] = useState<CartItem[]>(() => {
-    const saved = localStorage.getItem('cvl_cart');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [cart, setCart] = usePersistentState<CartItem[]>('cvl_cart', []);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   // Favorites, Wishlist, Waitlist
-  const [favorites, setFavorites] = useState<string[]>(() => {
-    const saved = localStorage.getItem('cvl_favorites');
-    return saved ? JSON.parse(saved) : ['prod-1', 'prod-3'];
-  });
-  const [wishlist, setWishlist] = useState<string[]>(() => {
-    const saved = localStorage.getItem('cvl_wishlist');
-    return saved ? JSON.parse(saved) : ['prod-2', 'prod-4'];
-  });
-  const [waitlist, setWaitlist] = useState<string[]>(() => {
-    const saved = localStorage.getItem('cvl_waitlist');
-    return saved ? JSON.parse(saved) : ['prod-7'];
-  });
+  const [favorites, setFavorites] = usePersistentState<string[]>('cvl_favorites', ['prod-1', 'prod-3']);
+  const [wishlist, setWishlist] = usePersistentState<string[]>('cvl_wishlist', ['prod-2', 'prod-4']);
+  const [waitlist, setWaitlist] = usePersistentState<string[]>('cvl_waitlist', ['prod-7']);
 
   // User
-  const [currentUser, setCurrentUser] = useState<User | null>(() => {
-    const saved = localStorage.getItem('cvl_user');
-    return saved ? JSON.parse(saved) : INITIAL_USER;
-  });
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(() => {
-    return localStorage.getItem('cvl_logged_in') !== 'false';
-  });
+  const [currentUser, setCurrentUser] = usePersistentState<User | null>('cvl_user', INITIAL_USER);
+  const [isLoggedIn, setIsLoggedIn] = usePersistentState<boolean>('cvl_logged_in', true);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   // Orders
-  const [orders, setOrders] = useState<Order[]>(() => {
-    const saved = localStorage.getItem('cvl_orders');
-    return saved ? JSON.parse(saved) : INITIAL_ORDERS;
-  });
+  const [orders, setOrders] = usePersistentState<Order[]>('cvl_orders', INITIAL_ORDERS);
 
   // Reviews
-  const [reviews, setReviews] = useState<Review[]>(() => {
-    const saved = localStorage.getItem('cvl_reviews');
-    return saved ? JSON.parse(saved) : INITIAL_REVIEWS;
-  });
+  const [reviews, setReviews] = usePersistentState<Review[]>('cvl_reviews', INITIAL_REVIEWS);
 
   // News
-  const [news, setNews] = useState<NewsItem[]>(() => {
-    const saved = localStorage.getItem('cvl_news');
-    return saved ? JSON.parse(saved) : INITIAL_NEWS;
-  });
+  const [news, setNews] = usePersistentState<NewsItem[]>('cvl_news', INITIAL_NEWS);
   const [selectedNewsArticle, setSelectedNewsArticle] = useState<NewsItem | null>(null);
 
   // Notifications
-  const [notifications, setNotifications] = useState<NotificationItem[]>(() => {
-    const saved = localStorage.getItem('cvl_notifs');
-    return saved ? JSON.parse(saved) : INITIAL_NOTIFICATIONS;
-  });
-  const [campaigns, setCampaigns] = useState<BroadcastCampaign[]>(() => {
-    const saved = localStorage.getItem('cvl_campaigns');
-    return saved ? JSON.parse(saved) : INITIAL_CAMPAIGNS;
-  });
+  const [notifications, setNotifications] = usePersistentState<NotificationItem[]>('cvl_notifs', INITIAL_NOTIFICATIONS);
+  const [campaigns, setCampaigns] = usePersistentState<BroadcastCampaign[]>('cvl_campaigns', INITIAL_CAMPAIGNS);
 
   // Codes
-  const [codes, setCodes] = useState<GenerationCode[]>(() => {
-    const saved = localStorage.getItem('cvl_codes');
-    return saved ? JSON.parse(saved) : INITIAL_CODES;
-  });
+  const [codes, setCodes] = usePersistentState<GenerationCode[]>('cvl_codes', INITIAL_CODES);
 
   // FAQs
-  const [faqs, setFaqs] = useState<FAQCategory[]>(() => {
-    const saved = localStorage.getItem('cvl_faqs');
-    return saved ? JSON.parse(saved) : INITIAL_FAQS;
-  });
+  const [faqs, setFaqs] = usePersistentState<FAQCategory[]>('cvl_faqs', INITIAL_FAQS);
 
   // Admin & Modals
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [isGiftCardsOpen, setIsGiftCardsOpen] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [activeStory, setActiveStory] = useState<{ id: string; title: string; image: string; text: string; actionText?: string; actionTab?: AppTab } | null>(null);
-
-  // Sync to localStorage
-  useEffect(() => {
-    localStorage.setItem('cvl_products', JSON.stringify(products));
-  }, [products]);
-
-  useEffect(() => {
-    localStorage.setItem('cvl_cart', JSON.stringify(cart));
-  }, [cart]);
-
-  useEffect(() => {
-    localStorage.setItem('cvl_favorites', JSON.stringify(favorites));
-  }, [favorites]);
-
-  useEffect(() => {
-    localStorage.setItem('cvl_wishlist', JSON.stringify(wishlist));
-  }, [wishlist]);
-
-  useEffect(() => {
-    localStorage.setItem('cvl_waitlist', JSON.stringify(waitlist));
-  }, [waitlist]);
-
-  useEffect(() => {
-    localStorage.setItem('cvl_user', JSON.stringify(currentUser));
-  }, [currentUser]);
-
-  useEffect(() => {
-    localStorage.setItem('cvl_logged_in', isLoggedIn ? 'true' : 'false');
-  }, [isLoggedIn]);
-
-  useEffect(() => {
-    localStorage.setItem('cvl_orders', JSON.stringify(orders));
-  }, [orders]);
-
-  useEffect(() => {
-    localStorage.setItem('cvl_reviews', JSON.stringify(reviews));
-  }, [reviews]);
-
-  useEffect(() => {
-    localStorage.setItem('cvl_news', JSON.stringify(news));
-  }, [news]);
-
-  useEffect(() => {
-    localStorage.setItem('cvl_notifs', JSON.stringify(notifications));
-  }, [notifications]);
-
-  useEffect(() => {
-    localStorage.setItem('cvl_codes', JSON.stringify(codes));
-  }, [codes]);
 
   // Toast helper
   const showToast = (message: string, type: 'success' | 'error' | 'info' = 'success') => {
