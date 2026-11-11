@@ -152,9 +152,6 @@ export const UserProfileModal: React.FC = () => {
 
         <div className="relative z-10 flex flex-col justify-between gap-6 md:flex-row md:items-center">
           <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-sky-500 text-2xl font-black text-white shadow-md sm:h-20 sm:w-20 sm:text-3xl">
-              {currentUser.name ? currentUser.name.charAt(0) : 'U'}
-            </div>
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <h1 className="font-display text-xl font-black text-slate-900 sm:text-2xl">
