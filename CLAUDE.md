@@ -19,7 +19,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - URL — источник истины для навигации. `activeTab`, `selectedProductModal` вычисляются из `pathname`; `setActiveTab`/`openProductPage` делают `router.push`. Соответствие разделов и путей — только в `src/lib/routes.ts`; новый раздел = запись там + `page.tsx`.
 - Данные — моки из `src/data/mockData.ts`, сохраняются в `localStorage` (ключи `cvl_*`) через `usePersistentState`. Никогда не читать `localStorage`/`window` при рендере или в инициализаторе `useState` — это ломает SSR и гидрацию; только в эффектах и обработчиках.
 - Компоненты с хуками/контекстом помечены `'use client'`. Метаданные страниц (`metadata`, `generateMetadata`) — в серверных `page.tsx`. `params` в Next 16 — Promise.
-- При замене моков на API держать запросы вне компонентов UI. Контракт бэкенда — OpenAPI в `doc/api.json` (папка в .gitignore, есть только локально).
+- Раскладка `src/`: `api/` — запросы к бэкенду (пока моки с той же сигнатурой, что у будущего запроса), по файлу на домен; `lib/` — константы, справочники и чистые функции без побочных эффектов; `data/mockData.ts` — начальные мок-данные для состояния.
+- При замене моков на API держать запросы в `src/api`, не в компонентах UI. Контракт бэкенда — OpenAPI в `doc/api.json` (папка в .gitignore, есть только локально).
 
 ## Стили
 
