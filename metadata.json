@@ -1,0 +1,6 @@
+{
+  "name": "Color Vision of Life - Алмазная Мозаика и Маркетплейс",
+  "description": "Интернет-магазин и веб-студия алмазной мозаики по фото бренда Color Vision of Life. Каталог, генератор мозаики, AR-модуль Оживи, программа лояльности.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

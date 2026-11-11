@@ -1,0 +1,8 @@
+node_modules/
+.next/
+next-env.d.ts
+dist/
+.env*.local
+.DS_Store
+CLAUDE.local.md
+*.tsbuildinfo
