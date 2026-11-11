@@ -153,7 +153,7 @@ export const NewsSection: React.FC = () => {
             <div className="flex items-center justify-between border-t border-slate-200 pt-4">
               <button
                 onClick={() => handleShare(selectedNewsArticle)}
-                className="flex cursor-pointer items-center gap-2 rounded-xl bg-purple-50 px-4 py-2 text-xs font-bold text-purple-700 transition-colors hover:bg-purple-100"
+                className="flex h-btn cursor-pointer items-center gap-2 rounded-xl bg-purple-50 px-4 text-xs font-bold text-purple-700 transition-colors hover:bg-purple-100"
               >
                 <Share2 className="h-4 w-4 text-purple-600" />
                 <span>Поделиться публикацией</span>
@@ -161,7 +161,7 @@ export const NewsSection: React.FC = () => {
 
               <button
                 onClick={() => setSelectedNewsArticle(null)}
-                className="cursor-pointer rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-purple-700"
+                className="h-btn cursor-pointer rounded-xl bg-purple-600 px-4 text-xs font-bold text-white transition-colors hover:bg-purple-700"
               >
                 Закрыть
               </button>

@@ -85,7 +85,7 @@ export const UserProfileModal: React.FC = () => {
         </p>
         <button
           onClick={() => setIsAuthModalOpen(true)}
-          className="mt-6 cursor-pointer rounded-2xl bg-purple-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-purple-500/25 transition-colors hover:bg-purple-700"
+          className="mt-6 h-btn cursor-pointer rounded-2xl bg-purple-600 px-6 text-sm font-bold text-white shadow-lg shadow-purple-500/25 transition-colors hover:bg-purple-700"
         >
           Войти или зарегистрироваться
         </button>
@@ -195,14 +195,14 @@ export const UserProfileModal: React.FC = () => {
 
             <button
               onClick={() => setIsEditing(!isEditing)}
-              className="cursor-pointer rounded-xl bg-slate-100 px-4 py-2.5 text-xs font-bold text-slate-800 transition-colors hover:bg-slate-200"
+              className="h-btn cursor-pointer rounded-xl bg-slate-100 px-4 text-xs font-bold text-slate-800 transition-colors hover:bg-slate-200"
             >
               {isEditing ? 'Отмена' : 'Редактировать'}
             </button>
 
             <button
               onClick={logoutUser}
-              className="flex cursor-pointer items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-600 shadow-xs transition-all hover:bg-rose-100"
+              className="flex h-btn cursor-pointer items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 text-xs font-bold text-rose-600 shadow-xs transition-all hover:bg-rose-100"
               title="Выйти из учетной записи"
             >
               <LogOut className="h-4 w-4" />
@@ -223,7 +223,7 @@ export const UserProfileModal: React.FC = () => {
                 type="text"
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 outline-none focus:border-purple-600"
+                className="h-input w-full rounded-xl border border-input-border bg-white px-3 input-text text-slate-900 outline-none focus:border-purple-600"
               />
             </div>
             <div>
@@ -232,13 +232,13 @@ export const UserProfileModal: React.FC = () => {
                 type="email"
                 value={editEmail}
                 onChange={(e) => setEditEmail(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 outline-none focus:border-purple-600"
+                className="h-input w-full rounded-xl border border-input-border bg-white px-3 input-text text-slate-900 outline-none focus:border-purple-600"
               />
             </div>
             <div className="flex items-end">
               <button
                 type="submit"
-                className="w-full cursor-pointer rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-purple-700"
+                className="h-btn w-full cursor-pointer rounded-xl bg-purple-600 px-4 text-xs font-bold text-white shadow-xs transition-all hover:bg-purple-700"
               >
                 Сохранить данные
               </button>
@@ -262,7 +262,7 @@ export const UserProfileModal: React.FC = () => {
           <button
             key={tab.id}
             onClick={() => setActiveProfileTab(tab.id as any)}
-            className={`flex cursor-pointer items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-bold whitespace-nowrap transition-all ${
+            className={`flex h-btn cursor-pointer items-center gap-2 rounded-2xl border px-4 text-xs font-bold whitespace-nowrap transition-all ${
               activeProfileTab === tab.id
                 ? 'border-purple-600 bg-purple-600 text-white shadow-sm'
                 : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900'
@@ -320,7 +320,7 @@ export const UserProfileModal: React.FC = () => {
 
               <button
                 onClick={() => setActiveProfileTab('orders')}
-                className="w-full cursor-pointer rounded-xl bg-slate-100 py-2.5 text-xs font-bold text-slate-800 transition-colors hover:bg-slate-200"
+                className="h-btn w-full cursor-pointer rounded-xl bg-slate-100 text-xs font-bold text-slate-800 transition-colors hover:bg-slate-200"
               >
                 Подробнее о заказах
               </button>
@@ -345,14 +345,14 @@ export const UserProfileModal: React.FC = () => {
               <div className="flex gap-2">
                 <button
                   onClick={() => setIsShareWishlistOpen(true)}
-                  className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-purple-600 px-3 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-purple-700"
+                  className="flex h-btn flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-purple-600 px-3 text-xs font-bold text-white shadow-xs transition-colors hover:bg-purple-700"
                 >
                   <Share2 className="h-3.5 w-3.5" />
                   <span>Поделиться</span>
                 </button>
                 <button
                   onClick={() => setActiveProfileTab('wishlist')}
-                  className="cursor-pointer rounded-xl bg-slate-100 px-3 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-200"
+                  className="h-btn cursor-pointer rounded-xl bg-slate-100 px-3 text-xs font-bold text-slate-800 hover:bg-slate-200"
                 >
                   Открыть
                 </button>
@@ -384,7 +384,7 @@ export const UserProfileModal: React.FC = () => {
 
               <button
                 onClick={() => setActiveProfileTab('loyalty')}
-                className="w-full cursor-pointer rounded-xl border border-purple-200 bg-purple-50 py-2.5 text-xs font-bold text-purple-700 transition-colors hover:bg-purple-100"
+                className="h-btn w-full cursor-pointer rounded-xl border border-purple-200 bg-purple-50 text-xs font-bold text-purple-700 transition-colors hover:bg-purple-100"
               >
                 Реферальная программа и баллы
               </button>
@@ -505,7 +505,7 @@ export const UserProfileModal: React.FC = () => {
                   <div className="flex gap-2">
                     <button
                       onClick={() => addToCart(p)}
-                      className="flex-1 cursor-pointer rounded-xl bg-purple-600 py-2 text-xs font-bold text-white shadow-xs hover:bg-purple-700"
+                      className="h-btn flex-1 cursor-pointer rounded-xl bg-purple-600 text-xs font-bold text-white shadow-xs hover:bg-purple-700"
                     >
                       В корзину
                     </button>
@@ -533,7 +533,7 @@ export const UserProfileModal: React.FC = () => {
             </div>
             <button
               onClick={() => setIsShareWishlistOpen(true)}
-              className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-purple-700"
+              className="flex h-btn cursor-pointer items-center gap-1.5 rounded-xl bg-purple-600 px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-purple-700"
             >
               <Share2 className="h-4 w-4" />
               <span>Поделиться вишлистом</span>
@@ -574,7 +574,7 @@ export const UserProfileModal: React.FC = () => {
                   <div className="flex gap-2">
                     <button
                       onClick={() => addToCart(p)}
-                      className="flex-1 cursor-pointer rounded-xl bg-purple-600 py-2 text-xs font-bold text-white shadow-xs hover:bg-purple-700"
+                      className="h-btn flex-1 cursor-pointer rounded-xl bg-purple-600 text-xs font-bold text-white shadow-xs hover:bg-purple-700"
                     >
                       В корзину
                     </button>
@@ -703,7 +703,7 @@ export const UserProfileModal: React.FC = () => {
                 </div>
                 <button
                   onClick={handleCopyReferral}
-                  className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-purple-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-purple-700"
+                  className="flex h-btn cursor-pointer items-center gap-1.5 rounded-xl bg-purple-600 px-3.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-purple-700"
                 >
                   <Copy className="h-3.5 w-3.5" />
                   <span>Копировать</span>
@@ -773,7 +773,7 @@ export const UserProfileModal: React.FC = () => {
             </div>
             <button
               onClick={() => setIsChangingPhone(true)}
-              className="cursor-pointer rounded-xl bg-slate-100 px-3.5 py-2 text-xs font-bold text-slate-800 transition-colors hover:bg-slate-200"
+              className="h-btn cursor-pointer rounded-xl bg-slate-100 px-3.5 text-xs font-bold text-slate-800 transition-colors hover:bg-slate-200"
             >
               Сменить номер
             </button>
@@ -783,7 +783,7 @@ export const UserProfileModal: React.FC = () => {
           <div className="flex items-center justify-between border-t border-slate-100 pt-6">
             <button
               onClick={logoutUser}
-              className="flex cursor-pointer items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-600 shadow-xs transition-all hover:bg-rose-100"
+              className="flex h-btn cursor-pointer items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 text-xs font-bold text-rose-600 shadow-xs transition-all hover:bg-rose-100"
             >
               <LogOut className="h-4 w-4" />
               <span>Выйти из аккаунта</span>
@@ -911,12 +911,12 @@ export const UserProfileModal: React.FC = () => {
                     value={newPhone}
                     onChange={(e) => setNewPhone(e.target.value)}
                     placeholder="+7 (999) 000-00-00"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono text-xs text-slate-900 outline-none focus:border-purple-600"
+                    className="h-input w-full rounded-xl border border-input-border bg-white px-3.5 input-text text-slate-900 outline-none focus:border-purple-600"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="w-full cursor-pointer rounded-xl bg-purple-600 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-purple-700"
+                  className="h-btn w-full cursor-pointer rounded-xl bg-purple-600 text-xs font-bold text-white shadow-xs hover:bg-purple-700"
                 >
                   Отправить код подтверждения (OTP)
                 </button>
@@ -933,12 +933,12 @@ export const UserProfileModal: React.FC = () => {
                     value={phoneOtp}
                     onChange={(e) => setPhoneOtp(e.target.value)}
                     placeholder="12345"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-center font-mono text-lg font-bold tracking-[0.3em] text-slate-900 outline-none focus:border-purple-600"
+                    className="h-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-center font-mono text-lg font-bold tracking-[0.3em] text-slate-900 outline-none focus:border-purple-600"
                   />
                 </div>
                 <button
                   onClick={handleConfirmNewPhone}
-                  className="w-full cursor-pointer rounded-xl bg-purple-600 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-purple-700"
+                  className="h-btn w-full cursor-pointer rounded-xl bg-purple-600 text-xs font-bold text-white shadow-xs hover:bg-purple-700"
                 >
                   Подтвердить смену номера
                 </button>
@@ -972,20 +972,20 @@ export const UserProfileModal: React.FC = () => {
                 value={deleteOtp}
                 onChange={(e) => setDeleteOtp(e.target.value)}
                 placeholder="12345"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-center font-mono font-bold tracking-[0.3em] text-slate-900 outline-none focus:border-rose-500"
+                className="h-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-center font-mono font-bold tracking-[0.3em] text-slate-900 outline-none focus:border-rose-500"
               />
             </div>
 
             <div className="flex gap-2 pt-2">
               <button
                 onClick={() => setIsDeleteModalOpen(false)}
-                className="flex-1 cursor-pointer rounded-xl bg-slate-100 py-2.5 text-xs font-bold text-slate-700"
+                className="h-btn flex-1 cursor-pointer rounded-xl bg-slate-100 text-xs font-bold text-slate-700"
               >
                 Отмена
               </button>
               <button
                 onClick={handleDeleteAccountConfirm}
-                className="flex-1 cursor-pointer rounded-xl bg-rose-600 py-2.5 text-xs font-bold text-white hover:bg-rose-700"
+                className="h-btn flex-1 cursor-pointer rounded-xl bg-rose-600 text-xs font-bold text-white hover:bg-rose-700"
               >
                 Удалить навсегда
               </button>

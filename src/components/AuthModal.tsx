@@ -221,7 +221,7 @@ export const AuthModal: React.FC = () => {
                     setAuthMode('login');
                     setOtpError(null);
                   }}
-                  className={`cursor-pointer rounded-xl py-2 text-xs font-bold transition-all ${
+                  className={`h-btn cursor-pointer rounded-xl text-xs font-bold transition-all ${
                     authMode === 'login' ? 'bg-purple-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -233,7 +233,7 @@ export const AuthModal: React.FC = () => {
                     setAuthMode('register');
                     setOtpError(null);
                   }}
-                  className={`cursor-pointer rounded-xl py-2 text-xs font-bold transition-all ${
+                  className={`h-btn cursor-pointer rounded-xl text-xs font-bold transition-all ${
                     authMode === 'register'
                       ? 'bg-purple-600 text-white shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
@@ -268,7 +268,7 @@ export const AuthModal: React.FC = () => {
                     <select
                       value={countryCode}
                       onChange={(e) => setCountryCode(e.target.value)}
-                      className="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 font-mono text-xs text-slate-900 outline-none"
+                      className="h-input cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 font-mono text-xs text-slate-900 outline-none"
                     >
                       <option value="+7">🇷🇺 +7</option>
                       <option value="+375">🇧🇾 +375</option>
@@ -284,7 +284,7 @@ export const AuthModal: React.FC = () => {
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
                       placeholder="(999) 123-45-67"
-                      className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-mono text-sm text-slate-900 outline-none focus:border-purple-600 focus:bg-white"
+                      className="h-input flex-1 rounded-xl border border-input-border bg-white px-4 input-text text-slate-900 outline-none focus:border-purple-600"
                     />
                   </div>
                 </div>
@@ -374,7 +374,7 @@ export const AuthModal: React.FC = () => {
                 <button
                   type="submit"
                   disabled={!phoneNumber.trim()}
-                  className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 py-3.5 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400"
+                  className="flex h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400"
                 >
                   <span>Получить код в SMS</span>
                   <ArrowRight className="h-4 w-4" />
@@ -407,7 +407,7 @@ export const AuthModal: React.FC = () => {
                       setOtpError(null);
                     }}
                     placeholder="12345"
-                    className="w-full rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 py-3.5 text-center font-mono text-2xl font-black tracking-[0.4em] text-slate-900 transition-all outline-none focus:border-purple-600 focus:bg-white"
+                    className="h-input w-full rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 text-center font-mono text-2xl font-black tracking-[0.4em] text-slate-900 transition-all outline-none focus:border-purple-600 focus:bg-white"
                   />
 
                   <div className="flex items-center justify-between px-1 pt-1 text-xs text-slate-500">
@@ -439,7 +439,7 @@ export const AuthModal: React.FC = () => {
                 <button
                   type="submit"
                   disabled={otpCode.length !== 5 || otpAttemptsLeft <= 0}
-                  className="w-full cursor-pointer rounded-2xl bg-purple-600 px-6 py-3.5 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400"
+                  className="h-btn w-full cursor-pointer rounded-2xl bg-purple-600 px-6 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400"
                 >
                   {authMode === 'register' ? 'Подтвердить и продолжить' : 'Подтвердить и войти'}
                 </button>
@@ -475,7 +475,7 @@ export const AuthModal: React.FC = () => {
                         setDetailsError(null);
                       }}
                       placeholder="Александра"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-900 outline-none focus:border-purple-600 focus:bg-white sm:text-sm"
+                      className="h-input w-full rounded-xl border border-input-border bg-white px-4 input-text text-slate-900 outline-none focus:border-purple-600"
                     />
                   </div>
                 </div>
@@ -495,7 +495,7 @@ export const AuthModal: React.FC = () => {
                         setDetailsError(null);
                       }}
                       placeholder="Волкова"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-900 outline-none focus:border-purple-600 focus:bg-white sm:text-sm"
+                      className="h-input w-full rounded-xl border border-input-border bg-white px-4 input-text text-slate-900 outline-none focus:border-purple-600"
                     />
                   </div>
                 </div>
@@ -515,7 +515,7 @@ export const AuthModal: React.FC = () => {
                         setBirthDate(e.target.value);
                         setDetailsError(null);
                       }}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-900 outline-none focus:border-purple-600 focus:bg-white sm:text-sm"
+                      className="h-input w-full rounded-xl border border-input-border bg-white px-4 input-text text-slate-900 outline-none focus:border-purple-600"
                     />
                   </div>
                   <span className="mt-1 block flex items-center gap-1 text-[11px] font-medium text-amber-700">
@@ -534,7 +534,7 @@ export const AuthModal: React.FC = () => {
                 <button
                   type="submit"
                   disabled={!firstName.trim() || !lastName.trim() || !birthDate.trim()}
-                  className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 py-3.5 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400"
+                  className="mt-2 flex h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400"
                 >
                   <Sparkles className="h-4 w-4 text-amber-300" />
                   <span>Завершить регистрацию (+500 бонусов)</span>
@@ -563,7 +563,7 @@ export const AuthModal: React.FC = () => {
             </p>
             <button
               onClick={() => setLegalModalText(null)}
-              className="w-full cursor-pointer rounded-xl bg-slate-100 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-200"
+              className="h-btn w-full cursor-pointer rounded-xl bg-slate-100 text-xs font-bold text-slate-700 hover:bg-slate-200"
             >
               Закрыть
             </button>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Plus_Jakarta_Sans, Unbounded } from 'next/font/google';
+import { Inter, Plus_Jakarta_Sans, Roboto, Unbounded } from 'next/font/google';
 import { AppProvider } from '../context/AppContext';
 import { Header } from '../components/Header';
 import { Footer } from '../components/Footer';
@@ -7,7 +7,6 @@ import { MobileBottomNav } from '../components/MobileBottomNav';
 import { StoryModal } from '../components/StoryModal';
 import { CartCheckoutModal } from '../components/CartCheckoutModal';
 import { AuthModal } from '../components/AuthModal';
-import { GiftCardsModal } from '../components/GiftCardsModal';
 import './globals.css';
 
 const jakarta = Plus_Jakarta_Sans({
@@ -24,6 +23,12 @@ const inter = Inter({
   subsets: ['latin', 'cyrillic'],
   weight: ['300', '400', '500', '600', '700'],
   variable: '--font-inter',
+});
+
+const roboto = Roboto({
+  subsets: ['latin', 'cyrillic'],
+  weight: ['400', '700'],
+  variable: '--font-roboto',
 });
 
 const title = 'Color Vision of Life - Алмазная Мозаика и Маркетплейс';
@@ -47,7 +52,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ru" className={`${jakarta.variable} ${unbounded.variable} ${inter.variable}`}>
+    <html lang="ru" className={`${jakarta.variable} ${unbounded.variable} ${inter.variable} ${roboto.variable}`}>
       <body className="bg-[#f8f9fc] text-[#0f172a] antialiased selection:bg-purple-600 selection:text-white">
         <AppProvider>
           <div className="flex min-h-screen flex-col bg-[#f8f9fc] text-[#0f172a]">
@@ -60,7 +65,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <StoryModal />
             <CartCheckoutModal />
             <AuthModal />
-            <GiftCardsModal />
           </div>
         </AppProvider>
       </body>

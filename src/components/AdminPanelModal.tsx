@@ -207,7 +207,7 @@ export const AdminPanelModal: React.FC = () => {
             <button
               key={t.id}
               onClick={() => setAdminTab(t.id as any)}
-              className={`flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold whitespace-nowrap transition-all ${
+              className={`flex h-btn cursor-pointer items-center gap-2 rounded-xl px-3.5 text-xs font-bold whitespace-nowrap transition-all ${
                 adminTab === t.id
                   ? 'bg-[#ccff00] text-black shadow-md'
                   : 'bg-white/5 text-neutral-300 hover:bg-white/10'
@@ -232,7 +232,7 @@ export const AdminPanelModal: React.FC = () => {
 
                 <button
                   onClick={() => setIsNewProductOpen(true)}
-                  className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#ccff00] px-4 py-2 text-xs font-bold text-black transition-colors hover:bg-[#d6ff1a]"
+                  className="flex h-btn cursor-pointer items-center gap-1.5 rounded-xl bg-[#ccff00] px-4 text-xs font-bold text-black transition-colors hover:bg-[#d6ff1a]"
                 >
                   <Plus className="h-4 w-4" />
                   <span>Добавить товар</span>
@@ -421,7 +421,7 @@ export const AdminPanelModal: React.FC = () => {
                   <select
                     value={codeSize}
                     onChange={(e) => setCodeSize(e.target.value as any)}
-                    className="rounded-xl border border-white/10 bg-[#141620] px-3 py-2 text-xs font-bold text-white outline-none"
+                    className="h-input rounded-xl border border-white/10 bg-[#141620] px-3 text-xs font-bold text-white outline-none"
                   >
                     <option value="30×40">Формат 30×40</option>
                     <option value="40×50">Формат 40×50</option>
@@ -429,7 +429,7 @@ export const AdminPanelModal: React.FC = () => {
 
                   <button
                     onClick={handleCreateCode}
-                    className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#ccff00] px-4 py-2 text-xs font-bold text-black hover:bg-[#d6ff1a]"
+                    className="flex h-btn cursor-pointer items-center gap-1.5 rounded-xl bg-[#ccff00] px-4 text-xs font-bold text-black hover:bg-[#d6ff1a]"
                   >
                     <Plus className="h-4 w-4" />
                     <span>Сгенерировать код</span>
@@ -497,7 +497,7 @@ export const AdminPanelModal: React.FC = () => {
                     value={campName}
                     onChange={(e) => setCampName(e.target.value)}
                     placeholder="Например: Скидка 20% к праздникам"
-                    className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs text-white outline-none"
+                    className="h-input w-full rounded-xl border border-white/10 bg-black/40 px-3 input-text text-white outline-none"
                   />
                 </div>
 
@@ -507,7 +507,7 @@ export const AdminPanelModal: React.FC = () => {
                     <select
                       value={campChannel}
                       onChange={(e) => setCampChannel(e.target.value as any)}
-                      className="w-full rounded-xl border border-white/10 bg-black/40 px-2.5 py-2 text-xs text-white outline-none"
+                      className="h-input w-full rounded-xl border border-white/10 bg-black/40 px-2.5 text-xs text-white outline-none"
                     >
                       <option value="push">Push-уведомление</option>
                       <option value="in-app">In-app сообщение</option>
@@ -519,7 +519,7 @@ export const AdminPanelModal: React.FC = () => {
                     <select
                       value={campType}
                       onChange={(e) => setCampType(e.target.value as any)}
-                      className="w-full rounded-xl border border-white/10 bg-black/40 px-2.5 py-2 text-xs text-white outline-none"
+                      className="h-input w-full rounded-xl border border-white/10 bg-black/40 px-2.5 text-xs text-white outline-none"
                     >
                       <option value="реклама">Рекламная (нужен opt-in)</option>
                       <option value="сервисное">Сервисная (всем)</option>
@@ -535,7 +535,7 @@ export const AdminPanelModal: React.FC = () => {
                     value={campTitle}
                     onChange={(e) => setCampTitle(e.target.value)}
                     placeholder="Новинки палитр уже доступны!"
-                    className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs text-white outline-none"
+                    className="h-input w-full rounded-xl border border-white/10 bg-black/40 px-3 input-text text-white outline-none"
                   />
                 </div>
 
@@ -547,13 +547,13 @@ export const AdminPanelModal: React.FC = () => {
                     value={campMessage}
                     onChange={(e) => setCampMessage(e.target.value)}
                     placeholder="Создайте уникальную картину по фото с палитрой Океан..."
-                    className="w-full resize-none rounded-xl border border-white/10 bg-black/40 p-2.5 text-xs text-white outline-none"
+                    className="w-full resize-none rounded-xl border border-white/10 bg-black/40 p-2.5 input-text text-white outline-none"
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#ccff00] py-2.5 text-xs font-bold text-black hover:bg-[#d6ff1a]"
+                  className="flex h-btn w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#ccff00] text-xs font-bold text-black hover:bg-[#d6ff1a]"
                 >
                   <Send className="h-3.5 w-3.5" />
                   <span>Отправить рассылку</span>
@@ -687,18 +687,18 @@ export const AdminPanelModal: React.FC = () => {
               rows={3}
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-black p-2.5 text-xs text-white outline-none"
+              className="w-full rounded-xl border border-white/10 bg-black p-2.5 input-text text-white outline-none"
             />
             <div className="flex gap-2">
               <button
                 onClick={() => setRejectModalRevId(null)}
-                className="flex-1 rounded-xl bg-white/10 py-2 text-xs text-white"
+                className="h-btn flex-1 rounded-xl bg-white/10 text-xs text-white"
               >
                 Отмена
               </button>
               <button
                 onClick={handleConfirmReject}
-                className="flex-1 rounded-xl bg-rose-600 py-2 text-xs font-bold text-white"
+                className="h-btn flex-1 rounded-xl bg-rose-600 text-xs font-bold text-white"
               >
                 Отклонить отзыв
               </button>
@@ -727,7 +727,7 @@ export const AdminPanelModal: React.FC = () => {
                   value={newProdName}
                   onChange={(e) => setNewProdName(e.target.value)}
                   placeholder="Алмазная картина «Северное Сияние»"
-                  className="w-full rounded-xl border border-white/10 bg-black px-3 py-2 text-xs text-white outline-none"
+                  className="h-input w-full rounded-xl border border-white/10 bg-black px-3 input-text text-white outline-none"
                 />
               </div>
 
@@ -740,7 +740,7 @@ export const AdminPanelModal: React.FC = () => {
                     value={newProdArticle}
                     onChange={(e) => setNewProdArticle(e.target.value)}
                     placeholder="CVL-AURORA-08"
-                    className="w-full rounded-xl border border-white/10 bg-black px-3 py-2 font-mono text-xs text-white outline-none"
+                    className="h-input w-full rounded-xl border border-white/10 bg-black px-3 input-text text-white outline-none"
                   />
                 </div>
                 <div>
@@ -750,7 +750,7 @@ export const AdminPanelModal: React.FC = () => {
                     required
                     value={newProdPrice}
                     onChange={(e) => setNewProdPrice(Number(e.target.value))}
-                    className="w-full rounded-xl border border-white/10 bg-black px-3 py-2 font-mono text-xs text-white outline-none"
+                    className="h-input w-full rounded-xl border border-white/10 bg-black px-3 input-text text-white outline-none"
                   />
                 </div>
               </div>
@@ -761,7 +761,7 @@ export const AdminPanelModal: React.FC = () => {
                   <select
                     value={newProdSize}
                     onChange={(e) => setNewProdSize(e.target.value as any)}
-                    className="w-full rounded-xl border border-white/10 bg-black px-3 py-2 text-xs text-white outline-none"
+                    className="h-input w-full rounded-xl border border-white/10 bg-black px-3 text-xs text-white outline-none"
                   >
                     <option value="30×40">30×40</option>
                     <option value="40×50">40×50</option>
@@ -772,7 +772,7 @@ export const AdminPanelModal: React.FC = () => {
                   <select
                     value={newProdSubframe}
                     onChange={(e) => setNewProdSubframe(e.target.value as any)}
-                    className="w-full rounded-xl border border-white/10 bg-black px-3 py-2 text-xs text-white outline-none"
+                    className="h-input w-full rounded-xl border border-white/10 bg-black px-3 text-xs text-white outline-none"
                   >
                     <option value="На подрамнике">На подрамнике</option>
                     <option value="Без подрамника">Без подрамника</option>
@@ -787,7 +787,7 @@ export const AdminPanelModal: React.FC = () => {
                     type="number"
                     value={newProdColors}
                     onChange={(e) => setNewProdColors(Number(e.target.value))}
-                    className="w-full rounded-xl border border-white/10 bg-black px-3 py-2 font-mono text-xs text-white outline-none"
+                    className="h-input w-full rounded-xl border border-white/10 bg-black px-3 input-text text-white outline-none"
                   />
                 </div>
                 <div>
@@ -795,7 +795,7 @@ export const AdminPanelModal: React.FC = () => {
                   <select
                     value={newProdStatus}
                     onChange={(e) => setNewProdStatus(e.target.value as any)}
-                    className="w-full rounded-xl border border-white/10 bg-black px-3 py-2 text-xs text-white outline-none"
+                    className="h-input w-full rounded-xl border border-white/10 bg-black px-3 text-xs text-white outline-none"
                   >
                     <option value="Опубликован">Опубликован</option>
                     <option value="Черновик">Черновик</option>
@@ -808,11 +808,11 @@ export const AdminPanelModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsNewProductOpen(false)}
-                  className="flex-1 rounded-xl bg-white/10 py-2 text-xs text-white"
+                  className="h-btn flex-1 rounded-xl bg-white/10 text-xs text-white"
                 >
                   Отмена
                 </button>
-                <button type="submit" className="flex-1 rounded-xl bg-[#ccff00] py-2 text-xs font-bold text-black">
+                <button type="submit" className="h-btn flex-1 rounded-xl bg-[#ccff00] text-xs font-bold text-black">
                   Сохранить
                 </button>
               </div>

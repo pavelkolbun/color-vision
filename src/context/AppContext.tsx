@@ -148,10 +148,6 @@ interface AppContextType {
   faqs: FAQCategory[];
   setFaqs: React.Dispatch<React.SetStateAction<FAQCategory[]>>;
 
-  // Gift Cards
-  isGiftCardsOpen: boolean;
-  setIsGiftCardsOpen: (open: boolean) => void;
-
   // Admin Mode
   isAdminOpen: boolean;
   setIsAdminOpen: (open: boolean) => void;
@@ -262,7 +258,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Admin & Modals
   const [isAdminOpen, setIsAdminOpen] = useState(false);
-  const [isGiftCardsOpen, setIsGiftCardsOpen] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [activeStory, setActiveStory] = useState<{
     id: string;
@@ -743,8 +738,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         createCode,
         faqs,
         setFaqs,
-        isGiftCardsOpen,
-        setIsGiftCardsOpen,
         isAdminOpen,
         setIsAdminOpen,
         toasts,

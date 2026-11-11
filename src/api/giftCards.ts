@@ -8,6 +8,7 @@ export interface GiftCardPurchase {
   recipientName: string;
   recipientEmail: string;
   greetingMessage: string;
+  senderName: string;
 }
 
 export async function purchaseGiftCard(_order: GiftCardPurchase): Promise<void> {
