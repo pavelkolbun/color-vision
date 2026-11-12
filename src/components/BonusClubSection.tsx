@@ -71,7 +71,7 @@ export const BonusClubSection: React.FC<Props> = ({ variant = 'page' }) => {
 
   const primaryCta = isLoggedIn ? (
     <button
-      onClick={() => setActiveTab('profile')}
+      onClick={() => setActiveTab('loyalty')}
       className="flex h-btn cursor-pointer items-center justify-center gap-2 rounded-btn bg-white px-6 text-sm font-bold text-purple-700 transition-colors hover:bg-purple-50"
     >
       <span>Мои бонусы в профиле</span>
@@ -117,18 +117,7 @@ export const BonusClubSection: React.FC<Props> = ({ variant = 'page' }) => {
               </div>
             )}
 
-            <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-              {primaryCta}
-              {isHome && (
-                <button
-                  onClick={() => setActiveTab('bonus_club')}
-                  className="flex h-btn cursor-pointer items-center justify-center gap-1 rounded-btn border border-white/40 px-6 text-sm font-bold text-white transition-colors hover:bg-white/10"
-                >
-                  <span>Подробнее о программе</span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              )}
-            </div>
+            <div className="flex flex-col gap-3 pt-2 sm:flex-row">{primaryCta}</div>
           </div>
         </div>
 

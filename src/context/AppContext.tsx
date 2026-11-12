@@ -43,6 +43,7 @@ export type AppTab =
   | 'orders'
   | 'gift_cards'
   | 'bonus_club'
+  | 'loyalty'
   | 'product';
 
 interface Toast {

@@ -11,6 +11,7 @@ const TAB_PATHS: Record<Exclude<AppTab, 'product'>, string> = {
   orders: '/profile/orders',
   favorites: '/profile/favorites',
   wishlist: '/profile/wishlist',
+  loyalty: '/profile/loyalty',
   gift_cards: '/gift-cards',
   bonus_club: '/bonus-club',
 };
@@ -29,6 +30,7 @@ export function pathToTab(pathname: string): AppTab {
   if (pathname === '/profile/orders') return 'orders';
   if (pathname === '/profile/favorites') return 'favorites';
   if (pathname === '/profile/wishlist') return 'wishlist';
+  if (pathname === '/profile/loyalty') return 'loyalty';
   if (pathname.startsWith('/profile')) return 'profile';
   if (pathname.startsWith('/mosaic-studio')) return 'mosaic_studio';
   if (pathname === '/ar' || pathname.startsWith('/ar/')) return 'ar_live';
