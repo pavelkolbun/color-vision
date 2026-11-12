@@ -111,10 +111,6 @@ export const CatalogView: React.FC = () => {
             badgeColor="bg-purple-100 text-purple-800 border border-purple-200"
             icon={<Flame className="h-4 w-4 text-amber-500" />}
             products={hitProducts}
-            onViewAll={() => {
-              const el = document.getElementById('full-catalog-section');
-              el?.scrollIntoView({ behavior: 'smooth' });
-            }}
           />
 
           {/* Slider 2: Мозаика по фото */}
@@ -197,8 +193,7 @@ export const CatalogView: React.FC = () => {
             products={premiumProducts}
             onViewAll={() => {
               setSelectedSizeFilter('40×50');
-              const el = document.getElementById('full-catalog-section');
-              el?.scrollIntoView({ behavior: 'smooth' });
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           />
 
@@ -211,252 +206,253 @@ export const CatalogView: React.FC = () => {
             products={artProducts}
             onViewAll={() => {
               setSelectedCollectionFilter('Искусство');
-              const el = document.getElementById('full-catalog-section');
-              el?.scrollIntoView({ behavior: 'smooth' });
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           />
         </div>
       )}
 
-      {/* 3. Full Catalog Section with Filters & Search */}
-      <div id="full-catalog-section" className="mx-auto max-w-7xl px-4 pt-12 sm:px-6">
-        <div className="mb-6 space-y-1">
-          <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-purple-600 uppercase">
-            <Layers className="h-4 w-4" />
-            <span>{isFilteringActive ? 'Результаты фильтрации' : 'Полный каталог всех наборов'}</span>
+      {/* 3. Filter results (only when filters are active) */}
+      {isFilteringActive && (
+        <div id="full-catalog-section" className="mx-auto max-w-7xl px-4 pt-12 sm:px-6">
+          <div className="mb-6 space-y-1">
+            <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-purple-600 uppercase">
+              <Layers className="h-4 w-4" />
+              <span>Результаты фильтрации</span>
+            </div>
+            <h2 className="font-display text-2xl font-black text-slate-900 sm:text-3xl">
+              Найдено наборов ({sortedProducts.length})
+            </h2>
           </div>
-          <h2 className="font-display text-2xl font-black text-slate-900 sm:text-3xl">
-            {isFilteringActive ? `Найдено наборов (${sortedProducts.length})` : 'Каталог алмазной мозаики'}
-          </h2>
-        </div>
 
-        {/* Controls Bar: Filters Toggle, Active Badges, Sort */}
-        <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-6 md:flex-row md:items-center">
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Mobile Filter Button */}
-            <button
-              onClick={() => setIsMobileFiltersOpen(true)}
-              className="flex h-btn cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-800 shadow-xs md:hidden"
-            >
-              <Filter className="h-4 w-4 text-purple-600" />
-              <span>Фильтры {activeFiltersCount > 0 && `(${activeFiltersCount})`}</span>
-            </button>
-
-            {/* Quick Size Filter Pills */}
-            <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-1 shadow-xs">
-              {(['all', '30×40', '40×50'] as const).map((size) => (
-                <button
-                  key={size}
-                  onClick={() => setSelectedSizeFilter(size)}
-                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                    selectedSizeFilter === size
-                      ? 'bg-purple-600 font-bold text-white shadow-xs'
-                      : 'text-slate-600 hover:text-purple-700'
-                  }`}
-                >
-                  {size === 'all' ? 'Все размеры' : size}
-                </button>
-              ))}
-            </div>
-
-            {/* Quick Subframe Filter Pills */}
-            <div className="hidden items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-1 shadow-xs sm:flex">
-              {(['all', 'На подрамнике', 'Без подрамника'] as const).map((sf) => (
-                <button
-                  key={sf}
-                  onClick={() => setSelectedSubframeFilter(sf)}
-                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                    selectedSubframeFilter === sf
-                      ? 'bg-purple-600 font-bold text-white shadow-xs'
-                      : 'text-slate-600 hover:text-purple-700'
-                  }`}
-                >
-                  {sf === 'all' ? 'Все типы' : sf}
-                </button>
-              ))}
-            </div>
-
-            {activeFiltersCount > 0 && (
+          {/* Controls Bar: Filters Toggle, Active Badges, Sort */}
+          <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-6 md:flex-row md:items-center">
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Mobile Filter Button */}
               <button
-                onClick={resetFilters}
-                className="flex cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-xs text-slate-500 transition-colors hover:text-rose-600"
+                onClick={() => setIsMobileFiltersOpen(true)}
+                className="flex h-btn cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-800 shadow-xs md:hidden"
               >
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span>Сбросить ({activeFiltersCount})</span>
+                <Filter className="h-4 w-4 text-purple-600" />
+                <span>Фильтры {activeFiltersCount > 0 && `(${activeFiltersCount})`}</span>
               </button>
-            )}
-          </div>
 
-          {/* Sort Dropdown */}
-          <div className="flex items-center gap-2 self-end md:self-auto">
-            <span className="hidden text-xs text-slate-500 sm:inline">Сортировка:</span>
-            <div className="relative">
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
-                className="h-input cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white px-3 pr-8 text-xs font-medium text-slate-800 shadow-xs outline-none focus:border-purple-600"
-              >
-                <option value="popular">По популярности</option>
-                <option value="price_asc">Сначала дешевле</option>
-                <option value="price_desc">Сначала дороже</option>
-                <option value="rating">По рейтингу</option>
-                <option value="colors">По количеству цветов</option>
-              </select>
-              <ArrowUpDown className="pointer-events-none absolute top-1/2 right-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-            </div>
-          </div>
-        </div>
-
-        {/* Catalog Body: Filters Sidebar + Products Grid */}
-        <div className="flex gap-8 pt-6">
-          {/* Desktop Filter Sidebar */}
-          <aside className="hidden w-64 flex-shrink-0 space-y-6 md:block">
-            <div className="space-y-5 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <span className="flex items-center gap-2 text-xs font-bold tracking-wider text-slate-900 uppercase">
-                  <SlidersHorizontal className="h-4 w-4 text-purple-600" />
-                  Фильтры
-                </span>
-                {activeFiltersCount > 0 && (
+              {/* Quick Size Filter Pills */}
+              <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-1 shadow-xs">
+                {(['all', '30×40', '40×50'] as const).map((size) => (
                   <button
-                    onClick={resetFilters}
-                    className="cursor-pointer text-[11px] font-bold text-purple-600 hover:underline"
-                  >
-                    Очистить
-                  </button>
-                )}
-              </div>
-
-              {/* Collections */}
-              <div className="space-y-2">
-                <label className="text-xs font-bold text-slate-700">Коллекция</label>
-                <div className="space-y-1">
-                  <button
-                    onClick={() => setSelectedCollectionFilter('all')}
-                    className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${
-                      selectedCollectionFilter === 'all'
-                        ? 'bg-purple-50 font-bold text-purple-700'
-                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    key={size}
+                    onClick={() => setSelectedSizeFilter(size)}
+                    className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                      selectedSizeFilter === size
+                        ? 'bg-purple-600 font-bold text-white shadow-xs'
+                        : 'text-slate-600 hover:text-purple-700'
                     }`}
                   >
-                    <span>Все коллекции</span>
-                    {selectedCollectionFilter === 'all' && <Check className="h-3 w-3 text-purple-600" />}
+                    {size === 'all' ? 'Все размеры' : size}
                   </button>
-                  {collections.map((col) => (
-                    <button
-                      key={col}
-                      onClick={() => setSelectedCollectionFilter(col)}
-                      className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${
-                        selectedCollectionFilter === col
-                          ? 'bg-purple-50 font-bold text-purple-700'
-                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                      }`}
-                    >
-                      <span>{col}</span>
-                      {selectedCollectionFilter === col && <Check className="h-3 w-3 text-purple-600" />}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Subframe */}
-              <div className="space-y-2 border-t border-slate-100 pt-2">
-                <label className="text-xs font-bold text-slate-700">Подрамник</label>
-                <div className="space-y-1">
-                  {(['all', 'На подрамнике', 'Без подрамника'] as const).map((sf) => (
-                    <button
-                      key={sf}
-                      onClick={() => setSelectedSubframeFilter(sf)}
-                      className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${
-                        selectedSubframeFilter === sf
-                          ? 'bg-purple-50 font-bold text-purple-700'
-                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                      }`}
-                    >
-                      <span>{sf === 'all' ? 'Любой' : sf}</span>
-                      {selectedSubframeFilter === sf && <Check className="h-3 w-3 text-purple-600" />}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Brands */}
-              <div className="space-y-2 border-t border-slate-100 pt-2">
-                <label className="text-xs font-bold text-slate-700">Бренд</label>
-                <div className="space-y-1">
-                  <button
-                    onClick={() => setSelectedBrandFilter('all')}
-                    className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${
-                      selectedBrandFilter === 'all'
-                        ? 'bg-purple-50 font-bold text-purple-700'
-                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                    }`}
-                  >
-                    <span>Все бренды</span>
-                    {selectedBrandFilter === 'all' && <Check className="h-3 w-3 text-purple-600" />}
-                  </button>
-                  {brands.map((b) => (
-                    <button
-                      key={b}
-                      onClick={() => setSelectedBrandFilter(b)}
-                      className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${
-                        selectedBrandFilter === b
-                          ? 'bg-purple-50 font-bold text-purple-700'
-                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                      }`}
-                    >
-                      <span>{b}</span>
-                      {selectedBrandFilter === b && <Check className="h-3 w-3 text-purple-600" />}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Colors Slider */}
-              <div className="space-y-2 border-t border-slate-100 pt-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-700">Количество цветов</label>
-                  <span className="font-mono text-xs font-bold text-purple-700">от {minColors}</span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="64"
-                  step="4"
-                  value={minColors}
-                  onChange={(e) => setMinColors(Number(e.target.value))}
-                  className="w-full cursor-pointer accent-purple-600"
-                />
-              </div>
-            </div>
-          </aside>
-
-          {/* Products Grid */}
-          <div className="flex-1">
-            {sortedProducts.length === 0 ? (
-              <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-8 py-20 text-center shadow-xs">
-                <div className="text-4xl">🔍</div>
-                <h3 className="text-lg font-bold text-slate-900">По вашему запросу ничего не найдено</h3>
-                <p className="mx-auto max-w-md text-xs text-slate-500">
-                  Попробуйте смягчить фильтры или сбросить параметры поиска, чтобы увидеть все доступные наборы.
-                </p>
-                <button
-                  onClick={resetFilters}
-                  className="h-btn cursor-pointer rounded-full bg-purple-600 px-5 text-xs font-bold text-white shadow-md shadow-purple-500/20 transition-all hover:bg-purple-700"
-                >
-                  Сбросить все фильтры
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {sortedProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} />
                 ))}
               </div>
-            )}
+
+              {/* Quick Subframe Filter Pills */}
+              <div className="hidden items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-1 shadow-xs sm:flex">
+                {(['all', 'На подрамнике', 'Без подрамника'] as const).map((sf) => (
+                  <button
+                    key={sf}
+                    onClick={() => setSelectedSubframeFilter(sf)}
+                    className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                      selectedSubframeFilter === sf
+                        ? 'bg-purple-600 font-bold text-white shadow-xs'
+                        : 'text-slate-600 hover:text-purple-700'
+                    }`}
+                  >
+                    {sf === 'all' ? 'Все типы' : sf}
+                  </button>
+                ))}
+              </div>
+
+              {activeFiltersCount > 0 && (
+                <button
+                  onClick={resetFilters}
+                  className="flex cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-xs text-slate-500 transition-colors hover:text-rose-600"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>Сбросить ({activeFiltersCount})</span>
+                </button>
+              )}
+            </div>
+
+            {/* Sort Dropdown */}
+            <div className="flex items-center gap-2 self-end md:self-auto">
+              <span className="hidden text-xs text-slate-500 sm:inline">Сортировка:</span>
+              <div className="relative">
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as any)}
+                  className="h-input cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white px-3 pr-8 text-xs font-medium text-slate-800 shadow-xs outline-none focus:border-purple-600"
+                >
+                  <option value="popular">По популярности</option>
+                  <option value="price_asc">Сначала дешевле</option>
+                  <option value="price_desc">Сначала дороже</option>
+                  <option value="rating">По рейтингу</option>
+                  <option value="colors">По количеству цветов</option>
+                </select>
+                <ArrowUpDown className="pointer-events-none absolute top-1/2 right-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              </div>
+            </div>
+          </div>
+
+          {/* Catalog Body: Filters Sidebar + Products Grid */}
+          <div className="flex gap-8 pt-6">
+            {/* Desktop Filter Sidebar */}
+            <aside className="hidden w-64 flex-shrink-0 space-y-6 md:block">
+              <div className="space-y-5 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <span className="flex items-center gap-2 text-xs font-bold tracking-wider text-slate-900 uppercase">
+                    <SlidersHorizontal className="h-4 w-4 text-purple-600" />
+                    Фильтры
+                  </span>
+                  {activeFiltersCount > 0 && (
+                    <button
+                      onClick={resetFilters}
+                      className="cursor-pointer text-[11px] font-bold text-purple-600 hover:underline"
+                    >
+                      Очистить
+                    </button>
+                  )}
+                </div>
+
+                {/* Collections */}
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-slate-700">Коллекция</label>
+                  <div className="space-y-1">
+                    <button
+                      onClick={() => setSelectedCollectionFilter('all')}
+                      className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${
+                        selectedCollectionFilter === 'all'
+                          ? 'bg-purple-50 font-bold text-purple-700'
+                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                      }`}
+                    >
+                      <span>Все коллекции</span>
+                      {selectedCollectionFilter === 'all' && <Check className="h-3 w-3 text-purple-600" />}
+                    </button>
+                    {collections.map((col) => (
+                      <button
+                        key={col}
+                        onClick={() => setSelectedCollectionFilter(col)}
+                        className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${
+                          selectedCollectionFilter === col
+                            ? 'bg-purple-50 font-bold text-purple-700'
+                            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                        }`}
+                      >
+                        <span>{col}</span>
+                        {selectedCollectionFilter === col && <Check className="h-3 w-3 text-purple-600" />}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Subframe */}
+                <div className="space-y-2 border-t border-slate-100 pt-2">
+                  <label className="text-xs font-bold text-slate-700">Подрамник</label>
+                  <div className="space-y-1">
+                    {(['all', 'На подрамнике', 'Без подрамника'] as const).map((sf) => (
+                      <button
+                        key={sf}
+                        onClick={() => setSelectedSubframeFilter(sf)}
+                        className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${
+                          selectedSubframeFilter === sf
+                            ? 'bg-purple-50 font-bold text-purple-700'
+                            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                        }`}
+                      >
+                        <span>{sf === 'all' ? 'Любой' : sf}</span>
+                        {selectedSubframeFilter === sf && <Check className="h-3 w-3 text-purple-600" />}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Brands */}
+                <div className="space-y-2 border-t border-slate-100 pt-2">
+                  <label className="text-xs font-bold text-slate-700">Бренд</label>
+                  <div className="space-y-1">
+                    <button
+                      onClick={() => setSelectedBrandFilter('all')}
+                      className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${
+                        selectedBrandFilter === 'all'
+                          ? 'bg-purple-50 font-bold text-purple-700'
+                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                      }`}
+                    >
+                      <span>Все бренды</span>
+                      {selectedBrandFilter === 'all' && <Check className="h-3 w-3 text-purple-600" />}
+                    </button>
+                    {brands.map((b) => (
+                      <button
+                        key={b}
+                        onClick={() => setSelectedBrandFilter(b)}
+                        className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${
+                          selectedBrandFilter === b
+                            ? 'bg-purple-50 font-bold text-purple-700'
+                            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                        }`}
+                      >
+                        <span>{b}</span>
+                        {selectedBrandFilter === b && <Check className="h-3 w-3 text-purple-600" />}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Colors Slider */}
+                <div className="space-y-2 border-t border-slate-100 pt-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-bold text-slate-700">Количество цветов</label>
+                    <span className="font-mono text-xs font-bold text-purple-700">от {minColors}</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="64"
+                    step="4"
+                    value={minColors}
+                    onChange={(e) => setMinColors(Number(e.target.value))}
+                    className="w-full cursor-pointer accent-purple-600"
+                  />
+                </div>
+              </div>
+            </aside>
+
+            {/* Products Grid */}
+            <div className="flex-1">
+              {sortedProducts.length === 0 ? (
+                <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-8 py-20 text-center shadow-xs">
+                  <div className="text-4xl">🔍</div>
+                  <h3 className="text-lg font-bold text-slate-900">По вашему запросу ничего не найдено</h3>
+                  <p className="mx-auto max-w-md text-xs text-slate-500">
+                    Попробуйте смягчить фильтры или сбросить параметры поиска, чтобы увидеть все доступные наборы.
+                  </p>
+                  <button
+                    onClick={resetFilters}
+                    className="h-btn cursor-pointer rounded-full bg-purple-600 px-5 text-xs font-bold text-white shadow-md shadow-purple-500/20 transition-all hover:bg-purple-700"
+                  >
+                    Сбросить все фильтры
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {sortedProducts.map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Mobile Filter Drawer */}
       {isMobileFiltersOpen && (
