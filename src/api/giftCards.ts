@@ -3,10 +3,16 @@
 
 export const GIFT_CARD_DENOMINATIONS = [1000, 2000, 3000, 5000];
 
+export type GiftCardDelivery = 'phone' | 'email';
+
 export interface GiftCardPurchase {
   amount: number;
+  delivery: GiftCardDelivery;
+  /** Телефон или email получателя — в зависимости от delivery. */
+  recipientContact: string;
+  /** Время отправки в UTC (ISO 8601); null — сразу после покупки. */
+  sendAt: string | null;
   recipientName: string;
-  recipientEmail: string;
   greetingMessage: string;
   senderName: string;
 }

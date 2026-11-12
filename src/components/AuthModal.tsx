@@ -6,18 +6,11 @@ import confetti from 'canvas-confetti';
 import { X, Phone, ArrowRight, AlertCircle, CheckCircle2, Lock, Gift, ArrowLeft, Sparkles } from 'lucide-react';
 
 import { ApiError } from '../api/http';
-import { getPhoneCountries, sendOtp, verifyOtp, completeRegistration, type PhoneCountry } from '../api/auth';
+import { sendOtp, verifyOtp, completeRegistration } from '../api/auth';
+import { PhoneInput, EMPTY_PHONE, formatPhone, toApiPhone } from './PhoneInput';
 import { getMe, needsRegistration } from '../api/users';
 import { LEGAL_PAGES } from '../lib/legalPages';
 
-// Запасной список, если /auth/phone/countries недоступен.
-const FALLBACK_COUNTRIES: Pick<PhoneCountry, 'iso_code' | 'phone_code' | 'phone_mask_raw'>[] = [
-  { iso_code: 'RU', phone_code: '+7', phone_mask_raw: '912 345 67 89' },
-  { iso_code: 'BY', phone_code: '+375', phone_mask_raw: '29 123 45 67' },
-  { iso_code: 'KZ', phone_code: '+7', phone_mask_raw: '601 234 56 78' },
-];
-const flagEmoji = (iso: string) =>
-  String.fromCodePoint(...[...iso.toUpperCase()].map((c) => 0x1f1a5 + c.charCodeAt(0)));
 const SEND_ERROR = 'Не удалось отправить код. Проверьте соединение и повторите попытку позднее.';
 
 export const AuthModal: React.FC = () => {
@@ -25,9 +18,7 @@ export const AuthModal: React.FC = () => {
 
   const [authMode, setAuthMode] = useState<'login' | 'register'>('register');
   const [step, setStep] = useState<'phone' | 'otp' | 'profile_details'>('phone');
-  const [countries, setCountries] = useState(FALLBACK_COUNTRIES);
-  const [countryIso, setCountryIso] = useState('RU');
-  const [phoneNumber, setPhoneNumber] = useState('');
+  const [phone, setPhone] = useState(EMPTY_PHONE);
   const [otpCode, setOtpCode] = useState('');
   const [operationId, setOperationId] = useState<string | null>(null);
   // Секунд до доступной повторной отправки — значение даёт сервер (resend_available_at / retry_after_seconds).
@@ -51,18 +42,10 @@ export const AuthModal: React.FC = () => {
     return () => clearTimeout(t);
   }, [resendIn]);
 
-  useEffect(() => {
-    if (!isAuthModalOpen) return;
-    getPhoneCountries()
-      .then((list) => list.length && setCountries(list))
-      .catch(() => {});
-  }, [isAuthModalOpen]);
-
   if (!isAuthModalOpen) return null;
 
-  const country = countries.find((c) => c.iso_code === countryIso) ?? countries[0];
-  const fullPhone = `${country.phone_code} ${phoneNumber}`;
-  const apiPhone = `${country.phone_code}${phoneNumber.replace(/\D/g, '')}`;
+  const fullPhone = formatPhone(phone);
+  const apiPhone = toApiPhone(phone);
 
   const errorText = (e: unknown, field?: string, fallback?: string) =>
     e instanceof ApiError ? (e.isNetwork && fallback ? fallback : e.firstError(field)) : fallback || 'Ошибка';
@@ -91,7 +74,7 @@ export const AuthModal: React.FC = () => {
 
   const handleRequestOtp = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!phoneNumber.trim()) return;
+    if (!phone.number.trim()) return;
     if (!consentGdpr) {
       setOtpError('Необходимо предоставить согласие на обработку персональных данных');
       return;
@@ -264,29 +247,7 @@ export const AuthModal: React.FC = () => {
                   <label className="mb-1.5 block text-xs font-bold text-slate-700">
                     Номер телефона <span className="text-rose-500">*</span>
                   </label>
-                  <div className="flex gap-2">
-                    <select
-                      value={country.iso_code}
-                      onChange={(e) => setCountryIso(e.target.value)}
-                      className="h-input cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 font-mono text-xs text-slate-900 outline-none"
-                    >
-                      {countries.map((c) => (
-                        <option key={c.iso_code} value={c.iso_code}>
-                          {flagEmoji(c.iso_code)} {c.phone_code}
-                        </option>
-                      ))}
-                    </select>
-
-                    <input
-                      type="tel"
-                      required
-                      autoFocus
-                      value={phoneNumber}
-                      onChange={(e) => setPhoneNumber(e.target.value)}
-                      placeholder={country.phone_mask_raw}
-                      className="h-input flex-1 rounded-xl border border-input-border bg-white px-4 input-text text-slate-900 outline-none focus:border-purple-600"
-                    />
-                  </div>
+                  <PhoneInput value={phone} onChange={setPhone} required autoFocus />
                 </div>
 
                 {/* Checkboxes */}
@@ -358,7 +319,7 @@ export const AuthModal: React.FC = () => {
 
                 <button
                   type="submit"
-                  disabled={!phoneNumber.trim() || isSubmitting}
+                  disabled={!phone.number.trim() || isSubmitting}
                   className="flex h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400"
                 >
                   <span>{isSubmitting ? 'Отправляем…' : 'Получить код в SMS'}</span>
