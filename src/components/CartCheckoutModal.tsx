@@ -17,6 +17,8 @@ export const CartCheckoutModal: React.FC = () => {
     cartTotalPrice,
     placeOrder,
     currentUser,
+    isLoggedIn,
+    setIsAuthModalOpen,
     setActiveTab,
   } = useApp();
 
@@ -43,6 +45,13 @@ export const CartCheckoutModal: React.FC = () => {
 
   const handleProceedToCheckout = () => {
     if (cart.length === 0) return;
+    // A guest keeps the cart but signs in before checkout; the cart stays in place after login.
+    if (!isLoggedIn) {
+      setIsCartOpen(false);
+      setIsAuthModalOpen(true);
+      return;
+    }
+    setRecipientName((name) => name || currentUser?.name || '');
     setCheckoutStep('checkout');
   };
 

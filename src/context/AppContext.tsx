@@ -225,18 +225,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const isLoggedIn = isLoggedInRaw && currentUser !== null;
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
-  // Cart, favorites, wishlist, waitlist and notifications are available to signed-in users only (ТЗ 2.9, 2.10, 4.1).
+  // Favorites, wishlist, waitlist and notifications are available to signed-in users only (ТЗ 2.9, 2.10).
+  // The cart is open to guests (deviation from ТЗ 4.1, agreed); only checkout requires sign-in.
   // Returns false and opens the sign-in drawer for a guest.
   const requireAuth = () => {
     if (isLoggedIn) return true;
     setIsAuthModalOpen(true);
     return false;
   };
-  const isCartOpen = isCartOpenRaw && isLoggedIn;
-  const setIsCartOpen = (open: boolean) => {
-    if (open && !requireAuth()) return;
-    setIsCartOpenRaw(open);
-  };
+  const isCartOpen = isCartOpenRaw;
+  const setIsCartOpen = setIsCartOpenRaw;
 
   // Orders
   const [orders, setOrders] = usePersistentState<Order[]>('cvl_orders', INITIAL_ORDERS);
@@ -286,7 +284,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     size: MosaicSize = product.size,
     qty: number = 1,
   ) => {
-    if (!requireAuth()) return;
     setCart((prev) => {
       const existingIndex = prev.findIndex(
         (item) => item.product.id === product.id && item.selectedSubframe === subframe && item.selectedSize === size,

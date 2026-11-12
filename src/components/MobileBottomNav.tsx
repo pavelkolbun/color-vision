@@ -17,21 +17,25 @@ export const MobileBottomNav: React.FC = () => {
       special: true,
     },
     { tab: 'ar_live', label: 'Оживи!', icon: <Smartphone className="h-5 w-5" /> },
-    { tab: 'favorites', label: 'Избранное', icon: <Heart className="h-5 w-5" />, badge: favorites.length },
+    {
+      tab: 'favorites',
+      label: 'Избранное',
+      icon: <Heart className="h-5 w-5" />,
+      badge: isLoggedIn ? favorites.length : undefined,
+    },
     { tab: 'profile', label: isLoggedIn ? 'Профиль' : 'Войти', icon: <UserIcon className="h-5 w-5" /> },
   ];
-  const navItems = allNavItems.filter((item) => isLoggedIn || item.tab !== 'favorites');
 
   return (
     <div className="safe-area-pb fixed right-0 bottom-0 left-0 z-40 border-t border-slate-200 bg-white/95 px-2 py-1.5 shadow-lg backdrop-blur-xl md:hidden">
       <div className="flex items-center justify-around">
-        {navItems.map((item) => {
+        {allNavItems.map((item) => {
           const isActive = activeTab === item.tab;
           return (
             <button
               key={item.tab}
               onClick={() => {
-                if (item.tab === 'profile' && !isLoggedIn) {
+                if ((item.tab === 'profile' || item.tab === 'favorites') && !isLoggedIn) {
                   setIsAuthModalOpen(true);
                   return;
                 }
