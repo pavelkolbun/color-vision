@@ -19,7 +19,6 @@ import { HeroSlider } from './HeroSlider';
 import { StoriesBar } from './StoriesBar';
 import { CategoryProductSlider } from './CategoryProductSlider';
 import { HomeNewsBlock } from './home/HomeNewsBlock';
-import { HomeFaqBlock } from './home/HomeFaqBlock';
 import { ProductCard } from './ProductCard';
 
 export const CatalogView: React.FC = () => {
@@ -212,9 +211,8 @@ export const CatalogView: React.FC = () => {
             }}
           />
 
-          {/* News and FAQ teasers */}
+          {/* News teaser */}
           <HomeNewsBlock />
-          <HomeFaqBlock />
         </div>
       )}
 
