@@ -5,23 +5,34 @@ import { useApp } from '../context/AppContext';
 import confetti from 'canvas-confetti';
 import { X, Phone, ArrowRight, AlertCircle, CheckCircle2, Lock, Gift, ArrowLeft, Sparkles } from 'lucide-react';
 
-// Mock OTP until the API is wired up.
-const MOCK_OTP = '12345';
-const MAX_OTP_ATTEMPTS = 5;
+import { ApiError } from '../api/http';
+import { getPhoneCountries, sendOtp, verifyOtp, completeRegistration, type PhoneCountry } from '../api/auth';
+import { getMe, needsRegistration } from '../api/users';
+
+// Запасной список, если /auth/phone/countries недоступен.
+const FALLBACK_COUNTRIES: Pick<PhoneCountry, 'iso_code' | 'phone_code' | 'phone_mask_raw'>[] = [
+  { iso_code: 'RU', phone_code: '+7', phone_mask_raw: '912 345 67 89' },
+  { iso_code: 'BY', phone_code: '+375', phone_mask_raw: '29 123 45 67' },
+  { iso_code: 'KZ', phone_code: '+7', phone_mask_raw: '601 234 56 78' },
+];
+const flagEmoji = (iso: string) =>
+  String.fromCodePoint(...[...iso.toUpperCase()].map((c) => 0x1f1a5 + c.charCodeAt(0)));
+const SEND_ERROR = 'Не удалось отправить код. Проверьте соединение и повторите попытку позднее.';
 
 export const AuthModal: React.FC = () => {
   const { isAuthModalOpen, setIsAuthModalOpen, loginUser, showToast } = useApp();
 
   const [authMode, setAuthMode] = useState<'login' | 'register'>('register');
   const [step, setStep] = useState<'phone' | 'otp' | 'profile_details'>('phone');
-  const [countryCode, setCountryCode] = useState('+7');
+  const [countries, setCountries] = useState(FALLBACK_COUNTRIES);
+  const [countryIso, setCountryIso] = useState('RU');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [otpCode, setOtpCode] = useState('');
-  const [otpTimer, setOtpTimer] = useState(300); // 5 minutes
-  const [isTimerRunning, setIsTimerRunning] = useState(false);
+  const [operationId, setOperationId] = useState<string | null>(null);
+  // Секунд до доступной повторной отправки — значение даёт сервер (resend_available_at / retry_after_seconds).
+  const [resendIn, setResendIn] = useState(0);
   const [otpError, setOtpError] = useState<string | null>(null);
-  // ТЗ 2.1: no more than 5 wrong attempts per code, after that the code is void and a new one must be requested.
-  const [otpAttemptsLeft, setOtpAttemptsLeft] = useState(MAX_OTP_ATTEMPTS);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Mandatory fields for registration step:
   const [firstName, setFirstName] = useState('');
@@ -36,125 +47,116 @@ export const AuthModal: React.FC = () => {
   // Legal modal view
   const [legalModalText, setLegalModalText] = useState<{ title: string; content: string } | null>(null);
 
-  // Countdown timer for OTP
   useEffect(() => {
-    let interval: NodeJS.Timeout;
-    if (isTimerRunning && otpTimer > 0) {
-      interval = setInterval(() => {
-        setOtpTimer((t) => t - 1);
-      }, 1000);
-    } else if (otpTimer === 0) {
-      setIsTimerRunning(false);
-    }
-    return () => clearInterval(interval);
-  }, [isTimerRunning, otpTimer]);
+    if (resendIn <= 0) return;
+    const t = setTimeout(() => setResendIn((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [resendIn]);
+
+  useEffect(() => {
+    if (!isAuthModalOpen) return;
+    getPhoneCountries()
+      .then((list) => list.length && setCountries(list))
+      .catch(() => {});
+  }, [isAuthModalOpen]);
 
   if (!isAuthModalOpen) return null;
 
-  const fullPhone = `${countryCode} ${phoneNumber}`;
+  const country = countries.find((c) => c.iso_code === countryIso) ?? countries[0];
+  const fullPhone = `${country.phone_code} ${phoneNumber}`;
+  const apiPhone = `${country.phone_code}${phoneNumber.replace(/\D/g, '')}`;
+
+  const errorText = (e: unknown, field?: string, fallback?: string) =>
+    e instanceof ApiError ? (e.isNetwork && fallback ? fallback : e.firstError(field)) : fallback || 'Ошибка';
+
+  const requestOtp = async () => {
+    setIsSubmitting(true);
+    setOtpError(null);
+    try {
+      const ch = await sendOtp(apiPhone);
+      setOperationId(ch.operation_id);
+      const fromServer = ch.resend_available_at
+        ? Math.ceil((Date.parse(ch.resend_available_at) - Date.now()) / 1000)
+        : ch.retry_after_seconds;
+      setResendIn(Math.max(0, fromServer || 60));
+      setOtpCode('');
+      setStep('otp');
+      showToast(`SMS с кодом отправлено на ${fullPhone}`);
+    } catch (e) {
+      // 429 и 422 по номеру несут осмысленный текст от сервера; сетевые/5xx — текст из ТЗ.
+      const status = e instanceof ApiError ? e.status : 0;
+      setOtpError(status === 422 || status === 429 ? errorText(e, 'phone') : SEND_ERROR);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   const handleRequestOtp = (e: React.FormEvent) => {
     e.preventDefault();
     if (!phoneNumber.trim()) return;
-
     if (!consentGdpr) {
       setOtpError('Необходимо предоставить согласие на обработку персональных данных');
       return;
     }
-
-    setOtpError(null);
-    setOtpAttemptsLeft(MAX_OTP_ATTEMPTS);
-    setStep('otp');
-    setOtpTimer(300);
-    setIsTimerRunning(true);
-    showToast(`SMS с 5-значным кодом отправлено на ${fullPhone} (тест: 12345)`);
+    requestOtp();
   };
 
-  const handleVerifyOtp = (e: React.FormEvent) => {
+  const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (otpTimer === 0) {
-      setOtpError('Срок действия кода истек, запросите новый код');
-      return;
-    }
-
-    if (otpAttemptsLeft <= 0) {
-      setOtpError('Превышено количество попыток. Запросите новый код');
-      return;
-    }
-
-    if (otpCode !== MOCK_OTP) {
-      const left = otpAttemptsLeft - 1;
-      setOtpAttemptsLeft(left);
-      if (left <= 0) {
-        // The code is void: stop the timer so «Отправить повторно» becomes available.
-        setIsTimerRunning(false);
-        setOtpError('Превышено количество попыток. Запросите новый код');
+    if (!operationId) return;
+    setIsSubmitting(true);
+    setOtpError(null);
+    try {
+      await verifyOtp({ phone: apiPhone, operationId, code: otpCode, marketingConsent: consentMarketing });
+      // Значения status из verify не задокументированы — новый ли это пользователь, решаем по профилю.
+      const user = await getMe();
+      if (needsRegistration(user)) {
+        setStep('profile_details');
+        showToast('Номер подтвержден! Заполните данные для завершения регистрации');
       } else {
-        setOtpError(`Неверный код, попробуйте еще раз. Осталось попыток: ${left}`);
+        loginUser(user);
+        handleClose();
       }
-      return;
-    }
-
-    setOtpError(null);
-
-    // If registration mode, move to mandatory profile details step!
-    if (authMode === 'register') {
-      setStep('profile_details');
-      showToast('Номер подтвержден! Заполните данные для завершения регистрации');
-    } else {
-      // Login mode
-      loginUser(fullPhone, undefined, consentMarketing);
-      handleClose();
+    } catch (err) {
+      // Неверный/истёкший код, лимит попыток — тексты приходят с бэкенда.
+      setOtpError(errorText(err, 'code', 'Неверный код, попробуйте еще раз'));
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  const handleCompleteRegistration = (e: React.FormEvent) => {
+  const handleCompleteRegistration = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!firstName.trim()) return setDetailsError('Укажите ваше имя');
+    if (!lastName.trim()) return setDetailsError('Укажите вашу фамилию');
+    if (!birthDate.trim()) return setDetailsError('Укажите дату рождения');
 
-    // All fields are mandatory:
-    if (!firstName.trim()) {
-      setDetailsError('Укажите ваше имя');
-      return;
-    }
-    if (!lastName.trim()) {
-      setDetailsError('Укажите вашу фамилию');
-      return;
-    }
-    if (!birthDate.trim()) {
-      setDetailsError('Укажите дату рождения');
-      return;
-    }
-
+    setIsSubmitting(true);
     setDetailsError(null);
-    loginUser(
-      fullPhone,
-      {
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
-        birthDate: birthDate.trim(),
-        name: `${firstName.trim()} ${lastName.trim()}`,
-      },
-      consentMarketing,
-    );
-
-    confetti({ particleCount: 60, spread: 70, origin: { y: 0.5 } });
-    handleClose();
+    try {
+      await completeRegistration({
+        nickname: firstName.trim(),
+        fio: `${lastName.trim()} ${firstName.trim()}`,
+        birthday: birthDate,
+      });
+      loginUser(await getMe());
+      confetti({ particleCount: 60, spread: 70, origin: { y: 0.5 } });
+      handleClose();
+    } catch (err) {
+      setDetailsError(errorText(err, undefined, 'Не удалось сохранить данные. Попробуйте ещё раз.'));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleResendOtp = () => {
-    setOtpAttemptsLeft(MAX_OTP_ATTEMPTS);
-    setOtpTimer(300);
-    setIsTimerRunning(true);
-    setOtpCode('');
-    setOtpError(null);
-    showToast(`Новый код отправлен на ${fullPhone} (тест: 12345)`);
-  };
+  const handleResendOtp = () => requestOtp();
 
   const handleClose = () => {
     setIsAuthModalOpen(false);
     setTimeout(() => {
       setStep('phone');
       setOtpCode('');
+      setOperationId(null);
       setOtpError(null);
       setDetailsError(null);
     }, 250);
@@ -266,15 +268,15 @@ export const AuthModal: React.FC = () => {
                   </label>
                   <div className="flex gap-2">
                     <select
-                      value={countryCode}
-                      onChange={(e) => setCountryCode(e.target.value)}
+                      value={country.iso_code}
+                      onChange={(e) => setCountryIso(e.target.value)}
                       className="h-input cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 font-mono text-xs text-slate-900 outline-none"
                     >
-                      <option value="+7">🇷🇺 +7</option>
-                      <option value="+375">🇧🇾 +375</option>
-                      <option value="+77">🇰🇿 +77</option>
-                      <option value="+380">🇺🇦 +380</option>
-                      <option value="+994">🇦🇿 +994</option>
+                      {countries.map((c) => (
+                        <option key={c.iso_code} value={c.iso_code}>
+                          {flagEmoji(c.iso_code)} {c.phone_code}
+                        </option>
+                      ))}
                     </select>
 
                     <input
@@ -283,7 +285,7 @@ export const AuthModal: React.FC = () => {
                       autoFocus
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
-                      placeholder="(999) 123-45-67"
+                      placeholder={country.phone_mask_raw}
                       className="h-input flex-1 rounded-xl border border-input-border bg-white px-4 input-text text-slate-900 outline-none focus:border-purple-600"
                     />
                   </div>
@@ -373,10 +375,10 @@ export const AuthModal: React.FC = () => {
 
                 <button
                   type="submit"
-                  disabled={!phoneNumber.trim()}
+                  disabled={!phoneNumber.trim() || isSubmitting}
                   className="flex h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400"
                 >
-                  <span>Получить код в SMS</span>
+                  <span>{isSubmitting ? 'Отправляем…' : 'Получить код в SMS'}</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </form>
@@ -411,14 +413,15 @@ export const AuthModal: React.FC = () => {
                   />
 
                   <div className="flex items-center justify-between px-1 pt-1 text-xs text-slate-500">
-                    <span className="text-[11px] text-slate-400">Тест: 12345</span>
+                    <span />
 
                     <div>
-                      {isTimerRunning ? (
-                        <span className="font-mono text-slate-500">Код действует: {formatTimer(otpTimer)}</span>
+                      {resendIn > 0 ? (
+                        <span className="font-mono text-slate-500">Повторно через {formatTimer(resendIn)}</span>
                       ) : (
                         <button
                           type="button"
+                          disabled={isSubmitting}
                           onClick={handleResendOtp}
                           className="cursor-pointer font-bold text-purple-600 hover:underline"
                         >
@@ -438,7 +441,7 @@ export const AuthModal: React.FC = () => {
 
                 <button
                   type="submit"
-                  disabled={otpCode.length !== 5 || otpAttemptsLeft <= 0}
+                  disabled={otpCode.length !== 5 || isSubmitting}
                   className="h-btn w-full cursor-pointer rounded-2xl bg-purple-600 px-6 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400"
                 >
                   {authMode === 'register' ? 'Подтвердить и продолжить' : 'Подтвердить и войти'}
@@ -533,7 +536,7 @@ export const AuthModal: React.FC = () => {
 
                 <button
                   type="submit"
-                  disabled={!firstName.trim() || !lastName.trim() || !birthDate.trim()}
+                  disabled={!firstName.trim() || !lastName.trim() || !birthDate.trim() || isSubmitting}
                   className="mt-2 flex h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400"
                 >
                   <Sparkles className="h-4 w-4 text-amber-300" />

@@ -1,0 +1,63 @@
+// Профиль текущего пользователя. Контракт: GET /v1/users/me → UserResource.
+import type { User } from '../types';
+import { request } from './http';
+
+interface UserResource {
+  id: string;
+  nickname: string;
+  fio: string;
+  birthday: string | null;
+  phone: string;
+  email: string;
+  status: string;
+  push_notifications_enabled: string;
+  sms_notifications_enabled: string;
+  personal_data_processing_consent_accepted: string;
+  marketing_notifications_consent_accepted: string;
+  referral_code: string;
+  diamonds_balance: string;
+  loyalty_level: { id: string; name: string; accrual_percent: string } | null;
+  last_activity_at: string | null;
+  created_at: string | null;
+}
+
+// Бэкенд отдаёт флаги строками; трактуем как truthy всё, кроме явных «нет».
+const flag = (v: unknown) => !!v && !['0', 'false', 'no', 'off', ''].includes(String(v).toLowerCase());
+const date = (v: string | null) => (v ? v.split('T')[0] : '');
+
+function toUser(r: UserResource): User {
+  // fio по контракту — «Фамилия Имя [Отчество]».
+  const [lastName, firstName] = (r.fio ?? '').trim().split(/\s+/);
+  const tier = r.loyalty_level?.name;
+  return {
+    id: String(r.id),
+    phone: r.phone,
+    name: r.nickname || [firstName, lastName].filter(Boolean).join(' ') || 'Пользователь CVL',
+    firstName,
+    lastName,
+    birthDate: r.birthday ?? undefined,
+    email: r.email || undefined,
+    registrationDate: date(r.created_at),
+    lastActiveDate: date(r.last_activity_at),
+    status: 'активен',
+    consentGdpr: flag(r.personal_data_processing_consent_accepted),
+    consentGdprDate: '',
+    consentMarketing: flag(r.marketing_notifications_consent_accepted),
+    pushEnabled: flag(r.push_notifications_enabled),
+    smsEnabled: flag(r.sms_notifications_enabled),
+    inAppEnabled: true,
+    // Поля ниже в UserResource отсутствуют или приходят из других эндпоинтов — пока заглушки.
+    usedCodes: [],
+    successfulGenerations: 0,
+    bonusPoints: Number(r.diamonds_balance) || 0,
+    loyaltyTier: tier === 'Gold' || tier === 'Platinum' ? tier : 'Silver',
+    referralCode: r.referral_code,
+    invitedCount: 0,
+    profileWidgetsConfig: ['orders', 'wishlist', 'favorites', 'loyalty', 'referral', 'settings'],
+  };
+}
+
+/** Профиль не дозаполнен — нужен шаг /auth/phone/complete. */
+export const needsRegistration = (u: User) => !u.firstName || !u.lastName || !u.birthDate;
+
+export const getMe = async () => toUser(await request<UserResource>('v1/users/me'));

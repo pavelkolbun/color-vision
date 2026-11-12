@@ -3,6 +3,9 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { usePersistentState } from '../hooks/usePersistentState';
+import { setUnauthorizedHandler } from '../api/http';
+import { logout as apiLogout } from '../api/auth';
+import { getMe } from '../api/users';
 import { pathToProductId, pathToTab, productPath, tabToPath } from '../lib/routes';
 import {
   Product,
@@ -107,11 +110,10 @@ interface AppContextType {
   isLoggedIn: boolean;
   isAuthModalOpen: boolean;
   setIsAuthModalOpen: (open: boolean) => void;
-  loginUser: (
-    phone: string,
-    userDataOrName?: string | { name?: string; firstName?: string; lastName?: string; birthDate?: string },
-    marketingConsent?: boolean,
-  ) => void;
+  /** 'unknown' — профиль ещё грузится; гостевой UI в этот момент не показываем. */
+  authStatus: 'unknown' | 'guest' | 'authed';
+  /** Принимает профиль, загруженный из API после verify/complete. */
+  loginUser: (user: User) => void;
   logoutUser: () => void;
   isLogoutConfirmOpen: boolean;
   setIsLogoutConfirmOpen: (open: boolean) => void;
@@ -221,10 +223,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [waitlist, setWaitlist] = usePersistentState<string[]>('cvl_waitlist', ['prod-7']);
 
   // User
-  // Guest by default. Auth is still a mock: the session lives in localStorage until the API is wired up.
-  const [currentUser, setCurrentUser] = usePersistentState<User | null>('cvl_user', null);
-  const [isLoggedInRaw, setIsLoggedIn] = usePersistentState<boolean>('cvl_logged_in', false);
-  const isLoggedIn = isLoggedInRaw && currentUser !== null;
+  // Сессия — httpOnly-cookie на BFF (src/app/api/backend). Клиент знает о ней только по ответу GET /users/me.
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [authStatus, setAuthStatus] = useState<'unknown' | 'guest' | 'authed'>('unknown');
+  const isLoggedIn = authStatus === 'authed' && currentUser !== null;
+
+  useEffect(() => {
+    // Любой 401 (блокировка, смена номера, удаление аккаунта на другом устройстве) — сессии больше нет.
+    setUnauthorizedHandler(() => {
+      setCurrentUser(null);
+      setAuthStatus('guest');
+    });
+    getMe()
+      .then((u) => {
+        setCurrentUser(u);
+        setAuthStatus('authed');
+      })
+      .catch(() => setAuthStatus('guest'));
+    return () => setUnauthorizedHandler(null);
+  }, []);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   // Favorites, wishlist, waitlist and notifications are available to signed-in users only (ТЗ 2.9, 2.10).
@@ -381,57 +398,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const isWaitlisted = (productId: string) => waitlist.includes(productId);
 
   // Auth
-  const loginUser = (
-    phone: string,
-    userDataOrName?: string | { name?: string; firstName?: string; lastName?: string; birthDate?: string },
-    marketingConsent = true,
-  ) => {
-    let resolvedName = currentUser?.name || 'Пользователь CVL';
-    let resolvedFirstName: string | undefined = currentUser?.firstName;
-    let resolvedLastName: string | undefined = currentUser?.lastName;
-    let resolvedBirthDate: string | undefined = currentUser?.birthDate;
-
-    if (typeof userDataOrName === 'string') {
-      if (userDataOrName.trim()) resolvedName = userDataOrName.trim();
-    } else if (userDataOrName && typeof userDataOrName === 'object') {
-      resolvedFirstName = userDataOrName.firstName?.trim();
-      resolvedLastName = userDataOrName.lastName?.trim();
-      resolvedBirthDate = userDataOrName.birthDate?.trim();
-      if (resolvedFirstName || resolvedLastName) {
-        resolvedName = [resolvedFirstName, resolvedLastName].filter(Boolean).join(' ');
-      } else if (userDataOrName.name) {
-        resolvedName = userDataOrName.name;
-      }
-    }
-
-    const user: User = {
-      id: currentUser ? currentUser.id : `CVL-USER-${Math.floor(1000 + Math.random() * 9000)}`,
-      phone,
-      name: resolvedName,
-      firstName: resolvedFirstName,
-      lastName: resolvedLastName,
-      birthDate: resolvedBirthDate,
-      email: currentUser?.email || 'user@colorvisionoflife.com',
-      registrationDate: currentUser?.registrationDate || new Date().toISOString().split('T')[0],
-      lastActiveDate: new Date().toISOString().split('T')[0],
-      status: 'активен',
-      consentGdpr: true,
-      consentGdprDate: new Date().toISOString(),
-      consentMarketing: marketingConsent,
-      consentMarketingDate: marketingConsent ? new Date().toISOString() : undefined,
-      pushEnabled: true,
-      smsEnabled: true,
-      inAppEnabled: true,
-      usedCodes: currentUser?.usedCodes || [],
-      successfulGenerations: currentUser?.successfulGenerations || 1,
-      bonusPoints: currentUser?.bonusPoints ?? 500,
-      loyaltyTier: currentUser?.loyaltyTier || 'Silver',
-      referralCode: currentUser?.referralCode || `CVL-${phone.slice(-4)}`,
-      invitedCount: currentUser?.invitedCount || 0,
-      profileWidgetsConfig: ['orders', 'wishlist', 'favorites', 'loyalty', 'referral', 'settings'],
-    };
+  const loginUser = (user: User) => {
     setCurrentUser(user);
-    setIsLoggedIn(true);
+    setAuthStatus('authed');
     setIsAuthModalOpen(false);
     showToast(`Добро пожаловать, ${user.name}!`);
   };
@@ -440,7 +409,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const logoutUser = () => {
     setIsLogoutConfirmOpen(false);
-    setIsLoggedIn(false);
+    // Локальную сессию завершаем сразу; BFF удалит cookie даже при ошибке бэкенда.
+    apiLogout().catch(() => {});
+    setCurrentUser(null);
+    setAuthStatus('guest');
     setIsCartOpenRaw(false);
     if (activeTab === 'profile' || activeTab === 'favorites' || activeTab === 'wishlist' || activeTab === 'orders') {
       router.push('/');
@@ -457,7 +429,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const deleteUserAccount = () => {
     setCurrentUser(null);
-    setIsLoggedIn(false);
+    setAuthStatus('guest');
     setFavorites([]);
     setWishlist([]);
     setWaitlist([]);
@@ -714,6 +686,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         isWaitlisted,
         currentUser,
         isLoggedIn,
+        authStatus,
         isAuthModalOpen,
         setIsAuthModalOpen,
         loginUser,
