@@ -69,9 +69,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
         <span className={selected ? 'text-slate-900' : 'text-placeholder'}>
           {selected ? formatLongDate(selected) : placeholder}
         </span>
-        <CalendarDays
-          className={`h-5 w-5 shrink-0 transition-colors group-hover:text-purple-600 ${open ? 'text-purple-600' : 'text-slate-500'}`}
-        />
+        <CalendarDays className="h-5 w-5 shrink-0 text-slate-500 transition-colors group-hover:text-purple-600" />
       </button>
 
       {open && (

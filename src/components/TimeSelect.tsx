@@ -34,7 +34,7 @@ export const TimeSelect: React.FC<TimeSelectProps> = ({
   'aria-label': ariaLabel,
 }) => (
   <div className="group relative">
-    <Clock className="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-slate-500 transition-colors group-focus-within:text-purple-600 group-hover:text-purple-600" />
+    <Clock className="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-slate-500 transition-colors group-hover:text-purple-600" />
     <select
       value={value}
       required={required}
@@ -54,6 +54,6 @@ export const TimeSelect: React.FC<TimeSelectProps> = ({
         </option>
       ))}
     </select>
-    <ChevronDown className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-slate-500 transition-colors group-focus-within:text-purple-600 group-hover:text-purple-600" />
+    <ChevronDown className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-slate-500 transition-colors group-hover:text-purple-600" />
   </div>
 );
