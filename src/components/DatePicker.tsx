@@ -62,8 +62,8 @@ export const DatePicker: React.FC<DatePickerProps> = ({
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         aria-invalid={invalid || undefined}
-        className={`group flex h-input w-full cursor-pointer items-center justify-between gap-2 rounded-xl border bg-white px-3.5 text-left input-text transition-colors outline-none focus:border-purple-600 ${
-          invalid ? 'border-red-400' : open ? 'border-purple-600' : 'border-input-border'
+        className={`group flex h-input w-full cursor-pointer items-center justify-between gap-2 rounded-xl border bg-white px-3.5 text-left input-text transition-colors outline-none hover:border-purple-600 ${
+          invalid ? 'border-red-400' : 'border-input-border'
         }`}
       >
         <span className={selected ? 'text-slate-900' : 'text-placeholder'}>

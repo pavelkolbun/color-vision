@@ -41,7 +41,7 @@ export const TimeSelect: React.FC<TimeSelectProps> = ({
       onChange={(e) => onChange(e.target.value)}
       aria-label={ariaLabel}
       aria-invalid={invalid || undefined}
-      className={`h-input w-full cursor-pointer appearance-none rounded-xl border bg-white pr-10 pl-11 input-text transition-colors outline-none focus:border-purple-600 ${
+      className={`h-input w-full cursor-pointer appearance-none rounded-xl border bg-white pr-10 pl-11 input-text transition-colors outline-none hover:border-purple-600 ${
         invalid ? 'border-red-400' : 'border-input-border'
       } ${value ? 'text-slate-900' : 'text-placeholder'}`}
     >
