@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
+import { SocialIcons } from './SocialIcons';
 import {
   Search,
   Heart,
@@ -150,13 +151,7 @@ export const Header: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-4">
-            <button
-              onClick={() => setActiveTab('gift_cards')}
-              className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-700 transition-colors hover:text-purple-600"
-            >
-              <Gift className="h-3.5 w-3.5 text-purple-600" />
-              <span className="font-semibold">Подарочные карты</span>
-            </button>
+            <SocialIcons />
             <span className="hidden text-slate-300 sm:inline">•</span>
             <span className="hidden font-medium text-slate-600 sm:inline">8 (800) 555-35-35</span>
           </div>
