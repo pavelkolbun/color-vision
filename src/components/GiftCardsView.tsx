@@ -17,7 +17,11 @@ import {
   CalendarClock,
 } from 'lucide-react';
 import { GIFT_CARD_DENOMINATIONS, purchaseGiftCard, type GiftCardDelivery } from '../api/giftCards';
-import { formatLongDate, fromLocalInputs, toDateInputValue } from '../lib/dateTime';
+import { formatLongDate, fromLocalInputs, nextTimeSlot, toDateInputValue } from '../lib/dateTime';
+import { DatePicker } from './DatePicker';
+import { TimeSelect } from './TimeSelect';
+
+const TIME_STEP = 15;
 import { PhoneInput, EMPTY_PHONE, formatPhone, toApiPhone } from './PhoneInput';
 import { GiftGreetingModal, type GiftGreeting } from './GiftGreetingModal';
 
@@ -49,6 +53,10 @@ export const GiftCardsView: React.FC = () => {
 
     let sendAt: string | null = null;
     if (sendMode === 'scheduled') {
+      if (!sendDate || !sendTime) {
+        setError('Выберите дату и время отправки.');
+        return;
+      }
       const at = fromLocalInputs(sendDate, sendTime);
       if (Number.isNaN(at.getTime()) || at.getTime() <= Date.now()) {
         setError('Выберите дату и время в будущем.');
@@ -96,6 +104,17 @@ export const GiftCardsView: React.FC = () => {
     setSendDate('');
     setSendTime('');
   };
+
+  // Границы выбора — от текущего момента в таймзоне пользователя. Блок «по расписанию» рендерится
+  // только после действия пользователя, т.е. на клиенте, поэтому new Date() здесь не ломает гидрацию.
+  const schedule = (() => {
+    if (sendMode !== 'scheduled') return null;
+    const now = new Date();
+    const todayMinTime = nextTimeSlot(now, TIME_STEP, TIME_STEP);
+    const todayValue = toDateInputValue(now);
+    const minDate = todayMinTime ? now : new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    return { todayValue, todayMinTime: todayMinTime ?? undefined, minDate };
+  })();
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-8 pb-20 sm:px-6">
@@ -244,22 +263,23 @@ export const GiftCardsView: React.FC = () => {
               </p>
             ) : (
               <div className="grid grid-cols-2 gap-3">
-                <input
-                  type="date"
-                  required
+                <DatePicker
                   value={sendDate}
-                  min={today ? toDateInputValue(today) : undefined}
-                  onChange={(e) => setSendDate(e.target.value)}
+                  onChange={(d) => {
+                    setSendDate(d);
+                    const min = d === schedule.todayValue ? schedule.todayMinTime : undefined;
+                    if (min && sendTime && sendTime < min) setSendTime('');
+                  }}
+                  min={schedule.minDate}
                   aria-label="Дата отправки"
-                  className="h-input w-full rounded-xl border border-input-border bg-white px-3.5 input-text text-slate-900 transition-colors outline-none focus:border-purple-600"
                 />
-                <input
-                  type="time"
-                  required
+                <TimeSelect
                   value={sendTime}
-                  onChange={(e) => setSendTime(e.target.value)}
+                  onChange={setSendTime}
+                  min={sendDate === schedule.todayValue ? schedule.todayMinTime : undefined}
+                  stepMinutes={TIME_STEP}
+                  required
                   aria-label="Время отправки"
-                  className="h-input w-full rounded-xl border border-input-border bg-white px-3.5 input-text text-slate-900 transition-colors outline-none focus:border-purple-600"
                 />
               </div>
             )}
