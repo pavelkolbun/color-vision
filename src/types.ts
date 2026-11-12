@@ -201,17 +201,3 @@ export interface Order {
   deliveryType: 'Курьер' | 'Пункт выдачи СДЭК' | 'Самовывоз';
   earnedBonusPoints: number;
 }
-
-export interface FAQCategory {
-  id: string;
-  name: string;
-  order: number;
-  status: 'опубликован' | 'скрыт';
-  items: {
-    id: string;
-    question: string;
-    answer: string;
-    order: number;
-    status: 'опубликован' | 'скрыт';
-  }[];
-}

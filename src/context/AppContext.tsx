@@ -16,7 +16,6 @@ import {
   User,
   CartItem,
   Order,
-  FAQCategory,
   BroadcastCampaign,
   MosaicSize,
   SubframeOption,
@@ -30,7 +29,6 @@ import {
   INITIAL_NEWS,
   INITIAL_NOTIFICATIONS,
   INITIAL_ORDERS,
-  INITIAL_FAQS,
   INITIAL_CAMPAIGNS,
 } from '../data/mockData';
 
@@ -150,10 +148,6 @@ interface AppContextType {
   consumeCodeGeneration: (code: string) => boolean;
   createCode: (size: MosaicSize, limit: number) => GenerationCode;
 
-  // FAQs
-  faqs: FAQCategory[];
-  setFaqs: React.Dispatch<React.SetStateAction<FAQCategory[]>>;
-
   // Admin Mode
   isAdminOpen: boolean;
   setIsAdminOpen: (open: boolean) => void;
@@ -271,9 +265,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Codes
   const [codes, setCodes] = usePersistentState<GenerationCode[]>('cvl_codes', INITIAL_CODES);
-
-  // FAQs
-  const [faqs, setFaqs] = usePersistentState<FAQCategory[]>('cvl_faqs', INITIAL_FAQS);
 
   // Admin & Modals
   const [isAdminOpen, setIsAdminOpen] = useState(false);
@@ -715,8 +706,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         validateCode,
         consumeCodeGeneration,
         createCode,
-        faqs,
-        setFaqs,
         isAdminOpen,
         setIsAdminOpen,
         toasts,
