@@ -119,7 +119,7 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <button
-                  onClick={() => setActiveTab('profile')}
+                  onClick={() => setActiveTab('orders')}
                   className="cursor-pointer transition-colors hover:text-purple-600"
                 >
                   Отслеживание заказа
