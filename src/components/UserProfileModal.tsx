@@ -45,11 +45,11 @@ export const UserProfileModal: React.FC = () => {
     activeTab,
   } = useApp();
 
-  // /profile/orders, /profile/favorites, /profile/wishlist and /profile/loyalty open the matching section.
-  const sectionFromUrl =
-    activeTab === 'orders' || activeTab === 'favorites' || activeTab === 'wishlist' || activeTab === 'loyalty'
-      ? activeTab
-      : 'overview';
+  // /profile/{orders,favorites,wishlist,loyalty} open the matching section.
+  const URL_SECTIONS = ['orders', 'favorites', 'wishlist', 'loyalty'] as const;
+  const sectionFromUrl = (URL_SECTIONS as readonly string[]).includes(activeTab)
+    ? (activeTab as (typeof URL_SECTIONS)[number])
+    : 'overview';
   const [activeProfileTab, setActiveProfileTab] = useState<
     'overview' | 'orders' | 'favorites' | 'wishlist' | 'waitlist' | 'loyalty' | 'settings' | 'legal'
   >(sectionFromUrl);
