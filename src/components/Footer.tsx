@@ -111,7 +111,7 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <button
-                  onClick={() => setActiveTab('profile')}
+                  onClick={() => setActiveTab('bonus_club')}
                   className="cursor-pointer transition-colors hover:text-purple-600"
                 >
                   Бонусный клуб и рефералы

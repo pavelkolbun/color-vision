@@ -19,6 +19,7 @@ import { HeroSlider } from './HeroSlider';
 import { StoriesBar } from './StoriesBar';
 import { CategoryProductSlider } from './CategoryProductSlider';
 import { HomeNewsBlock } from './home/HomeNewsBlock';
+import { BonusClubSection } from './BonusClubSection';
 import { ProductCard } from './ProductCard';
 
 export const CatalogView: React.FC = () => {
@@ -213,6 +214,9 @@ export const CatalogView: React.FC = () => {
 
           {/* News teaser */}
           <HomeNewsBlock />
+
+          {/* Loyalty club teaser */}
+          <BonusClubSection variant="home" />
         </div>
       )}
 
