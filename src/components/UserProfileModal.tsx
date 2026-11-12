@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
+import { LEGAL_PAGES } from '../lib/legalPages';
 import {
   User as UserIcon,
   Shield,
@@ -815,6 +816,14 @@ export const UserProfileModal: React.FC = () => {
               <div className="text-[11px] text-slate-500">
                 Дата и время фиксации: {currentUser.consentGdprDate} • Редакция: v2.1
               </div>
+              <a
+                href={LEGAL_PAGES.personalData.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block text-[11px] font-semibold text-purple-600 underline hover:text-purple-700"
+              >
+                Открыть документ
+              </a>
             </div>
 
             <div className="space-y-2 rounded-2xl border border-slate-200/80 bg-slate-50 p-4">
@@ -827,6 +836,14 @@ export const UserProfileModal: React.FC = () => {
               <div className="text-[11px] text-slate-500">
                 Дата принятия: {currentUser.registrationDate} • Редакция: v1.4
               </div>
+              <a
+                href={LEGAL_PAGES.terms.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block text-[11px] font-semibold text-purple-600 underline hover:text-purple-700"
+              >
+                Открыть документ
+              </a>
             </div>
 
             <div className="space-y-2 rounded-2xl border border-slate-200/80 bg-slate-50 p-4">
@@ -843,6 +860,14 @@ export const UserProfileModal: React.FC = () => {
               <div className="text-[11px] text-slate-500">
                 Статус согласия на получение рекламных и информационных сообщений.
               </div>
+              <a
+                href={LEGAL_PAGES.marketingConsent.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block text-[11px] font-semibold text-purple-600 underline hover:text-purple-700"
+              >
+                Открыть документ
+              </a>
             </div>
           </div>
         </div>

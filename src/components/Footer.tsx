@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useApp } from '../context/AppContext';
-import { LEGAL_PAGES } from '../lib/legalPages';
+import { FOOTER_LEGAL_PAGES } from '../lib/legalPages';
 import { Sparkles, Phone, Mail, MapPin, Heart, ShieldCheck, Gift } from 'lucide-react';
 
 export const Footer: React.FC = () => {
@@ -163,7 +163,7 @@ export const Footer: React.FC = () => {
         <div className="flex flex-col items-center justify-between gap-4 border-t border-slate-200 pt-8 text-[11px] text-slate-500 sm:flex-row">
           <div>© {new Date().getFullYear()} Color Vision of Life (CVL). Все права защищены.</div>
           <div className="flex flex-wrap items-center gap-4">
-            {LEGAL_PAGES.map((page, i) => (
+            {FOOTER_LEGAL_PAGES.map((page, i) => (
               <React.Fragment key={page.href}>
                 {i > 0 && <span>•</span>}
                 <Link href={page.href} className="transition-colors hover:text-purple-600">

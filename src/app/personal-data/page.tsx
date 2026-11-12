@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
-import { LegalPlaceholder } from '../../components/LegalPlaceholder';
+import { LegalDocumentPage } from '../../components/LegalDocumentPage';
 import { LEGAL_PAGES } from '../../lib/legalPages';
 
-const page = LEGAL_PAGES[2];
+const page = LEGAL_PAGES.personalData;
 
 export const metadata: Metadata = { title: page.title };
+// Актуальная ссылка из API на каждый запрос (сам ответ API кешируется в getLegalLinks).
+export const dynamic = 'force-dynamic';
 
 export default function PersonalDataPage() {
-  return <LegalPlaceholder title={page.title} />;
+  return <LegalDocumentPage pageKey="personalData" />;
 }

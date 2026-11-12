@@ -6,7 +6,7 @@
 import { cookies } from 'next/headers';
 import type { NextRequest } from 'next/server';
 
-const API_BASE_URL = process.env.API_BASE_URL ?? 'https://colorvisionoflife.forkdom.by/api';
+import { API_BASE_URL } from '../../../../lib/apiBase';
 const TOKEN_COOKIE = 'cvl_token';
 // Sanctum-токен без refresh: живёт, пока его не отзовут. Cookie держим год.
 const TOKEN_MAX_AGE = 60 * 60 * 24 * 365;

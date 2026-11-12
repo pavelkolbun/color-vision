@@ -8,6 +8,7 @@ import { X, Phone, ArrowRight, AlertCircle, CheckCircle2, Lock, Gift, ArrowLeft,
 import { ApiError } from '../api/http';
 import { getPhoneCountries, sendOtp, verifyOtp, completeRegistration, type PhoneCountry } from '../api/auth';
 import { getMe, needsRegistration } from '../api/users';
+import { LEGAL_PAGES } from '../lib/legalPages';
 
 // Запасной список, если /auth/phone/countries недоступен.
 const FALLBACK_COUNTRIES: Pick<PhoneCountry, 'iso_code' | 'phone_code' | 'phone_mask_raw'>[] = [
@@ -43,9 +44,6 @@ export const AuthModal: React.FC = () => {
   // Checkboxes per Section 2.1
   const [consentGdpr, setConsentGdpr] = useState(true);
   const [consentMarketing, setConsentMarketing] = useState(false);
-
-  // Legal modal view
-  const [legalModalText, setLegalModalText] = useState<{ title: string; content: string } | null>(null);
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -303,19 +301,14 @@ export const AuthModal: React.FC = () => {
                     />
                     <span className="leading-snug">
                       Я даю{' '}
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setLegalModalText({
-                            title: 'Согласие на обработку персональных данных',
-                            content:
-                              'Пользователь свободно, своей волей и в своем интересе дает бессрочное согласие бренду Color Vision of Life на обработку персональных данных (номер телефона, имя, фамилия, дата рождения, email, сведения о заказах) в соответствии с ФЗ № 152-ФЗ.',
-                          })
-                        }
+                      <a
+                        href={LEGAL_PAGES.personalData.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="font-semibold text-purple-600 underline"
                       >
                         согласие на обработку персональных данных
-                      </button>
+                      </a>
                       <span className="text-rose-500"> *</span>
                     </span>
                   </label>
@@ -336,33 +329,23 @@ export const AuthModal: React.FC = () => {
                 {/* User agreement footnote */}
                 <div className="pt-1 text-[11px] leading-tight text-slate-400">
                   Нажимая кнопку «Получить код», вы принимаете условия{' '}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setLegalModalText({
-                        title: 'Пользовательское соглашение',
-                        content:
-                          'Настоящее Соглашение регулирует использование интернет-магазина и сервиса генерации инструкций алмазной мозаики Color Vision of Life.',
-                      })
-                    }
+                  <a
+                    href={LEGAL_PAGES.terms.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="text-slate-600 underline"
                   >
                     Пользовательского соглашения
-                  </button>{' '}
+                  </a>{' '}
                   и{' '}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setLegalModalText({
-                        title: 'Политика конфиденциальности',
-                        content:
-                          'Политика защиты персональных данных пользователей интернет-магазина Color Vision of Life гарантирует сохранность и безопасность ваших данных.',
-                      })
-                    }
+                  <a
+                    href={LEGAL_PAGES.privacy.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="text-slate-600 underline"
                   >
                     Политики конфиденциальности
-                  </button>
+                  </a>
                   .
                 </div>
 
@@ -547,32 +530,6 @@ export const AuthModal: React.FC = () => {
           </div>
         </div>
       </div>
-
-      {/* Legal Document View Modal */}
-      {legalModalText && (
-        <div className="animate-in fade-in fixed inset-0 z-60 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs duration-150">
-          <div className="w-full max-w-lg space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-              <h4 className="text-sm font-bold text-slate-900">{legalModalText.title}</h4>
-              <button
-                onClick={() => setLegalModalText(null)}
-                className="cursor-pointer text-slate-400 hover:text-slate-700"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <p className="max-h-64 overflow-y-auto pr-1 text-xs leading-relaxed text-slate-600">
-              {legalModalText.content}
-            </p>
-            <button
-              onClick={() => setLegalModalText(null)}
-              className="h-btn w-full cursor-pointer rounded-xl bg-slate-100 text-xs font-bold text-slate-700 hover:bg-slate-200"
-            >
-              Закрыть
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
