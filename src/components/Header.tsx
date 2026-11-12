@@ -562,7 +562,7 @@ export const Header: React.FC = () => {
           </button>
 
           {/* User Profile / Phone OTP Login Drawer Trigger (Icon only without text) */}
-          {isLoggedIn ? (
+          {isLoggedIn && (
             <div ref={userMenuRef} className="relative">
               <button
                 onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
@@ -649,16 +649,6 @@ export const Header: React.FC = () => {
                 </div>
               )}
             </div>
-          ) : (
-            <button
-              onClick={() => setIsAuthModalOpen(true)}
-              className="flex h-btn flex-shrink-0 cursor-pointer items-center gap-2 rounded-2xl border border-purple-200 bg-purple-50 px-3 text-xs font-bold text-purple-700 transition-colors hover:bg-purple-100 sm:px-4 sm:text-sm"
-              title="Вход / Регистрация"
-              aria-label="Вход / Регистрация"
-            >
-              <UserIcon className="h-4 w-4" />
-              <span className="hidden sm:inline">Войти</span>
-            </button>
           )}
 
           {/* Cart Button */}
@@ -675,6 +665,18 @@ export const Header: React.FC = () => {
               </span>
             )}
           </button>
+
+          {!isLoggedIn && (
+            <button
+              onClick={() => setIsAuthModalOpen(true)}
+              className="flex h-btn flex-shrink-0 cursor-pointer items-center gap-2 rounded-2xl border border-purple-200 bg-purple-50 px-3 text-xs font-bold text-purple-700 transition-colors hover:bg-purple-100 sm:px-4 sm:text-sm"
+              title="Вход / Регистрация"
+              aria-label="Вход / Регистрация"
+            >
+              <UserIcon className="h-4 w-4" />
+              <span className="hidden sm:inline">Войти</span>
+            </button>
+          )}
         </div>
       </div>
     </header>
