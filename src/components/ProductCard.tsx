@@ -133,8 +133,6 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
               <span className="ml-1 text-xs font-bold text-slate-800">{product.rating.toFixed(1)}</span>
             </div>
             <span>({product.reviewsCount})</span>
-            <span className="text-slate-300">•</span>
-            <span className="font-mono text-[10px] text-slate-400">{product.article}</span>
           </div>
         </div>
 
