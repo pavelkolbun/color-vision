@@ -40,9 +40,7 @@ const ErrorBox: React.FC<{ error: LoadError; title: string; onRetry: () => void 
 );
 
 export const NewsSection: React.FC = () => {
-  const { showToast, authStatus, setIsAuthModalOpen } = useApp();
-  // Бэкенд отдаёт новости только авторизованным (401 для гостя).
-  const isAuthed = authStatus === 'authed';
+  const { showToast } = useApp();
   const router = useRouter();
   const articleId = pathToNewsId(usePathname());
 
@@ -69,8 +67,8 @@ export const NewsSection: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (isAuthed) loadPage(1);
-  }, [isAuthed, loadPage]);
+    loadPage(1);
+  }, [loadPage]);
 
   // --- Статья (открывается по /news/{id}) ---
   const [article, setArticle] = useState<NewsArticle | null>(null);
@@ -91,8 +89,8 @@ export const NewsSection: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (articleId && isAuthed) loadArticle(articleId);
-  }, [articleId, isAuthed, loadArticle]);
+    if (articleId) loadArticle(articleId);
+  }, [articleId, loadArticle]);
 
   // Пока грузится полный текст, показываем то, что уже есть из ленты.
   const preview = articleId ? items.find((n) => String(n.id) === articleId) : undefined;
@@ -117,8 +115,7 @@ export const NewsSection: React.FC = () => {
     }
   };
 
-  const isFirstLoad = (authStatus === 'unknown' || listLoading) && items.length === 0;
-  const isGuest = authStatus === 'guest';
+  const isFirstLoad = listLoading && items.length === 0;
 
   return (
     <div className="animate-in fade-in mx-auto w-full max-w-6xl space-y-8 px-4 py-8 pb-20 sm:px-6">
@@ -134,21 +131,7 @@ export const NewsSection: React.FC = () => {
         <div className="text-xs text-slate-500">Следите за новыми палитрами, акциями и релизами технологий</div>
       </div>
 
-      {isGuest && (
-        <div className="space-y-3 rounded-3xl border border-slate-200 bg-white p-12 text-center shadow-xs">
-          <Newspaper className="mx-auto h-12 w-12 text-slate-400" />
-          <h3 className="text-base font-bold text-slate-900">Новости доступны после входа</h3>
-          <p className="text-xs text-slate-500">Войдите по номеру телефона, чтобы читать анонсы и мастер-классы.</p>
-          <button
-            onClick={() => setIsAuthModalOpen(true)}
-            className="mx-auto h-btn cursor-pointer rounded-full bg-purple-600 px-6 text-xs font-bold text-white transition-colors hover:bg-purple-700"
-          >
-            Войти
-          </button>
-        </div>
-      )}
-
-      {!isGuest && isFirstLoad && (
+      {isFirstLoad && (
         <div
           className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
           aria-busy="true"
@@ -167,11 +150,11 @@ export const NewsSection: React.FC = () => {
         </div>
       )}
 
-      {!isGuest && listError && items.length === 0 && (
+      {listError && items.length === 0 && (
         <ErrorBox error={listError} title="Не удалось загрузить новости" onRetry={() => loadPage(1)} />
       )}
 
-      {isAuthed && !listLoading && !listError && items.length === 0 && (
+      {!listLoading && !listError && items.length === 0 && (
         <div className="space-y-3 rounded-3xl border border-slate-200 bg-white p-16 text-center shadow-xs">
           <Newspaper className="mx-auto h-12 w-12 text-slate-400" />
           <h3 className="text-base font-bold text-slate-900">Новостей пока нет</h3>
@@ -179,7 +162,7 @@ export const NewsSection: React.FC = () => {
         </div>
       )}
 
-      {isAuthed && items.length > 0 && (
+      {items.length > 0 && (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => (
             <article
@@ -238,10 +221,10 @@ export const NewsSection: React.FC = () => {
       )}
 
       {/* Догрузка следующей страницы */}
-      {isAuthed && items.length > 0 && listError && (
+      {items.length > 0 && listError && (
         <ErrorBox error={listError} title="Не удалось загрузить новости" onRetry={() => loadPage(page + 1)} />
       )}
-      {isAuthed && items.length > 0 && !listError && page < lastPage && (
+      {items.length > 0 && !listError && page < lastPage && (
         <div className="flex justify-center">
           <button
             onClick={() => loadPage(page + 1)}
@@ -255,7 +238,7 @@ export const NewsSection: React.FC = () => {
       )}
 
       {/* Full Article Modal */}
-      {articleId && !isGuest && (
+      {articleId && (
         <div
           onClick={closeArticle}
           className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm duration-200"

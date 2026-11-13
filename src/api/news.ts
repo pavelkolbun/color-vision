@@ -22,10 +22,17 @@ export interface Paginated<T> {
 }
 
 /** Лента опубликованных новостей; порядок задаёт бэкенд. */
-export function getNews(page = 1, limit = 12): Promise<Paginated<NewsPreview>> {
-  return request<Paginated<NewsPreview>>(`/v1/news?page=${page}&limit=${limit}`);
+// summary приходит из админки с лишними переводами строк по краям и внутри — приводим к одному абзацу.
+function normalize<T extends NewsPreview>(n: T): T {
+  return { ...n, summary: (n.summary ?? '').replace(/\s+/g, ' ').trim() };
 }
 
-export function getNewsArticle(id: string | number): Promise<NewsArticle> {
-  return request<NewsArticle>(`/v1/news/${encodeURIComponent(String(id))}`);
+/** Лента опубликованных новостей; порядок задаёт бэкенд. Доступна гостю. */
+export async function getNews(page = 1, limit = 12): Promise<Paginated<NewsPreview>> {
+  const res = await request<Paginated<NewsPreview>>(`/v1/news?page=${page}&limit=${limit}`);
+  return { ...res, data: res.data.map(normalize) };
+}
+
+export async function getNewsArticle(id: string | number): Promise<NewsArticle> {
+  return normalize(await request<NewsArticle>(`/v1/news/${encodeURIComponent(String(id))}`));
 }

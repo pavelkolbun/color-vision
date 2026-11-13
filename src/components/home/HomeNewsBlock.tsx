@@ -11,17 +11,12 @@ import { newsPath } from '../../lib/routes';
 const HOME_NEWS_LIMIT = 3;
 
 export const HomeNewsBlock: React.FC = () => {
-  const { setActiveTab, authStatus } = useApp();
+  const { setActiveTab } = useApp();
   const router = useRouter();
   // null — ещё грузится; при ошибке блок просто не показываем: это тизер, а не основной контент.
   const [latestNews, setLatestNews] = useState<NewsPreview[] | null>(null);
 
-  // Бэкенд отдаёт новости только авторизованным — гостю блок не показываем.
   useEffect(() => {
-    if (authStatus !== 'authed') {
-      setLatestNews(null);
-      return;
-    }
     let cancelled = false;
     getNews(1, HOME_NEWS_LIMIT)
       .then((res) => !cancelled && setLatestNews(res.data))
@@ -29,7 +24,7 @@ export const HomeNewsBlock: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [authStatus]);
+  }, []);
 
   if (!latestNews || latestNews.length === 0) return null;
 
