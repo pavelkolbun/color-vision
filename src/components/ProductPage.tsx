@@ -43,9 +43,11 @@ export const ProductPage: React.FC = () => {
     submitReview,
     products,
     showToast,
+    productStatus,
+    reloadProduct,
   } = useApp();
 
-  const product = selectedProductModal || products[0];
+  const product = selectedProductModal;
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState<MosaicSize>(product?.size || '30×40');
@@ -78,16 +80,47 @@ export const ProductPage: React.FC = () => {
     }
   }, [product?.id]);
 
+  // Превью из списка показываем сразу; заглушки — только если товара ещё (или вообще) нет.
+  if (!product && productStatus === 'loading') {
+    return (
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-2" aria-busy="true">
+        <div className="aspect-square animate-pulse rounded-3xl bg-slate-200/70" />
+        <div className="space-y-4">
+          <div className="h-8 w-3/4 animate-pulse rounded-lg bg-slate-200/70" />
+          <div className="h-4 w-1/3 animate-pulse rounded bg-slate-200/70" />
+          <div className="h-10 w-1/2 animate-pulse rounded-lg bg-slate-200/70" />
+          <div className="h-24 animate-pulse rounded-xl bg-slate-200/70" />
+        </div>
+      </div>
+    );
+  }
+
   if (!product) {
+    const failed = productStatus === 'error';
     return (
       <div className="mx-auto max-w-7xl px-4 py-20 text-center">
-        <h2 className="mb-4 text-xl font-bold text-slate-900">Товар не выбран</h2>
-        <button
-          onClick={() => setActiveTab('catalog')}
-          className="h-btn rounded-full bg-purple-600 px-6 text-xs font-bold text-white"
-        >
-          Вернуться в каталог
-        </button>
+        <h2 className="mb-2 text-xl font-bold text-slate-900">
+          {failed ? 'Не удалось загрузить товар' : 'Товар не найден'}
+        </h2>
+        <p className="mb-6 text-xs text-slate-500">
+          {failed ? 'Проверьте подключение и попробуйте ещё раз.' : 'Возможно, он снят с продажи.'}
+        </p>
+        <div className="flex justify-center gap-2">
+          {failed && (
+            <button
+              onClick={reloadProduct}
+              className="h-btn cursor-pointer rounded-full bg-purple-600 px-6 text-xs font-bold text-white"
+            >
+              Повторить
+            </button>
+          )}
+          <button
+            onClick={() => setActiveTab('catalog')}
+            className={`h-btn cursor-pointer rounded-full px-6 text-xs font-bold ${failed ? 'bg-slate-100 text-slate-700' : 'bg-purple-600 text-white'}`}
+          >
+            Вернуться в каталог
+          </button>
+        </div>
       </div>
     );
   }

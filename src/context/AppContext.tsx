@@ -67,6 +67,9 @@ interface AppContextType {
   catalogStatus: 'idle' | 'loading' | 'ready' | 'error';
   catalogError: string | null;
   reloadCatalog: () => void;
+  /** Статус загрузки карточки товара из URL (/product/[id]) */
+  productStatus: 'loading' | 'ready' | 'not_found' | 'error';
+  reloadProduct: () => void;
   searchQuery: string;
   setSearchQuery: (q: string) => void;
   selectedSizeFilter: MosaicSize | 'all';
@@ -271,16 +274,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setProductDetails({});
     loadCatalog();
   }, [authStatus]);
+  // Полная карточка товара из URL. Статус нужен странице, чтобы отличать «грузится» от «нет такого товара».
+  const [productStatus, setProductStatus] = useState<'loading' | 'ready' | 'not_found' | 'error'>('loading');
+  const [productReloadKey, setProductReloadKey] = useState(0);
   useEffect(() => {
-    if (authStatus === 'unknown' || !productIdFromUrl || productDetails[productIdFromUrl]) return;
+    if (!productIdFromUrl) return;
+    if (productDetails[productIdFromUrl]) return setProductStatus('ready');
+    setProductStatus('loading');
+    if (authStatus === 'unknown') return; // персональные поля зависят от сессии — ждём её
     let cancelled = false;
     getProduct(productIdFromUrl)
-      .then((p) => !cancelled && setProductDetails((d) => ({ ...d, [p.id]: p })))
-      .catch(() => {}); // остаёмся на превью из списка
+      .then((p) => {
+        if (cancelled) return;
+        setProductDetails((d) => ({ ...d, [productIdFromUrl]: p }));
+        setProductStatus('ready');
+      })
+      .catch((e) => !cancelled && setProductStatus(e?.status === 404 ? 'not_found' : 'error'));
     return () => {
       cancelled = true;
     };
-  }, [authStatus, productIdFromUrl]);
+  }, [authStatus, productIdFromUrl, productReloadKey]);
 
   // Favorites, wishlist, waitlist and notifications are available to signed-in users only (ТЗ 2.9, 2.10).
   // The cart is open to guests (deviation from ТЗ 4.1, agreed); only checkout requires sign-in.
@@ -687,6 +700,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         catalogStatus,
         catalogError,
         reloadCatalog: loadCatalog,
+        productStatus,
+        reloadProduct: () => setProductReloadKey((k) => k + 1),
         searchQuery,
         setSearchQuery,
         selectedSizeFilter,
