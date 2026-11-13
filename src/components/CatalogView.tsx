@@ -38,6 +38,9 @@ export const CatalogView: React.FC = () => {
     setSortBy,
     resetFilters,
     setActiveTab,
+    catalogStatus,
+    catalogError,
+    reloadCatalog,
   } = useApp();
 
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
@@ -101,6 +104,30 @@ export const CatalogView: React.FC = () => {
 
       {/* 2. Stories Bar (only on main page, below hero slider, centered) */}
       {!isFilteringActive && <StoriesBar />}
+
+      {catalogStatus === 'loading' && (
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-5 px-4 pt-6 sm:px-6 lg:grid-cols-4" aria-busy="true">
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-slate-200/70" />
+          ))}
+        </div>
+      )}
+
+      {catalogStatus === 'error' && (
+        <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-rose-200 bg-white p-8 text-center">
+            <h3 className="text-base font-bold text-slate-900">Не удалось загрузить каталог</h3>
+            <p className="max-w-md text-xs text-slate-500">{catalogError}</p>
+            <button
+              onClick={reloadCatalog}
+              className="flex h-btn cursor-pointer items-center gap-1.5 rounded-xl bg-purple-600 px-5 text-xs font-bold text-white hover:bg-purple-700"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Повторить
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* 3. Category Product Sliders (Visible on Homepage when no active search/filters) */}
       {!isFilteringActive && (

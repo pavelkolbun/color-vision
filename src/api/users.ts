@@ -1,5 +1,6 @@
 // Профиль текущего пользователя. Контракт: GET /v1/users/me → UserResource.
 import type { User } from '../types';
+import { flag } from '../lib/apiValues';
 import { request } from './http';
 
 interface UserResource {
@@ -21,8 +22,6 @@ interface UserResource {
   created_at: string | null;
 }
 
-// Бэкенд отдаёт флаги строками; трактуем как truthy всё, кроме явных «нет».
-const flag = (v: unknown) => !!v && !['0', 'false', 'no', 'off', ''].includes(String(v).toLowerCase());
 const date = (v: string | null) => (v ? v.split('T')[0] : '');
 
 function toUser(r: UserResource): User {

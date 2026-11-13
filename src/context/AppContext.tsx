@@ -6,6 +6,7 @@ import { usePersistentState } from '../hooks/usePersistentState';
 import { setUnauthorizedHandler } from '../api/http';
 import { logout as apiLogout } from '../api/auth';
 import { getMe } from '../api/users';
+import { getAllProducts, getProduct } from '../api/catalog';
 import { pathToProductId, pathToTab, productPath, tabToPath } from '../lib/routes';
 import {
   Product,
@@ -63,6 +64,9 @@ interface AppContextType {
   // Products & Filters
   products: Product[];
   setProducts: React.Dispatch<React.SetStateAction<Product[]>>;
+  catalogStatus: 'idle' | 'loading' | 'ready' | 'error';
+  catalogError: string | null;
+  reloadCatalog: () => void;
   searchQuery: string;
   setSearchQuery: (q: string) => void;
   selectedSizeFilter: MosaicSize | 'all';
@@ -181,7 +185,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [selectedCity, setSelectedCity] = useState<string>('Москва');
 
   // Products
-  const [products, setProducts] = usePersistentState<Product[]>('cvl_products', INITIAL_PRODUCTS);
+  // Моки остаются только для админ-панели; витрина — из API.
+  const [, setProducts] = usePersistentState<Product[]>('cvl_products', INITIAL_PRODUCTS);
+  const [apiProducts, setApiProducts] = useState<Product[] | null>(null);
+  const [productDetails, setProductDetails] = useState<Record<string, Product>>({});
+  const [catalogStatus, setCatalogStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('loading');
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const products = apiProducts ?? [];
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -191,7 +201,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [selectedCollectionFilter, setSelectedCollectionFilter] = useState('all');
   const [sortBy, setSortBy] = useState<'popular' | 'price_asc' | 'price_desc' | 'rating' | 'colors'>('popular');
   const productIdFromUrl = pathToProductId(pathname);
-  const selectedProductModal = productIdFromUrl ? (products.find((p) => p.id === productIdFromUrl) ?? null) : null;
+  const selectedProductModal = productIdFromUrl
+    ? (productDetails[productIdFromUrl] ?? products.find((p) => p.id === productIdFromUrl) ?? null)
+    : null;
   const setSelectedProductModal = (product: Product | null) => router.push(product ? productPath(product.id) : '/');
 
   const resetFilters = () => {
@@ -237,6 +249,38 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return () => setUnauthorizedHandler(null);
   }, []);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+
+  // Каталог из API. Список отдаёт превью; полную карточку (фото, комплект, рейтинг) догружаем при открытии.
+  const loadCatalog = () => {
+    setCatalogStatus('loading');
+    setCatalogError(null);
+    getAllProducts()
+      .then((items) => {
+        setApiProducts(items);
+        setCatalogStatus('ready');
+      })
+      .catch((e) => {
+        setCatalogError(e?.message ?? 'Не удалось загрузить каталог.');
+        setCatalogStatus('error');
+      });
+  };
+  // Каталог открыт и гостю. Ждём, пока станет известен статус сессии, и перезагружаем при входе/выходе:
+  // в ответе есть персональные поля (is_favorite, is_in_cart, …).
+  useEffect(() => {
+    if (authStatus === 'unknown') return;
+    setProductDetails({});
+    loadCatalog();
+  }, [authStatus]);
+  useEffect(() => {
+    if (authStatus === 'unknown' || !productIdFromUrl || productDetails[productIdFromUrl]) return;
+    let cancelled = false;
+    getProduct(productIdFromUrl)
+      .then((p) => !cancelled && setProductDetails((d) => ({ ...d, [p.id]: p })))
+      .catch(() => {}); // остаёмся на превью из списка
+    return () => {
+      cancelled = true;
+    };
+  }, [authStatus, productIdFromUrl]);
 
   // Favorites, wishlist, waitlist and notifications are available to signed-in users only (ТЗ 2.9, 2.10).
   // The cart is open to guests (deviation from ТЗ 4.1, agreed); only checkout requires sign-in.
@@ -640,6 +684,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setSelectedCity,
         products,
         setProducts,
+        catalogStatus,
+        catalogError,
+        reloadCatalog: loadCatalog,
         searchQuery,
         setSearchQuery,
         selectedSizeFilter,
