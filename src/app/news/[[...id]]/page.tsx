@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { NewsSection } from '../../components/NewsSection';
+import { NewsSection } from '../../../components/NewsSection';
 
 export const metadata: Metadata = { title: 'Новости' };
 

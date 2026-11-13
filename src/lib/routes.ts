@@ -20,6 +20,15 @@ export function productPath(productId: string) {
   return `/product/${encodeURIComponent(productId)}`;
 }
 
+export function newsPath(newsId: string | number) {
+  return `/news/${encodeURIComponent(String(newsId))}`;
+}
+
+export function pathToNewsId(pathname: string): string | null {
+  const match = pathname.match(/^\/news\/([^/]+)/);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
 export function tabToPath(tab: AppTab, productId?: string): string {
   if (tab === 'product') return productId ? productPath(productId) : '/';
   return TAB_PATHS[tab];

@@ -138,8 +138,6 @@ interface AppContextType {
   // News
   news: NewsItem[];
   setNews: React.Dispatch<React.SetStateAction<NewsItem[]>>;
-  selectedNewsArticle: NewsItem | null;
-  setSelectedNewsArticle: (n: NewsItem | null) => void;
 
   // Notifications
   notifications: NotificationItem[];
@@ -314,7 +312,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // News
   const [news, setNews] = usePersistentState<NewsItem[]>('cvl_news', INITIAL_NEWS);
-  const [selectedNewsArticle, setSelectedNewsArticle] = useState<NewsItem | null>(null);
 
   // Notifications
   const [notifications, setNotifications] = usePersistentState<NotificationItem[]>('cvl_notifs', INITIAL_NOTIFICATIONS);
@@ -756,8 +753,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         deleteReview,
         news,
         setNews,
-        selectedNewsArticle,
-        setSelectedNewsArticle,
         notifications,
         unreadNotificationsCount,
         markNotificationAsRead,
