@@ -1,5 +1,6 @@
 'use client';
 
+import { useSearchSuggestions } from '../hooks/useCatalogSearch';
 import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { SocialIcons } from './SocialIcons';
@@ -28,7 +29,6 @@ export const Header: React.FC = () => {
     setSelectedCity,
     searchQuery,
     setSearchQuery,
-    products,
     openProductPage,
     cartTotalCount,
     cartTotalPrice,
@@ -81,18 +81,9 @@ export const Header: React.FC = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Filtered search results
-  const searchResults = searchQuery.trim()
-    ? products
-        .filter(
-          (p) =>
-            p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            p.article.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            p.collection.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            p.brand.toLowerCase().includes(searchQuery.toLowerCase()),
-        )
-        .slice(0, 6)
-    : [];
+  // Подсказки ищет бэкенд, как и выдача каталога.
+  const suggestions = useSearchSuggestions(searchQuery);
+  const searchResults = suggestions.items;
 
   const handleSelectCategory = (collection?: string, size?: any, subframe?: any) => {
     if (collection) setSelectedCollectionFilter(collection);
@@ -375,9 +366,19 @@ export const Header: React.FC = () => {
               {searchQuery.trim() ? (
                 <div>
                   <div className="px-2 pb-2 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-                    Результаты поиска ({searchResults.length})
+                    {suggestions.status === 'loading' ? 'Ищем…' : `Результаты поиска (${searchResults.length})`}
                   </div>
-                  {searchResults.length > 0 ? (
+                  {suggestions.status === 'loading' ? (
+                    <div className="space-y-1.5" aria-busy="true">
+                      {Array.from({ length: 3 }, (_, i) => (
+                        <div key={i} className="h-16 animate-pulse rounded-xl bg-slate-100" />
+                      ))}
+                    </div>
+                  ) : suggestions.status === 'error' ? (
+                    <div className="py-6 text-center text-xs text-slate-500">
+                      Не удалось выполнить поиск. Попробуйте ещё раз.
+                    </div>
+                  ) : searchResults.length > 0 ? (
                     <div className="space-y-1.5">
                       {searchResults.map((p) => (
                         <div

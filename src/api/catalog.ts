@@ -112,8 +112,7 @@ function toProduct(r: ProductPreviewResource | ProductResource): Product {
     name: r.title,
     article: r.sku ?? '',
     // Справочник размеров на бэкенде открытый; MosaicSize в UI пока — два значения из ТЗ.
-    // Бэкенд пишет «40х50» кириллической «х», в UI — «×».
-    size: (r.picture_size?.name ?? '').replace(/\s*[xх×]\s*/i, '×') as MosaicSize,
+    size: (r.picture_size?.name?.trim() ?? '') as MosaicSize,
     canvasSize: r.layout_size ?? '',
     brand: r.brand?.name?.trim() ?? '',
     // frame_type в ответе пока нет; без него не утверждаем «на подрамнике».
@@ -153,11 +152,14 @@ export async function getProducts(query: CatalogQuery = {}) {
   };
 }
 
-/** Весь каталог постранично — пока фильтрация и подборки на главной считаются на клиенте. */
-export async function getAllProducts(maxPages = 10) {
+/**
+ * Все страницы выдачи по запросу. Нужна, пока бэкенд не умеет сортировку: сортируем на клиенте,
+ * поэтому выдачу берём целиком (до maxPages × 100), а не по странице.
+ */
+export async function getAllProducts(query: Omit<CatalogQuery, 'page' | 'limit'> = {}, maxPages = 10) {
   const items: Product[] = [];
   for (let page = 1; page <= maxPages; page++) {
-    const res = await getProducts({ page, limit: 100 });
+    const res = await getProducts({ ...query, page, limit: 100 });
     items.push(...res.items);
     if (page >= res.lastPage) break;
   }
@@ -166,11 +168,17 @@ export async function getAllProducts(maxPages = 10) {
 
 export const getProduct = async (id: string) => toProduct(await request<ProductResource>(`v1/products/${id}`));
 
+// Справочники фильтров приходят с label, а не name, как в Ref у товара.
+interface FilterRef {
+  id: number | string;
+  label: string;
+}
+
 export interface CatalogFilterOptions {
-  picture_sizes: Ref[];
-  brands: Ref[];
-  frame_types: string[];
-  collections: Ref[];
+  picture_sizes: FilterRef[];
+  brands: FilterRef[];
+  frame_types: { value: 'framed' | 'unframed'; label: string }[];
+  collections: FilterRef[];
   colors_counts: number[];
 }
 

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useApp } from '../context/AppContext';
 import {
   Filter,
@@ -21,11 +22,14 @@ import { CategoryProductSlider } from './CategoryProductSlider';
 import { HomeNewsBlock } from './home/HomeNewsBlock';
 import { BonusClubSection } from './BonusClubSection';
 import { ProductCard } from './ProductCard';
+import { useCatalogSearch } from '../hooks/useCatalogSearch';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
 
 export const CatalogView: React.FC = () => {
   const {
     products,
     searchQuery,
+    setSearchQuery,
     selectedSizeFilter,
     setSelectedSizeFilter,
     selectedSubframeFilter,
@@ -46,28 +50,47 @@ export const CatalogView: React.FC = () => {
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
   const [minColors, setMinColors] = useState<number>(0);
 
-  // Filter logic
-  const filteredProducts = products.filter((p) => {
-    if (p.status !== 'Опубликован') return false;
+  // Строка поиска живёт в ?q=, чтобы выдачей можно было поделиться и она переживала перезагрузку.
+  // window читаем только в эффекте: useSearchParams потребовал бы Suspense и убрал главную из пререндера.
+  const router = useRouter();
+  const urlSynced = useRef(false);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('q');
+    if (q) setSearchQuery(q);
+    urlSynced.current = true;
+  }, []);
+  const debouncedQuery = useDebouncedValue(searchQuery.trim(), 500);
+  useEffect(() => {
+    if (!urlSynced.current) return;
+    const params = new URLSearchParams(window.location.search);
+    if ((params.get('q') ?? '') === debouncedQuery) return;
+    if (debouncedQuery) params.set('q', debouncedQuery);
+    else params.delete('q');
+    const qs = params.toString();
+    router.replace(qs ? `/?${qs}` : '/', { scroll: false });
+  }, [debouncedQuery]);
 
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      const matches =
-        p.name.toLowerCase().includes(q) ||
-        p.article.toLowerCase().includes(q) ||
-        p.collection.toLowerCase().includes(q) ||
-        p.brand.toLowerCase().includes(q);
-      if (!matches) return false;
-    }
+  const isFilteringActive =
+    !!searchQuery.trim() ||
+    selectedSizeFilter !== 'all' ||
+    selectedSubframeFilter !== 'all' ||
+    selectedBrandFilter !== 'all' ||
+    selectedCollectionFilter !== 'all' ||
+    minColors > 0;
 
-    if (selectedSizeFilter !== 'all' && p.size !== selectedSizeFilter) return false;
-    if (selectedSubframeFilter !== 'all' && p.subframe !== selectedSubframeFilter) return false;
-    if (selectedBrandFilter !== 'all' && p.brand !== selectedBrandFilter) return false;
-    if (selectedCollectionFilter !== 'all' && p.collection !== selectedCollectionFilter) return false;
-    if (minColors > 0 && p.colorCount < minColors) return false;
-
-    return true;
-  });
+  // Поиск и фильтры считает бэкенд; на клиенте только сортировка — в API её нет.
+  const search = useCatalogSearch(
+    {
+      search: searchQuery,
+      size: selectedSizeFilter,
+      subframe: selectedSubframeFilter,
+      brand: selectedBrandFilter,
+      collection: selectedCollectionFilter,
+      minColors,
+    },
+    isFilteringActive,
+  );
+  const filteredProducts = search.items;
 
   // Sorting
   const sortedProducts = [...filteredProducts].sort((a, b) => {
@@ -78,8 +101,9 @@ export const CatalogView: React.FC = () => {
     return b.reviewsCount - a.reviewsCount;
   });
 
-  const brands = Array.from(new Set(products.map((p) => p.brand)));
-  const collections = Array.from(new Set(products.map((p) => p.collection)));
+  const brands = search.options?.brands.map((b) => b.label.trim()) ?? [];
+  const collections = search.options?.collections.map((c) => c.label.trim()) ?? [];
+  const maxColors = Math.max(64, ...(search.options?.colors_counts ?? []));
 
   const activeFiltersCount =
     (selectedSizeFilter !== 'all' ? 1 : 0) +
@@ -87,9 +111,12 @@ export const CatalogView: React.FC = () => {
     (selectedBrandFilter !== 'all' ? 1 : 0) +
     (selectedCollectionFilter !== 'all' ? 1 : 0) +
     (minColors > 0 ? 1 : 0) +
-    (searchQuery ? 1 : 0);
+    (searchQuery.trim() ? 1 : 0);
 
-  const isFilteringActive = activeFiltersCount > 0;
+  const resetAll = () => {
+    resetFilters();
+    setMinColors(0);
+  };
 
   // Categorized product groups
   const hitProducts = products.filter((p) => p.badges?.includes('Хит продаж') || p.rating >= 4.9);
@@ -105,7 +132,7 @@ export const CatalogView: React.FC = () => {
       {/* 2. Stories Bar (only on main page, below hero slider, centered) */}
       {!isFilteringActive && <StoriesBar />}
 
-      {catalogStatus === 'loading' && (
+      {!isFilteringActive && catalogStatus === 'loading' && (
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-5 px-4 pt-6 sm:px-6 lg:grid-cols-4" aria-busy="true">
           {Array.from({ length: 4 }, (_, i) => (
             <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-slate-200/70" />
@@ -113,7 +140,7 @@ export const CatalogView: React.FC = () => {
         </div>
       )}
 
-      {catalogStatus === 'error' && (
+      {!isFilteringActive && catalogStatus === 'error' && (
         <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
           <div className="flex flex-col items-center gap-3 rounded-2xl border border-rose-200 bg-white p-8 text-center">
             <h3 className="text-base font-bold text-slate-900">Не удалось загрузить каталог</h3>
@@ -256,7 +283,7 @@ export const CatalogView: React.FC = () => {
               <span>Результаты фильтрации</span>
             </div>
             <h2 className="font-display text-2xl font-black text-slate-900 sm:text-3xl">
-              Найдено наборов ({sortedProducts.length})
+              {search.isPending ? 'Ищем наборы…' : `Найдено наборов (${sortedProducts.length})`}
             </h2>
           </div>
 
@@ -308,7 +335,7 @@ export const CatalogView: React.FC = () => {
 
               {activeFiltersCount > 0 && (
                 <button
-                  onClick={resetFilters}
+                  onClick={resetAll}
                   className="flex cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-xs text-slate-500 transition-colors hover:text-rose-600"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
@@ -349,7 +376,7 @@ export const CatalogView: React.FC = () => {
                   </span>
                   {activeFiltersCount > 0 && (
                     <button
-                      onClick={resetFilters}
+                      onClick={resetAll}
                       className="cursor-pointer text-[11px] font-bold text-purple-600 hover:underline"
                     >
                       Очистить
@@ -451,7 +478,7 @@ export const CatalogView: React.FC = () => {
                   <input
                     type="range"
                     min="0"
-                    max="64"
+                    max={maxColors}
                     step="4"
                     value={minColors}
                     onChange={(e) => setMinColors(Number(e.target.value))}
@@ -463,7 +490,25 @@ export const CatalogView: React.FC = () => {
 
             {/* Products Grid */}
             <div className="flex-1">
-              {sortedProducts.length === 0 ? (
+              {search.status === 'error' ? (
+                <div className="flex flex-col items-center gap-3 rounded-2xl border border-rose-200 bg-white p-8 py-16 text-center">
+                  <h3 className="text-base font-bold text-slate-900">Не удалось выполнить поиск</h3>
+                  <p className="max-w-md text-xs text-slate-500">{search.error}</p>
+                  <button
+                    onClick={search.retry}
+                    className="flex h-btn cursor-pointer items-center gap-1.5 rounded-xl bg-purple-600 px-5 text-xs font-bold text-white hover:bg-purple-700"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Повторить
+                  </button>
+                </div>
+              ) : search.isPending ? (
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+                  {Array.from({ length: 6 }, (_, i) => (
+                    <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-slate-200/70" />
+                  ))}
+                </div>
+              ) : sortedProducts.length === 0 ? (
                 <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-8 py-20 text-center shadow-xs">
                   <div className="text-4xl">🔍</div>
                   <h3 className="text-lg font-bold text-slate-900">По вашему запросу ничего не найдено</h3>
@@ -471,7 +516,7 @@ export const CatalogView: React.FC = () => {
                     Попробуйте смягчить фильтры или сбросить параметры поиска, чтобы увидеть все доступные наборы.
                   </p>
                   <button
-                    onClick={resetFilters}
+                    onClick={resetAll}
                     className="h-btn cursor-pointer rounded-full bg-purple-600 px-5 text-xs font-bold text-white shadow-md shadow-purple-500/20 transition-all hover:bg-purple-700"
                   >
                     Сбросить все фильтры
@@ -549,7 +594,7 @@ export const CatalogView: React.FC = () => {
             <div className="flex gap-2 pt-4">
               <button
                 onClick={() => {
-                  resetFilters();
+                  resetAll();
                   setIsMobileFiltersOpen(false);
                 }}
                 className="h-btn flex-1 cursor-pointer rounded-xl bg-slate-100 text-xs font-bold text-slate-700 hover:bg-slate-200"
