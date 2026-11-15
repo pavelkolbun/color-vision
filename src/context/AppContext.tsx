@@ -7,6 +7,7 @@ import { setUnauthorizedHandler } from '../api/http';
 import { logout as apiLogout } from '../api/auth';
 import { getMe } from '../api/users';
 import { getAllProducts, getProduct } from '../api/catalog';
+import { getVariantPrice } from '../lib/pricing';
 import { pathToProductId, pathToTab, productPath, tabToPath } from '../lib/routes';
 import {
   Product,
@@ -389,7 +390,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const clearCart = () => setCart([]);
 
   const cartTotalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const cartTotalPrice = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  const cartTotalPrice = cart.reduce(
+    (sum, item) => sum + getVariantPrice(item.product, item.selectedSize, item.selectedSubframe) * item.quantity,
+    0,
+  );
 
   // Favorites
   const toggleFavorite = (productId: string) => {
@@ -495,7 +499,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       items: cart.map((i) => ({
         product: i.product,
         quantity: i.quantity,
-        price: i.product.price,
+        price: getVariantPrice(i.product, i.selectedSize, i.selectedSubframe),
         subframe: i.selectedSubframe,
         size: i.selectedSize,
       })),

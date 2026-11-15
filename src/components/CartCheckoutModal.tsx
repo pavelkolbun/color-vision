@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { getVariantPrice } from '../lib/pricing';
 import { Order } from '../types';
 import confetti from 'canvas-confetti';
 import { X, ShoppingBag, Trash2, ArrowRight, QrCode, CreditCard, CheckCircle2, ArrowLeft, Coins } from 'lucide-react';
@@ -165,7 +166,10 @@ export const CartCheckoutModal: React.FC = () => {
                             <span className="font-medium text-slate-600">{item.selectedSubframe}</span>
                           </div>
                           <div className="mt-1 font-mono text-xs font-black text-purple-700 sm:text-sm">
-                            {(item.product.price * item.quantity).toLocaleString()} ₽
+                            {(
+                              getVariantPrice(item.product, item.selectedSize, item.selectedSubframe) * item.quantity
+                            ).toLocaleString()}{' '}
+                            ₽
                           </div>
                         </div>
 

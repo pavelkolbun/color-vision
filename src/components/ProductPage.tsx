@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { getVariantOldPrice, getVariantPrice } from '../lib/pricing';
 import { useApp } from '../context/AppContext';
 import { MosaicSize, SubframeOption } from '../types';
 import {
@@ -134,11 +135,8 @@ export const ProductPage: React.FC = () => {
   const wishlisted = isWishlisted(product.id);
   const waitlisted = isWaitlisted(product.id);
 
-  // Price adjustment based on size and subframe
-  let calculatedPrice = product.price;
-  if (selectedSize === '40×50' && product.size === '30×40') calculatedPrice += 700;
-  if (selectedSubframe === 'Без подрамника' && product.subframe === 'На подрамнике') calculatedPrice -= 300;
-  calculatedPrice = Math.max(990, calculatedPrice);
+  const calculatedPrice = getVariantPrice(product, selectedSize, selectedSubframe);
+  const calculatedOldPrice = getVariantOldPrice(product, selectedSize, selectedSubframe);
 
   const bonusEarned = Math.round(calculatedPrice * 0.1);
 
@@ -370,9 +368,9 @@ export const ProductPage: React.FC = () => {
                   <span className="font-mono text-3xl font-black tracking-tight text-purple-700 sm:text-4xl">
                     {calculatedPrice.toLocaleString()} ₽
                   </span>
-                  {product.oldPrice && (
+                  {calculatedOldPrice != null && (
                     <span className="font-mono text-base text-slate-400 line-through sm:text-lg">
-                      {(product.oldPrice + (selectedSize === '40×50' ? 700 : 0)).toLocaleString()} ₽
+                      {calculatedOldPrice.toLocaleString()} ₽
                     </span>
                   )}
                 </div>
