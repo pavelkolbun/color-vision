@@ -13,26 +13,16 @@ import {
   Product,
   Review,
   GenerationCode,
-  NewsItem,
   NotificationItem,
   User,
   CartItem,
   Order,
-  BroadcastCampaign,
   MosaicSize,
   SubframeOption,
   MosaicStyle,
   MosaicVariant,
 } from '../types';
-import {
-  INITIAL_PRODUCTS,
-  INITIAL_REVIEWS,
-  INITIAL_CODES,
-  INITIAL_NEWS,
-  INITIAL_NOTIFICATIONS,
-  INITIAL_ORDERS,
-  INITIAL_CAMPAIGNS,
-} from '../data/mockData';
+import { INITIAL_REVIEWS, INITIAL_CODES, INITIAL_NOTIFICATIONS, INITIAL_ORDERS } from '../data/mockData';
 
 export type AppTab =
   | 'catalog'
@@ -64,7 +54,6 @@ interface AppContextType {
 
   // Products & Filters
   products: Product[];
-  setProducts: React.Dispatch<React.SetStateAction<Product[]>>;
   catalogStatus: 'idle' | 'loading' | 'ready' | 'error';
   catalogError: string | null;
   reloadCatalog: () => void;
@@ -132,31 +121,17 @@ interface AppContextType {
   // Reviews
   reviews: Review[];
   submitReview: (productId: string, rating: number, authorName: string, text: string) => void;
-  approveReview: (id: string) => void;
-  rejectReview: (id: string, reason: string) => void;
-  deleteReview: (id: string) => void;
-
-  // News
-  news: NewsItem[];
-  setNews: React.Dispatch<React.SetStateAction<NewsItem[]>>;
 
   // Notifications
   notifications: NotificationItem[];
   unreadNotificationsCount: number;
   markNotificationAsRead: (id: string) => void;
   markAllNotificationsAsRead: () => void;
-  campaigns: BroadcastCampaign[];
-  sendBroadcastCampaign: (c: Omit<BroadcastCampaign, 'id' | 'sentDate' | 'status'>) => void;
 
   // Codes & Generator
   codes: GenerationCode[];
   validateCode: (code: string) => { valid: boolean; message: string; codeObj?: GenerationCode };
   consumeCodeGeneration: (code: string) => boolean;
-  createCode: (size: MosaicSize, limit: number) => GenerationCode;
-
-  // Admin Mode
-  isAdminOpen: boolean;
-  setIsAdminOpen: (open: boolean) => void;
 
   // Toast
   toasts: Toast[];
@@ -187,8 +162,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [selectedCity, setSelectedCity] = useState<string>('Москва');
 
   // Products
-  // Моки остаются только для админ-панели; витрина — из API.
-  const [, setProducts] = usePersistentState<Product[]>('cvl_products', INITIAL_PRODUCTS);
   const [apiProducts, setApiProducts] = useState<Product[] | null>(null);
   const [productDetails, setProductDetails] = useState<Record<string, Product>>({});
   const [catalogStatus, setCatalogStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('loading');
@@ -311,18 +284,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Reviews
   const [reviews, setReviews] = usePersistentState<Review[]>('cvl_reviews', INITIAL_REVIEWS);
 
-  // News
-  const [news, setNews] = usePersistentState<NewsItem[]>('cvl_news', INITIAL_NEWS);
-
   // Notifications
   const [notifications, setNotifications] = usePersistentState<NotificationItem[]>('cvl_notifs', INITIAL_NOTIFICATIONS);
-  const [campaigns, setCampaigns] = usePersistentState<BroadcastCampaign[]>('cvl_campaigns', INITIAL_CAMPAIGNS);
 
   // Codes
   const [codes, setCodes] = usePersistentState<GenerationCode[]>('cvl_codes', INITIAL_CODES);
 
-  // Admin & Modals
-  const [isAdminOpen, setIsAdminOpen] = useState(false);
+  // Modals
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [activeStory, setActiveStory] = useState<{
     id: string;
@@ -560,29 +528,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast('Отзыв отправлен на модерацию и появится после проверки');
   };
 
-  const approveReview = (id: string) => {
-    setReviews((prev) =>
-      prev.map((r) =>
-        r.id === id ? { ...r, status: 'одобрен', adminActionDate: new Date().toISOString(), adminName: 'Admin' } : r,
-      ),
-    );
-    showToast('Отзыв опубликован');
-  };
-
-  const rejectReview = (id: string, reason: string) => {
-    setReviews((prev) =>
-      prev.map((r) =>
-        r.id === id ? { ...r, status: 'отклонен', rejectReason: reason, adminActionDate: new Date().toISOString() } : r,
-      ),
-    );
-    showToast('Отзыв отклонен', 'info');
-  };
-
-  const deleteReview = (id: string) => {
-    setReviews((prev) => prev.filter((r) => r.id !== id));
-    showToast('Отзыв удален', 'info');
-  };
-
   // Notifications
   const unreadNotificationsCount = notifications.filter((n) => !n.isRead).length;
 
@@ -593,30 +538,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const markAllNotificationsAsRead = () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
     showToast('Все уведомления прочитаны');
-  };
-
-  const sendBroadcastCampaign = (c: Omit<BroadcastCampaign, 'id' | 'sentDate' | 'status'>) => {
-    const newCamp: BroadcastCampaign = {
-      ...c,
-      id: `camp-${Date.now()}`,
-      sentDate: new Date().toISOString().replace('T', ' ').slice(0, 16),
-      status: 'отправлено',
-    };
-    setCampaigns((prev) => [newCamp, ...prev]);
-
-    // Also push to in-app notifications if applicable
-    if (c.channel === 'in-app' || c.channel === 'push') {
-      const inApp: NotificationItem = {
-        id: `notif-${Date.now()}`,
-        title: c.title,
-        message: c.message,
-        channel: c.channel,
-        date: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
-        isRead: false,
-      };
-      setNotifications((prev) => [inApp, ...prev]);
-    }
-    showToast(`Рассылка «${c.name}» успешно отправлена (${c.recipientCount} получателей)`);
   };
 
   // Codes validation
@@ -668,27 +589,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return success;
   };
 
-  const createCode = (size: MosaicSize, limit = 3): GenerationCode => {
-    // Generate unique 8-digit number
-    let newCodeStr = '';
-    do {
-      newCodeStr = Math.floor(10000000 + Math.random() * 90000000).toString();
-    } while (codes.some((c) => c.code === newCodeStr));
-
-    const newCode: GenerationCode = {
-      code: newCodeStr,
-      size,
-      totalLimit: limit,
-      remainingLimit: limit,
-      status: 'active',
-      usedByUsers: [],
-      createdAt: new Date().toISOString().split('T')[0],
-    };
-    setCodes((prev) => [newCode, ...prev]);
-    showToast(`Сгенерирован новый код: ${newCodeStr} (${size})`);
-    return newCode;
-  };
-
   return (
     <AppContext.Provider
       value={{
@@ -697,7 +597,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         selectedCity,
         setSelectedCity,
         products,
-        setProducts,
         catalogStatus,
         catalogError,
         reloadCatalog: loadCatalog,
@@ -752,23 +651,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         orders,
         reviews,
         submitReview,
-        approveReview,
-        rejectReview,
-        deleteReview,
-        news,
-        setNews,
         notifications,
         unreadNotificationsCount,
         markNotificationAsRead,
         markAllNotificationsAsRead,
-        campaigns,
-        sendBroadcastCampaign,
         codes,
         validateCode,
         consumeCodeGeneration,
-        createCode,
-        isAdminOpen,
-        setIsAdminOpen,
         toasts,
         showToast,
         activeStory,

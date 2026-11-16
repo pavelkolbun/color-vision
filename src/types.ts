@@ -50,8 +50,6 @@ export interface Review {
   date: string;
   status: ReviewStatus;
   rejectReason?: string;
-  adminActionDate?: string;
-  adminName?: string;
 }
 
 export interface GenerationCode {
@@ -99,21 +97,6 @@ export interface MosaicGenerationOperation {
   createdAt: string;
 }
 
-export interface NewsItem {
-  id: string;
-  title: string;
-  shortText: string;
-  fullText: string;
-  image?: string;
-  date: string;
-  status: 'опубликована' | 'скрыта' | 'архив';
-  isPinned?: boolean;
-  order?: number;
-  viewsTotal: number;
-  viewsUnique: number;
-  autoUnpublishDate?: string;
-}
-
 export interface NotificationItem {
   id: string;
   userId?: string;
@@ -124,20 +107,6 @@ export interface NotificationItem {
   isRead: boolean;
   targetScreen?: string;
   targetId?: string;
-}
-
-export interface BroadcastCampaign {
-  id: string;
-  name: string;
-  channel: 'push' | 'in-app' | 'SMS';
-  type: 'реклама' | 'сервисное';
-  title: string;
-  message: string;
-  audience: string;
-  recipientCount: number;
-  sentDate: string;
-  status: 'отправлено' | 'запланировано' | 'черновик';
-  delaySeconds?: number;
 }
 
 export interface User {
