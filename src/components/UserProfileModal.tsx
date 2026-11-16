@@ -102,6 +102,13 @@ export const UserProfileModal: React.FC = () => {
   // Share Wishlist modal
   const [isShareWishlistOpen, setIsShareWishlistOpen] = useState(false);
 
+  // Вкладки грузят полные данные своего списка при открытии; состав (и мгновенное удаление) — из контекста.
+  // Хуки — до раннего return для гостя: их число не должно меняться между рендерами.
+  const authed = isLoggedIn && !!currentUser;
+  const favoritesData = useProductList(getFavorites, authed && activeProfileTab === 'favorites');
+  const wishlistData = useProductList(getWishlist, authed && activeProfileTab === 'wishlist');
+  const waitlistData = useProductList(getWaitlist, authed && activeProfileTab === 'waitlist');
+
   if (!isLoggedIn || !currentUser) {
     return (
       <div className="mx-auto flex max-w-md flex-col items-center px-4 py-20 text-center">
@@ -169,10 +176,6 @@ export const UserProfileModal: React.FC = () => {
     showToast('Реферальная ссылка скопирована!');
   };
 
-  // Вкладки грузят полные данные своего списка при открытии; состав (и мгновенное удаление) — из контекста.
-  const favoritesData = useProductList(getFavorites, activeProfileTab === 'favorites');
-  const wishlistData = useProductList(getWishlist, activeProfileTab === 'wishlist');
-  const waitlistData = useProductList(getWaitlist, activeProfileTab === 'waitlist');
   const favoriteProducts = favoritesData.items.filter((p) => favorites.includes(p.id));
   const wishlistProducts = wishlistData.items.filter((p) => wishlist.includes(p.id));
   const waitlistProducts = waitlistData.items.filter((p) => waitlist.includes(p.id));
