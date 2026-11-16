@@ -2,7 +2,8 @@ import type { AppTab } from '../context/AppContext';
 
 // Single source of truth for tab <-> URL mapping.
 const TAB_PATHS: Record<Exclude<AppTab, 'product'>, string> = {
-  catalog: '/',
+  home: '/',
+  catalog: '/catalog',
   mosaic_studio: '/mosaic-studio',
   ar_live: '/ar',
   news: '/news',
@@ -36,6 +37,7 @@ export function tabToPath(tab: AppTab, productId?: string): string {
 
 export function pathToTab(pathname: string): AppTab {
   if (pathname.startsWith('/product/')) return 'product';
+  if (pathname === '/catalog') return 'catalog';
   if (pathname === '/profile/orders') return 'orders';
   if (pathname === '/profile/favorites') return 'favorites';
   if (pathname === '/profile/wishlist') return 'wishlist';
@@ -47,7 +49,7 @@ export function pathToTab(pathname: string): AppTab {
   if (pathname.startsWith('/faq')) return 'faq';
   if (pathname.startsWith('/gift-cards')) return 'gift_cards';
   if (pathname.startsWith('/bonus-club')) return 'bonus_club';
-  return 'catalog';
+  return 'home';
 }
 
 export function pathToProductId(pathname: string): string | null {

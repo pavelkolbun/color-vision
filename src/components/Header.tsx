@@ -2,7 +2,10 @@
 
 import { useSearchSuggestions } from '../hooks/useCatalogSearch';
 import React, { useState, useRef, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useApp } from '../context/AppContext';
+import { catalogPath } from '../lib/catalogFilters';
+import type { MosaicSize } from '../types';
 import { SocialIcons } from './SocialIcons';
 import {
   Search,
@@ -43,9 +46,6 @@ export const Header: React.FC = () => {
     notifications,
     markNotificationAsRead,
     markAllNotificationsAsRead,
-    setSelectedSizeFilter,
-    setSelectedSubframeFilter,
-    setSelectedCollectionFilter,
   } = useApp();
 
   const [isCityDropdownOpen, setIsCityDropdownOpen] = useState(false);
@@ -82,16 +82,19 @@ export const Header: React.FC = () => {
   }, []);
 
   // Подсказки ищет бэкенд, как и выдача каталога.
+  const router = useRouter();
   const suggestions = useSearchSuggestions(searchQuery);
   const searchResults = suggestions.items;
 
-  const handleSelectCategory = (collection?: string, size?: any, subframe?: any) => {
-    if (collection) setSelectedCollectionFilter(collection);
-    if (size) setSelectedSizeFilter(size);
-    if (subframe) setSelectedSubframeFilter(subframe);
-    setActiveTab('catalog');
+  // Каждый пункт меню — ссылка на /catalog с нужными фильтрами; без аргументов — весь каталог.
+  const handleSelectCategory = (collection?: string, size?: MosaicSize) => {
+    router.push(catalogPath({ collection, size }));
     setIsCategoriesDropdownOpen(false);
-    window.scrollTo({ top: 400, behavior: 'smooth' });
+  };
+
+  const submitSearch = (query: string) => {
+    router.push(catalogPath({ q: query }));
+    setIsSearchFocused(false);
   };
 
   return (
@@ -154,7 +157,7 @@ export const Header: React.FC = () => {
         {/* Brand Logo with actual uploaded image */}
         <button
           onClick={() => {
-            setActiveTab('catalog');
+            setActiveTab('home');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           className="group flex flex-shrink-0 cursor-pointer items-center gap-2.5 text-left focus:outline-none"
@@ -347,6 +350,9 @@ export const Header: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => setIsSearchFocused(true)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && searchQuery.trim()) submitSearch(searchQuery);
+              }}
               placeholder="Поиск по названию, стилю, размеру (30×40, 40×50), артикулу..."
               className="w-full rounded-full border border-slate-200/90 bg-[#f1f3f9] py-2.5 pr-10 pl-11 text-xs text-slate-900 shadow-inner transition-all outline-none placeholder:text-slate-400 hover:bg-[#eaeef6] focus:border-purple-600 focus:bg-white focus:ring-3 focus:ring-purple-500/15 sm:py-3 sm:text-sm"
             />
@@ -399,15 +405,20 @@ export const Header: React.FC = () => {
                               {p.name}
                             </div>
                             <div className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-500">
-                              <span>{p.size}</span>
-                              <span>•</span>
-                              <span>{p.subframe}</span>
-                              <span>•</span>
+                              {[p.size, p.subframe].filter(Boolean).map((v) => (
+                                <span key={v}>{v} •</span>
+                              ))}
                               <span className="font-mono font-bold text-purple-600">{p.price.toLocaleString()} ₽</span>
                             </div>
                           </div>
                         </div>
                       ))}
+                      <button
+                        onClick={() => submitSearch(searchQuery)}
+                        className="h-btn w-full cursor-pointer rounded-xl bg-slate-100 text-xs font-bold text-slate-800 transition-colors hover:bg-purple-50 hover:text-purple-700"
+                      >
+                        Все результаты в каталоге
+                      </button>
                     </div>
                   ) : (
                     <div className="py-6 text-center text-xs text-slate-500">
@@ -436,7 +447,7 @@ export const Header: React.FC = () => {
                             setActiveTab('gift_cards');
                           } else {
                             setSearchQuery(tag);
-                            setActiveTab('catalog');
+                            submitSearch(tag);
                           }
                           setIsSearchFocused(false);
                         }}

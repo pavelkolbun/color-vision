@@ -115,8 +115,8 @@ function toProduct(r: ProductPreviewResource | ProductResource): Product {
     size: (r.picture_size?.name?.trim() ?? '') as MosaicSize,
     canvasSize: r.layout_size ?? '',
     brand: r.brand?.name?.trim() ?? '',
-    // frame_type в ответе пока нет; без него не утверждаем «на подрамнике».
-    subframe: r.frame_type === 'framed' ? 'На подрамнике' : 'Без подрамника',
+    // frame_type в ответе пока нет; без него подрамник не показываем вовсе.
+    subframe: r.frame_type === 'framed' ? 'На подрамнике' : r.frame_type === 'unframed' ? 'Без подрамника' : undefined,
     collection: r.collection?.name?.trim() ?? '',
     colorCount: num(r.colors_count),
     description: r.description ?? '',
@@ -126,16 +126,27 @@ function toProduct(r: ProductPreviewResource | ProductResource): Product {
     inStock: flag(r.is_in_stock),
     price,
     oldPrice: original > price ? original : undefined,
-    packageContents: (full?.kit_contents ?? []).map((k) =>
-      typeof k === 'string' ? k : String((k as { name?: string; title?: string })?.name ?? (k as any)?.title ?? ''),
-    ),
+    // discount_percent бэкенда приоритетнее; без него считаем по ценам (бывают скидки не в процентах).
+    discountPercent:
+      original > price
+        ? num(r.discount_percent) > 0
+          ? Math.round(num(r.discount_percent))
+          : Math.round((1 - price / original) * 100) || undefined
+        : undefined,
+    packageContents: (full?.kit_contents ?? [])
+      .map((k) =>
+        typeof k === 'string' ? k : ((k as { name?: string })?.name ?? (k as { title?: string })?.title ?? ''),
+      )
+      .map((k) => String(k).trim())
+      .filter(Boolean),
     packageDimensions: {
       length: full?.package?.length_cm ?? 0,
       width: full?.package?.width_cm ?? 0,
       height: full?.package?.height_cm ?? 0,
-      weight: num(full?.package?.weight_g),
+      // Бэкенд отдаёт граммы, UI и моки — килограммы.
+      weight: num(full?.package?.weight_g) / 1000,
     },
-    country: full?.country ?? '',
+    country: full?.country?.trim() ?? '',
     rating: full?.rating_average ?? 0,
     reviewsCount: num(full?.reviews_count),
     badges,
@@ -153,8 +164,8 @@ export async function getProducts(query: CatalogQuery = {}) {
 }
 
 /**
- * Все страницы выдачи по запросу. Нужна, пока бэкенд не умеет сортировку: сортируем на клиенте,
- * поэтому выдачу берём целиком (до maxPages × 100), а не по странице.
+ * Все страницы выдачи по запросу (до maxPages × 100) в порядке бэкенда.
+ * TODO: перейти на постраничную подгрузку — целиком выдача больше не нужна (клиентской сортировки нет).
  */
 export async function getAllProducts(query: Omit<CatalogQuery, 'page' | 'limit'> = {}, maxPages = 10) {
   const items: Product[] = [];

@@ -1,4 +1,4 @@
-import { Product, Review, GenerationCode, NotificationItem, User, Order } from '../types';
+import { Product, Review, GenerationCode, NotificationItem, User } from '../types';
 
 export const INITIAL_PRODUCTS: Product[] = [
   {
@@ -436,60 +436,3 @@ export const INITIAL_USER: User = {
   invitedCount: 4,
   profileWidgetsConfig: ['orders', 'wishlist', 'favorites', 'loyalty', 'referral', 'settings'],
 };
-
-export const INITIAL_ORDERS: Order[] = [
-  {
-    id: 'ord-101',
-    orderNumber: 'CVL-9842',
-    userId: 'CVL-USER-2026-88',
-    date: '2026-11-01',
-    items: [
-      {
-        product: INITIAL_PRODUCTS[1],
-        quantity: 1,
-        price: 3490,
-        subframe: 'На подрамнике',
-        size: '40×50',
-      },
-    ],
-    totalAmount: 3490,
-    discountAmount: 500,
-    usedBonusPoints: 500,
-    finalAmount: 2990,
-    paymentMethod: 'СБП',
-    paymentStatus: 'Оплачен',
-    orderStatus: 'Выполнен',
-    recipientName: 'Александра Волкова',
-    recipientPhone: '+7 (999) 876-54-32',
-    deliveryAddress: 'г. Москва, ул. Арбат, д. 24, кв. 12',
-    deliveryType: 'Курьер',
-    earnedBonusPoints: 299,
-  },
-  {
-    id: 'ord-102',
-    orderNumber: 'CVL-10291',
-    userId: 'CVL-USER-2026-88',
-    date: '2026-11-07',
-    items: [
-      {
-        product: INITIAL_PRODUCTS[0],
-        quantity: 1,
-        price: 2490,
-        subframe: 'На подрамнике',
-        size: '30×40',
-      },
-    ],
-    totalAmount: 2490,
-    discountAmount: 0,
-    usedBonusPoints: 0,
-    finalAmount: 2490,
-    paymentMethod: 'Банковская карта',
-    paymentStatus: 'Оплачен',
-    orderStatus: 'В доставке',
-    recipientName: 'Александра Волкова',
-    recipientPhone: '+7 (999) 876-54-32',
-    deliveryAddress: 'г. Москва, ул. Тверская, д. 15 (ПВЗ СДЭК)',
-    deliveryType: 'Пункт выдачи СДЭК',
-    earnedBonusPoints: 249,
-  },
-];

@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { getVariantOldPrice, getVariantPrice } from '../lib/pricing';
 import { useApp } from '../context/AppContext';
-import { MosaicSize, SubframeOption } from '../types';
+import { CART_MAX_QUANTITY } from '../api/cart';
 import {
   ArrowLeft,
   Star,
@@ -27,6 +26,7 @@ import {
   Maximize2,
 } from 'lucide-react';
 import { CategoryProductSlider } from './CategoryProductSlider';
+import { ProductImage } from './ProductImage';
 
 export const ProductPage: React.FC = () => {
   const {
@@ -51,8 +51,6 @@ export const ProductPage: React.FC = () => {
   const product = selectedProductModal;
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const [selectedSize, setSelectedSize] = useState<MosaicSize>(product?.size || '30×40');
-  const [selectedSubframe, setSelectedSubframe] = useState<SubframeOption>(product?.subframe || 'На подрамнике');
   const [quantity, setQuantity] = useState(1);
   const [isZoomed, setIsZoomed] = useState(false);
 
@@ -74,8 +72,6 @@ export const ProductPage: React.FC = () => {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (product) {
-      setSelectedSize(product.size);
-      setSelectedSubframe(product.subframe);
       setActiveImageIndex(0);
       setQuantity(1);
     }
@@ -130,18 +126,34 @@ export const ProductPage: React.FC = () => {
     setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
   };
 
+  // Строки «Характеристик»: только заполненные значения, без нулей и пустых строк (ТЗ 2.3).
+  const dims = product.packageDimensions;
+  const fmtNum = (n: number) => n.toLocaleString('ru-RU', { maximumFractionDigits: 2 });
+  const specRows = (
+    [
+      ['Артикул', product.article],
+      ['Размер картины', product.size && `${product.size} см`],
+      ['Размер выкладки', product.canvasSize],
+      ['Количество цветов', product.colorCount > 0 && `${product.colorCount}`],
+      ['Подрамник', product.subframe],
+      [
+        'Габариты упаковки (Д × Ш × В)',
+        dims.length > 0 && dims.width > 0 && dims.height > 0 && `${dims.length} × ${dims.width} × ${dims.height} см`,
+      ],
+      ['Вес с упаковкой', dims.weight > 0 && `${fmtNum(dims.weight)} кг`],
+      ['Страна-производитель', product.country],
+    ] as [string, string | false | undefined][]
+  ).filter((r): r is [string, string] => !!r[1]);
+
   const productReviews = reviews.filter((r) => r.productId === product.id && r.status === 'одобрен');
   const favorite = isFavorite(product.id);
   const wishlisted = isWishlisted(product.id);
   const waitlisted = isWaitlisted(product.id);
 
-  const calculatedPrice = getVariantPrice(product, selectedSize, selectedSubframe);
-  const calculatedOldPrice = getVariantOldPrice(product, selectedSize, selectedSubframe);
-
-  const bonusEarned = Math.round(calculatedPrice * 0.1);
+  const bonusEarned = Math.round(product.price * 0.1);
 
   const handleAddToCart = () => {
-    addToCart(product, selectedSubframe, selectedSize, quantity);
+    addToCart(product, quantity);
     setIsCartOpen(true);
   };
 
@@ -168,7 +180,12 @@ export const ProductPage: React.FC = () => {
 
   // Related products
   const relatedProducts = products
-    .filter((p) => p.id !== product.id && (p.collection === product.collection || p.brand === product.brand))
+    .filter(
+      (p) =>
+        p.id !== product.id &&
+        ((!!product.collection && p.collection === product.collection) ||
+          (!!product.brand && p.brand === product.brand)),
+    )
     .slice(0, 6);
 
   return (
@@ -191,8 +208,12 @@ export const ProductPage: React.FC = () => {
               Каталог
             </button>
             <ChevronRight className="h-3.5 w-3.5 flex-shrink-0 text-slate-400" />
-            <span className="whitespace-nowrap text-slate-600">{product.collection}</span>
-            <ChevronRight className="h-3.5 w-3.5 flex-shrink-0 text-slate-400" />
+            {product.collection && (
+              <>
+                <span className="whitespace-nowrap text-slate-600">{product.collection}</span>
+                <ChevronRight className="h-3.5 w-3.5 flex-shrink-0 text-slate-400" />
+              </>
+            )}
             <span className="max-w-[200px] truncate font-bold text-slate-900 sm:max-w-xs">{product.name}</span>
           </nav>
 
@@ -213,7 +234,7 @@ export const ProductPage: React.FC = () => {
           <div className="space-y-4 lg:col-span-7">
             {/* Main Showcase Image */}
             <div className="group relative aspect-[4/3] overflow-hidden rounded-3xl border border-slate-200/90 bg-slate-100 shadow-sm">
-              <img
+              <ProductImage
                 src={product.images[activeImageIndex] || product.images[0]}
                 alt={product.name}
                 className={`h-full w-full object-cover transition-transform duration-500 ${
@@ -288,7 +309,7 @@ export const ProductPage: React.FC = () => {
                         : 'border-slate-200 opacity-80 hover:border-slate-300 hover:opacity-100'
                     }`}
                   >
-                    <img src={img} alt="" className="h-full w-full object-cover" />
+                    <ProductImage src={img} alt="" className="h-full w-full object-cover" />
                   </button>
                 ))}
               </div>
@@ -328,16 +349,18 @@ export const ProductPage: React.FC = () => {
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs text-slate-500">
                 <span className="font-bold tracking-widest text-purple-600 uppercase">
-                  {product.brand} • {product.collection}
+                  {[product.brand, product.collection].filter(Boolean).join(' • ')}
                 </span>
 
-                <div
-                  className="flex cursor-pointer items-center gap-1.5 font-mono hover:text-slate-900"
-                  onClick={handleCopyArticle}
-                >
-                  <span>Арт: {product.article}</span>
-                  <Copy className="h-3 w-3 text-slate-400" />
-                </div>
+                {product.article && (
+                  <div
+                    className="flex cursor-pointer items-center gap-1.5 font-mono hover:text-slate-900"
+                    onClick={handleCopyArticle}
+                  >
+                    <span>Арт: {product.article}</span>
+                    <Copy className="h-3 w-3 text-slate-400" />
+                  </div>
+                )}
               </div>
 
               <h1 className="font-display text-2xl leading-tight font-black tracking-tight text-slate-900 sm:text-3xl">
@@ -346,15 +369,19 @@ export const ProductPage: React.FC = () => {
 
               {/* Rating & Reviews Bar */}
               <div className="flex items-center gap-3 pt-1">
-                <div className="flex items-center text-amber-500">
-                  <Star className="h-4 w-4 fill-current" />
-                  <span className="ml-1.5 text-sm font-bold text-slate-900">{product.rating.toFixed(1)}</span>
-                </div>
-                <span className="text-xs text-slate-300">•</span>
-                <a href="#reviews" className="text-xs text-slate-600 underline hover:text-purple-600">
-                  {product.reviewsCount} отзывов покупателей
-                </a>
-                <span className="text-xs text-slate-300">•</span>
+                {product.reviewsCount > 0 && (
+                  <>
+                    <div className="flex items-center text-amber-500">
+                      <Star className="h-4 w-4 fill-current" />
+                      <span className="ml-1.5 text-sm font-bold text-slate-900">{product.rating.toFixed(1)}</span>
+                    </div>
+                    <span className="text-xs text-slate-300">•</span>
+                    <a href="#reviews" className="text-xs text-slate-600 underline hover:text-purple-600">
+                      {product.reviewsCount} отзывов покупателей
+                    </a>
+                    <span className="text-xs text-slate-300">•</span>
+                  </>
+                )}
                 <span className={`text-xs font-semibold ${product.inStock ? 'text-emerald-600' : 'text-rose-500'}`}>
                   {product.inStock ? 'В наличии на складе' : 'Нет в наличии'}
                 </span>
@@ -366,18 +393,18 @@ export const ProductPage: React.FC = () => {
               <div className="flex items-baseline justify-between">
                 <div className="flex items-baseline gap-3">
                   <span className="font-mono text-3xl font-black tracking-tight text-purple-700 sm:text-4xl">
-                    {calculatedPrice.toLocaleString()} ₽
+                    {product.price.toLocaleString()} ₽
                   </span>
-                  {calculatedOldPrice != null && (
+                  {product.oldPrice != null && (
                     <span className="font-mono text-base text-slate-400 line-through sm:text-lg">
-                      {calculatedOldPrice.toLocaleString()} ₽
+                      {product.oldPrice.toLocaleString()} ₽
                     </span>
                   )}
                 </div>
 
-                {product.oldPrice && (
+                {product.discountPercent != null && (
                   <span className="rounded-full bg-rose-500 px-2.5 py-1 text-xs font-black text-white shadow-xs">
-                    -20%
+                    −{product.discountPercent}%
                   </span>
                 )}
               </div>
@@ -392,90 +419,23 @@ export const ProductPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Selector 1: Size Choice */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold tracking-wider text-slate-900 uppercase">Выберите размер холста</span>
-                <span className="text-slate-500">
-                  {selectedSize === '30×40' ? '24-36 оттенков' : 'Премиум 48 оттенков'}
-                </span>
-              </div>
-
+            {/* Характеристики товара: размер и подрамник фиксированы для конкретного товара, не выбираются */}
+            {(product.size || product.subframe) && (
               <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setSelectedSize('30×40')}
-                  className={`cursor-pointer rounded-2xl border p-3 text-left transition-all ${
-                    selectedSize === '30×40'
-                      ? 'border-purple-600 bg-purple-50 shadow-xs ring-1 ring-purple-600/30'
-                      : 'border-slate-200 bg-white hover:border-slate-300'
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-xs font-bold text-slate-900">
-                    <span>30 × 40 см</span>
-                    {selectedSize === '30×40' && <Check className="h-3.5 w-3.5 text-purple-600" />}
+                {product.size && (
+                  <div className="rounded-2xl border border-slate-200 bg-white p-3">
+                    <div className="text-[11px] text-slate-500">Размер холста</div>
+                    <div className="mt-1 text-xs font-bold text-slate-900">{product.size} см</div>
                   </div>
-                  <div className="mt-1 text-[11px] text-slate-500">Компактный формат</div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setSelectedSize('40×50')}
-                  className={`cursor-pointer rounded-2xl border p-3 text-left transition-all ${
-                    selectedSize === '40×50'
-                      ? 'border-purple-600 bg-purple-50 shadow-xs ring-1 ring-purple-600/30'
-                      : 'border-slate-200 bg-white hover:border-slate-300'
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-xs font-bold text-slate-900">
-                    <span>40 × 50 см</span>
-                    {selectedSize === '40×50' && <Check className="h-3.5 w-3.5 text-purple-600" />}
+                )}
+                {product.subframe && (
+                  <div className="rounded-2xl border border-slate-200 bg-white p-3">
+                    <div className="text-[11px] text-slate-500">Основа</div>
+                    <div className="mt-1 text-xs font-bold text-slate-900">{product.subframe}</div>
                   </div>
-                  <div className="mt-1 text-[11px] text-slate-500">Максимальная детализация (+700 ₽)</div>
-                </button>
+                )}
               </div>
-            </div>
-
-            {/* Selector 2: Subframe Choice */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold tracking-wider text-slate-900 uppercase">Исполнение подрамника</span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setSelectedSubframe('На подрамнике')}
-                  className={`cursor-pointer rounded-2xl border p-3 text-left transition-all ${
-                    selectedSubframe === 'На подрамнике'
-                      ? 'border-purple-600 bg-purple-50 shadow-xs ring-1 ring-purple-600/30'
-                      : 'border-slate-200 bg-white hover:border-slate-300'
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-xs font-bold text-slate-900">
-                    <span>На подрамнике</span>
-                    {selectedSubframe === 'На подрамнике' && <Check className="h-3.5 w-3.5 text-purple-600" />}
-                  </div>
-                  <div className="mt-1 text-[11px] text-slate-500">Галерейная натяжка (на стену)</div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setSelectedSubframe('Без подрамника')}
-                  className={`cursor-pointer rounded-2xl border p-3 text-left transition-all ${
-                    selectedSubframe === 'Без подрамника'
-                      ? 'border-purple-600 bg-purple-50 shadow-xs ring-1 ring-purple-600/30'
-                      : 'border-slate-200 bg-white hover:border-slate-300'
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-xs font-bold text-slate-900">
-                    <span>Без подрамника</span>
-                    {selectedSubframe === 'Без подрамника' && <Check className="h-3.5 w-3.5 text-purple-600" />}
-                  </div>
-                  <div className="mt-1 text-[11px] text-slate-500">Холст в тубусе (-300 ₽)</div>
-                </button>
-              </div>
-            </div>
+            )}
 
             {/* Purchase CTA Row */}
             <div className="space-y-3 pt-2">
@@ -490,8 +450,9 @@ export const ProductPage: React.FC = () => {
                   </button>
                   <span className="w-10 text-center font-mono text-sm font-bold text-slate-900">{quantity}</span>
                   <button
-                    onClick={() => setQuantity(quantity + 1)}
-                    className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl font-bold text-slate-700 transition-colors hover:bg-slate-100"
+                    onClick={() => setQuantity(Math.min(CART_MAX_QUANTITY, quantity + 1))}
+                    disabled={quantity >= CART_MAX_QUANTITY}
+                    className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl font-bold text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     +
                   </button>
@@ -504,7 +465,7 @@ export const ProductPage: React.FC = () => {
                     className="flex h-btn flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 active:scale-95"
                   >
                     <ShoppingBag className="h-4 w-4" />
-                    <span>Добавить в корзину • {(calculatedPrice * quantity).toLocaleString()} ₽</span>
+                    <span>Добавить в корзину • {(product.price * quantity).toLocaleString()} ₽</span>
                   </button>
                 ) : (
                   <button
@@ -571,148 +532,55 @@ export const ProductPage: React.FC = () => {
             Подробная информация о наборе
           </h2>
 
-          {/* Accordion 1: Комплектация набора */}
-          <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
-            <button
-              onClick={() => toggleSection('contents')}
-              className="flex w-full cursor-pointer items-center justify-between p-5 text-left text-sm font-bold text-slate-900 hover:bg-slate-50 sm:text-base"
+          {product.packageContents.length > 0 && (
+            <Accordion
+              icon={<Package className="h-5 w-5 text-purple-600" />}
+              title="Комплектация"
+              open={!!openSections.contents}
+              onToggle={() => toggleSection('contents')}
             >
-              <div className="flex items-center gap-3">
-                <Package className="h-5 w-5 text-purple-600" />
-                <span>Комплектация набора (Всё включено)</span>
-              </div>
-              {openSections.contents ? (
-                <ChevronUp className="h-5 w-5 text-slate-400" />
-              ) : (
-                <ChevronDown className="h-5 w-5 text-slate-400" />
-              )}
-            </button>
+              <ul className="grid grid-cols-1 gap-2.5 text-xs text-slate-700 sm:grid-cols-2 sm:text-sm">
+                {product.packageContents.map((item, idx) => (
+                  <li key={idx} className="flex items-center gap-2.5 rounded-xl bg-slate-50 p-2">
+                    <Check className="h-4 w-4 flex-shrink-0 text-purple-600" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </Accordion>
+          )}
 
-            {openSections.contents && (
-              <div className="space-y-2 border-t border-slate-100 p-5 pt-0 text-xs text-slate-700 sm:text-sm">
-                <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  {product.packageContents.map((item, idx) => (
-                    <li key={idx} className="flex items-center gap-2.5 rounded-xl bg-slate-50 p-2">
-                      <Check className="h-4 w-4 flex-shrink-0 text-purple-600" />
-                      <span>{item}</span>
-                    </li>
+          {specRows.length > 0 && (
+            <Accordion
+              icon={<Layers className="h-5 w-5 text-sky-600" />}
+              title="Дополнительная информация"
+              open={!!openSections.specs}
+              onToggle={() => toggleSection('specs')}
+            >
+              <table className="w-full divide-y divide-slate-100 text-xs sm:text-sm">
+                <tbody className="divide-y divide-slate-100">
+                  {specRows.map(([label, value]) => (
+                    <tr key={label}>
+                      <td className="py-2.5 text-slate-500">{label}</td>
+                      <td className="py-2.5 text-right font-bold text-slate-900">{value}</td>
+                    </tr>
                   ))}
-                  <li className="flex items-center gap-2.5 rounded-xl bg-slate-50 p-2">
-                    <Check className="h-4 w-4 flex-shrink-0 text-purple-600" />
-                    <span>Удобный рифленый лоток с носиком для кристаллов</span>
-                  </li>
-                  <li className="flex items-center gap-2.5 rounded-xl bg-slate-50 p-2">
-                    <Check className="h-4 w-4 flex-shrink-0 text-purple-600" />
-                    <span>Пинцет из нержавеющей стали для точной выкладки</span>
-                  </li>
-                  <li className="flex items-center gap-2.5 rounded-xl bg-slate-50 p-2">
-                    <Check className="h-4 w-4 flex-shrink-0 text-purple-600" />
-                    <span>Подарочная фирменная коробка Color Vision of Life</span>
-                  </li>
-                </ul>
-              </div>
-            )}
-          </div>
+                </tbody>
+              </table>
+            </Accordion>
+          )}
 
-          {/* Accordion 2: Характеристики и габариты */}
-          <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
-            <button
-              onClick={() => toggleSection('specs')}
-              className="flex w-full cursor-pointer items-center justify-between p-5 text-left text-sm font-bold text-slate-900 hover:bg-slate-50 sm:text-base"
+          {product.brand && (
+            <Accordion
+              icon={<Sparkles className="h-5 w-5 text-purple-600" />}
+              title="Бренд"
+              open={!!openSections.brand}
+              onToggle={() => toggleSection('brand')}
             >
-              <div className="flex items-center gap-3">
-                <Layers className="h-5 w-5 text-sky-600" />
-                <span>Характеристики и габариты</span>
-              </div>
-              {openSections.specs ? (
-                <ChevronUp className="h-5 w-5 text-slate-400" />
-              ) : (
-                <ChevronDown className="h-5 w-5 text-slate-400" />
-              )}
-            </button>
-
-            {openSections.specs && (
-              <div className="border-t border-slate-100 p-5 pt-0 text-xs sm:text-sm">
-                <table className="w-full divide-y divide-slate-100">
-                  <tbody className="divide-y divide-slate-100">
-                    <tr>
-                      <td className="py-2.5 text-slate-500">Размер картины</td>
-                      <td className="py-2.5 text-right font-mono font-bold text-slate-900">{selectedSize} см</td>
-                    </tr>
-                    <tr>
-                      <td className="py-2.5 text-slate-500">Тип выкладки</td>
-                      <td className="py-2.5 text-right font-bold text-slate-900">Полная (100% заполнение холста)</td>
-                    </tr>
-                    <tr>
-                      <td className="py-2.5 text-slate-500">Форма кристаллов</td>
-                      <td className="py-2.5 text-right font-bold text-slate-900">
-                        5D алмазная огранка (светоотражающие грани)
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="py-2.5 text-slate-500">Количество оттенков</td>
-                      <td className="py-2.5 text-right font-mono font-bold text-purple-700">
-                        {product.colorCount} цветов
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="py-2.5 text-slate-500">Основа</td>
-                      <td className="py-2.5 text-right font-bold text-slate-900">{selectedSubframe}</td>
-                    </tr>
-                    <tr>
-                      <td className="py-2.5 text-slate-500">Габариты упаковки</td>
-                      <td className="py-2.5 text-right font-mono font-bold text-slate-900">
-                        {product.packageDimensions.length} × {product.packageDimensions.width} ×{' '}
-                        {product.packageDimensions.height} см
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="py-2.5 text-slate-500">Вес с упаковкой</td>
-                      <td className="py-2.5 text-right font-mono font-bold text-slate-900">
-                        {product.packageDimensions.weight} кг
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="py-2.5 text-slate-500">Страна бренда и производства</td>
-                      <td className="py-2.5 text-right font-bold text-slate-900">{product.country}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-
-          {/* Accordion 3: О бренде Color Vision of Life */}
-          <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
-            <button
-              onClick={() => toggleSection('brand')}
-              className="flex w-full cursor-pointer items-center justify-between p-5 text-left text-sm font-bold text-slate-900 hover:bg-slate-50 sm:text-base"
-            >
-              <div className="flex items-center gap-3">
-                <Sparkles className="h-5 w-5 text-purple-600" />
-                <span>О бренде Color Vision of Life</span>
-              </div>
-              {openSections.brand ? (
-                <ChevronUp className="h-5 w-5 text-slate-400" />
-              ) : (
-                <ChevronDown className="h-5 w-5 text-slate-400" />
-              )}
-            </button>
-
-            {openSections.brand && (
-              <div className="space-y-2 border-t border-slate-100 p-5 pt-0 text-xs leading-relaxed text-slate-700 sm:text-sm">
-                <p>
-                  <b>Color Vision of Life</b> — премиальный бренд алмазной мозаики и медитативного творчества. Мы
-                  создаем наборы, в которых каждая деталь доведена до совершенства: от плотного художественного холста и
-                  сверхстойкого немецкого клея до кристаллов с безупречной лазерной огранкой.
-                </p>
-                <p>
-                  Каждая картина оживает благодаря глубокой цветопередаче и технологии дополненной реальности (AR),
-                  позволяющей увидеть движение сюжета прямо через экран смартфона.
-                </p>
-              </div>
-            )}
-          </div>
+              {/* Описания бренда в API пока нет — показываем то, что есть, без выдуманного текста. */}
+              <p className="text-xs leading-relaxed font-bold text-slate-900 sm:text-sm">{product.brand}</p>
+            </Accordion>
+          )}
 
           {/* Accordion 4: Доставка и оплата */}
           <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
@@ -915,3 +783,26 @@ export const ProductPage: React.FC = () => {
     </div>
   );
 };
+
+const Accordion: React.FC<{
+  icon: React.ReactNode;
+  title: string;
+  open: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}> = ({ icon, title, open, onToggle, children }) => (
+  <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
+    <button
+      onClick={onToggle}
+      aria-expanded={open}
+      className="flex w-full cursor-pointer items-center justify-between p-5 text-left text-sm font-bold text-slate-900 hover:bg-slate-50 sm:text-base"
+    >
+      <div className="flex items-center gap-3">
+        {icon}
+        <span>{title}</span>
+      </div>
+      {open ? <ChevronUp className="h-5 w-5 text-slate-400" /> : <ChevronDown className="h-5 w-5 text-slate-400" />}
+    </button>
+    {open && <div className="border-t border-slate-100 p-5">{children}</div>}
+  </div>
+);

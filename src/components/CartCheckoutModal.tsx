@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { getVariantPrice } from '../lib/pricing';
+import { CART_MAX_QUANTITY } from '../api/cart';
+import { LoadErrorBox, toLoadError } from './LoadErrorBox';
 import { Order } from '../types';
 import confetti from 'canvas-confetti';
 import { X, ShoppingBag, Trash2, ArrowRight, QrCode, CreditCard, CheckCircle2, ArrowLeft, Coins } from 'lucide-react';
@@ -12,6 +13,9 @@ export const CartCheckoutModal: React.FC = () => {
     isCartOpen,
     setIsCartOpen,
     cart,
+    cartStatus,
+    cartError,
+    reloadCart,
     removeFromCart,
     updateCartQuantity,
     cartTotalCount,
@@ -39,15 +43,25 @@ export const CartCheckoutModal: React.FC = () => {
   // Completed order placeholder
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
 
+  // Гость нажал «Перейти к оформлению» и вошёл — возвращаем его в корзину (уже слитую с серверной).
+  const resumeAfterLogin = useRef(false);
+  useEffect(() => {
+    if (isLoggedIn && resumeAfterLogin.current) {
+      resumeAfterLogin.current = false;
+      setIsCartOpen(true);
+    }
+  }, [isLoggedIn]);
+
   if (!isCartOpen) return null;
 
   const discountAmount = useBonuses ? maxBonusUsable : 0;
   const finalPrice = Math.max(0, cartTotalPrice - discountAmount);
 
   const handleProceedToCheckout = () => {
-    if (cart.length === 0) return;
+    if (cart.length === 0 || cartStatus !== 'ready') return;
     // A guest keeps the cart but signs in before checkout; the cart stays in place after login.
     if (!isLoggedIn) {
+      resumeAfterLogin.current = true;
       setIsCartOpen(false);
       setIsAuthModalOpen(true);
       return;
@@ -128,7 +142,19 @@ export const CartCheckoutModal: React.FC = () => {
           {/* ================= STEP 1: CART LIST ================= */}
           {checkoutStep === 'cart' && (
             <div className="flex-1 space-y-6 overflow-y-auto p-5 sm:p-6">
-              {cart.length === 0 ? (
+              {cartStatus === 'error' ? (
+                <LoadErrorBox
+                  error={toLoadError(cartError)}
+                  title="Не удалось загрузить корзину"
+                  onRetry={reloadCart}
+                />
+              ) : cartStatus === 'loading' && cart.length === 0 ? (
+                <div className="space-y-3" aria-busy="true">
+                  {[0, 1].map((i) => (
+                    <div key={i} className="h-24 animate-pulse rounded-2xl bg-slate-100" />
+                  ))}
+                </div>
+              ) : cart.length === 0 ? (
                 <div className="space-y-4 py-16 text-center">
                   <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-2xl text-slate-400">
                     🛒
@@ -150,26 +176,28 @@ export const CartCheckoutModal: React.FC = () => {
                   <div className="space-y-3">
                     {cart.map((item) => (
                       <div
-                        key={`${item.product.id}-${item.selectedSubframe}-${item.selectedSize}`}
+                        key={item.productId}
                         className="flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-slate-50 p-3.5 shadow-xs transition-colors hover:border-purple-200 sm:gap-4"
                       >
                         <img
-                          src={item.product.images[0]}
-                          alt={item.product.name}
+                          src={item.image}
+                          alt={item.name}
                           className="h-16 w-16 flex-shrink-0 rounded-xl border border-slate-200 object-cover sm:h-20 sm:w-20"
                         />
                         <div className="min-w-0 flex-1">
-                          <h4 className="truncate text-xs font-bold text-slate-900 sm:text-sm">{item.product.name}</h4>
-                          <div className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-500">
-                            <span>{item.selectedSize} см</span>
-                            <span>•</span>
-                            <span className="font-medium text-slate-600">{item.selectedSubframe}</span>
-                          </div>
+                          <h4 className="truncate text-xs font-bold text-slate-900 sm:text-sm">{item.name}</h4>
+                          {(item.size || item.subframe) && (
+                            <div className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-500">
+                              {item.size && <span>{item.size} см</span>}
+                              {item.size && item.subframe && <span>•</span>}
+                              {item.subframe && <span className="font-medium text-slate-600">{item.subframe}</span>}
+                            </div>
+                          )}
+                          {!item.inStock && (
+                            <div className="mt-0.5 text-[11px] font-semibold text-rose-500">Нет в наличии</div>
+                          )}
                           <div className="mt-1 font-mono text-xs font-black text-purple-700 sm:text-sm">
-                            {(
-                              getVariantPrice(item.product, item.selectedSize, item.selectedSubframe) * item.quantity
-                            ).toLocaleString()}{' '}
-                            ₽
+                            {(item.price * item.quantity).toLocaleString()} ₽
                           </div>
                         </div>
 
@@ -177,9 +205,7 @@ export const CartCheckoutModal: React.FC = () => {
                         <div className="flex items-center gap-2">
                           <div className="flex items-center rounded-xl border border-slate-200 bg-white p-0.5 shadow-xs">
                             <button
-                              onClick={() =>
-                                updateCartQuantity(item.product.id, item.selectedSubframe, item.selectedSize, -1)
-                              }
+                              onClick={() => updateCartQuantity(item.productId, -1)}
                               className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-100"
                             >
                               -
@@ -188,17 +214,16 @@ export const CartCheckoutModal: React.FC = () => {
                               {item.quantity}
                             </span>
                             <button
-                              onClick={() =>
-                                updateCartQuantity(item.product.id, item.selectedSubframe, item.selectedSize, 1)
-                              }
-                              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-100"
+                              onClick={() => updateCartQuantity(item.productId, 1)}
+                              disabled={item.quantity >= CART_MAX_QUANTITY}
+                              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               +
                             </button>
                           </div>
 
                           <button
-                            onClick={() => removeFromCart(item.product.id, item.selectedSubframe, item.selectedSize)}
+                            onClick={() => removeFromCart(item.productId)}
                             className="cursor-pointer rounded-xl p-2 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
                             title="Удалить"
                           >
@@ -267,7 +292,8 @@ export const CartCheckoutModal: React.FC = () => {
 
                     <button
                       onClick={handleProceedToCheckout}
-                      className="flex h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 active:scale-95"
+                      disabled={cartStatus !== 'ready'}
+                      className="flex h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 active:scale-95 disabled:cursor-wait disabled:opacity-60"
                     >
                       <span>Перейти к оформлению</span>
                       <ArrowRight className="h-4 w-4" />

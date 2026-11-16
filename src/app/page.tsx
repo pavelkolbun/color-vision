@@ -1,5 +1,5 @@
 import { CatalogView } from '../components/CatalogView';
 
-export default function CatalogPage() {
+export default function HomePage() {
   return <CatalogView />;
 }

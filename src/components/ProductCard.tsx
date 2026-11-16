@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Product } from '../types';
+import { ProductImage } from './ProductImage';
 import { Star, Heart, Bookmark, ShoppingBag, BellRing } from 'lucide-react';
 
 export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
@@ -29,7 +30,7 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
         className="relative aspect-[4/3] w-full flex-shrink-0 cursor-pointer overflow-hidden bg-slate-100"
         onClick={() => openProductPage(product)}
       >
-        <img
+        <ProductImage
           src={product.images[activeImageIndex] || product.images[0]}
           alt={product.name}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -109,13 +110,15 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
         <div className="space-y-1.5">
           {/* Attributes tags */}
           <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
-            <span className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-slate-700">
-              {product.size}
-            </span>
-            <span>•</span>
-            <span className="truncate">{product.subframe}</span>
-            <span>•</span>
-            <span className="font-mono font-bold text-purple-700">{product.colorCount} цветов</span>
+            {product.size && (
+              <span className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-slate-700">
+                {product.size}
+              </span>
+            )}
+            {product.subframe && <span className="truncate">{product.subframe}</span>}
+            {product.colorCount > 0 && (
+              <span className="font-mono font-bold text-purple-700">{product.colorCount} цветов</span>
+            )}
           </div>
 
           {/* Product Name */}
@@ -138,7 +141,8 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
 
         {/* Price & Action Button */}
         <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
-          <div>
+          {/* Нет в наличии — цену не показываем: купить по ней всё равно нельзя (состояние товара по ТЗ 2.3). */}
+          {product.inStock ? (
             <div className="flex items-baseline gap-1.5">
               <span className="font-mono text-base font-black text-purple-700 sm:text-lg">
                 {product.price.toLocaleString()} ₽
@@ -149,7 +153,9 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
                 </span>
               )}
             </div>
-          </div>
+          ) : (
+            <span className="text-xs font-bold text-slate-500 sm:text-sm">Нет в наличии</span>
+          )}
 
           {product.inStock ? (
             <button
@@ -169,7 +175,7 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
               }`}
             >
               <BellRing className="h-3.5 w-3.5" />
-              <span>{waitlisted ? 'В листе' : 'Лист'}</span>
+              <span>{waitlisted ? 'Сообщим' : 'Сообщить'}</span>
             </button>
           )}
         </div>

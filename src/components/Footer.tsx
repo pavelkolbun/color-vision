@@ -2,12 +2,15 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useApp } from '../context/AppContext';
+import { catalogPath } from '../lib/catalogFilters';
 import { FOOTER_LEGAL_PAGES } from '../lib/legalPages';
 import { Sparkles, Phone, Mail, MapPin, Heart, ShieldCheck, Gift } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   const { setActiveTab } = useApp();
+  const router = useRouter();
 
   return (
     <footer className="w-full border-t border-slate-200 bg-white text-xs text-slate-600">
@@ -71,7 +74,7 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <button
-                  onClick={() => setActiveTab('catalog')}
+                  onClick={() => router.push(catalogPath({ size: '40×50' }))}
                   className="cursor-pointer transition-colors hover:text-purple-600"
                 >
                   Формат 40×50 Grand Deluxe

@@ -13,6 +13,8 @@ interface CategoryProductSliderProps {
   icon?: React.ReactNode;
   products: Product[];
   onViewAll?: () => void;
+  /** Подпись ссылки справа в шапке слайдера */
+  viewAllLabel?: string;
 }
 
 export const CategoryProductSlider: React.FC<CategoryProductSliderProps> = ({
@@ -23,6 +25,7 @@ export const CategoryProductSlider: React.FC<CategoryProductSliderProps> = ({
   icon,
   products,
   onViewAll,
+  viewAllLabel = 'Смотреть все',
 }) => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -63,7 +66,7 @@ export const CategoryProductSlider: React.FC<CategoryProductSliderProps> = ({
                 onClick={onViewAll}
                 className="mr-2 flex cursor-pointer items-center gap-1 text-xs font-bold text-purple-600 hover:text-purple-700 hover:underline"
               >
-                <span>Смотреть все</span>
+                <span>{viewAllLabel}</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
             )}

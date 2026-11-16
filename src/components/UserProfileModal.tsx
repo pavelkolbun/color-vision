@@ -2,7 +2,13 @@
 
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
+import Link from 'next/link';
 import { LEGAL_PAGES } from '../lib/legalPages';
+import { productPath } from '../lib/routes';
+import { formatLongDate } from '../lib/dateTime';
+import { useMyOrders } from '../hooks/useMyOrders';
+import type { OrderPreview } from '../api/orders';
+import { LoadErrorBox } from './LoadErrorBox';
 import {
   User as UserIcon,
   Shield,
@@ -22,7 +28,11 @@ import {
   X,
   LogOut,
   Lock,
+  Loader2,
+  ImageOff,
 } from 'lucide-react';
+
+const orderDate = (o: OrderPreview) => (o.createdAt ? formatLongDate(new Date(o.createdAt)) : '');
 
 export const UserProfileModal: React.FC = () => {
   const {
@@ -32,7 +42,6 @@ export const UserProfileModal: React.FC = () => {
     updateUserProfile,
     deleteUserAccount,
     setIsLogoutConfirmOpen,
-    orders,
     favorites,
     wishlist,
     waitlist,
@@ -57,6 +66,10 @@ export const UserProfileModal: React.FC = () => {
   useEffect(() => {
     setActiveProfileTab(sectionFromUrl);
   }, [sectionFromUrl]);
+
+  const myOrders = useMyOrders(isLoggedIn && !!currentUser);
+  const { orders } = myOrders;
+  const ordersCount = myOrders.total === null ? '…' : String(myOrders.total);
 
   // Edit profile form
   const [isEditing, setIsEditing] = useState(false);
@@ -249,7 +262,7 @@ export const UserProfileModal: React.FC = () => {
       <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-2">
         {[
           { id: 'overview', label: 'Главная', icon: <UserIcon className="h-4 w-4" /> },
-          { id: 'orders', label: `Мои заказы (${orders.length})`, icon: <ShoppingBag className="h-4 w-4" /> },
+          { id: 'orders', label: `Мои заказы (${ordersCount})`, icon: <ShoppingBag className="h-4 w-4" /> },
           { id: 'favorites', label: `Избранное (${favorites.length})`, icon: <Heart className="h-4 w-4" /> },
           { id: 'wishlist', label: `Вишлист (${wishlist.length})`, icon: <Bookmark className="h-4 w-4" /> },
           { id: 'waitlist', label: `Лист ожидания (${waitlist.length})`, icon: <Bell className="h-4 w-4" /> },
@@ -293,7 +306,7 @@ export const UserProfileModal: React.FC = () => {
                     onClick={() => setActiveProfileTab('orders')}
                     className="text-[11px] font-bold text-purple-600 hover:underline"
                   >
-                    Все ({orders.length})
+                    Все ({ordersCount})
                   </button>
                 </div>
 
@@ -304,12 +317,12 @@ export const UserProfileModal: React.FC = () => {
                       className="space-y-1 rounded-xl border border-slate-200/60 bg-slate-50 p-3 text-xs"
                     >
                       <div className="flex justify-between font-bold text-slate-900">
-                        <span>Заказ #{ord.orderNumber}</span>
-                        <span className="font-mono text-purple-700">{ord.finalAmount.toLocaleString()} ₽</span>
+                        <span>Заказ #{ord.id}</span>
+                        <span className="font-mono text-purple-700">{ord.totalPrice}</span>
                       </div>
                       <div className="flex justify-between text-[11px] text-slate-500">
-                        <span>{ord.date}</span>
-                        <span className="font-medium text-emerald-600">{ord.orderStatus}</span>
+                        <span>{orderDate(ord)}</span>
+                        <span className="font-medium text-emerald-600">{ord.status}</span>
                       </div>
                     </div>
                   ))}
@@ -395,68 +408,120 @@ export const UserProfileModal: React.FC = () => {
       {activeProfileTab === 'orders' && (
         <div className="space-y-4">
           <h2 className="text-base font-bold text-slate-900">История заказов</h2>
-          {orders.length === 0 ? (
+          {orders.length === 0 && myOrders.loading ? (
+            <div className="flex justify-center rounded-3xl border border-slate-200 bg-white p-10">
+              <Loader2 className="h-6 w-6 animate-spin text-purple-600" />
+            </div>
+          ) : orders.length === 0 && myOrders.error ? (
+            <LoadErrorBox error={myOrders.error} title="Не удалось загрузить заказы" onRetry={myOrders.loadMore} />
+          ) : orders.length === 0 ? (
             <div className="space-y-3 rounded-3xl border border-slate-200 bg-white p-10 text-center shadow-xs">
               <ShoppingBag className="mx-auto h-10 w-10 text-slate-300" />
               <div className="text-sm font-bold text-slate-900">Вы еще не оформляли заказы</div>
               <p className="text-xs text-slate-500">Все ваши покупки будут сохраняться здесь.</p>
             </div>
           ) : (
-            orders.map((ord) => (
-              <div
-                key={ord.id}
-                className="space-y-4 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-6"
-              >
-                <div className="flex flex-col justify-between gap-2 border-b border-slate-100 pb-3 sm:flex-row sm:items-center">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-sm font-black text-slate-900">Заказ #{ord.orderNumber}</span>
-                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
-                        {ord.orderStatus}
-                      </span>
+            <>
+              {orders.map((ord) => (
+                <div
+                  key={ord.id}
+                  className="space-y-4 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-6"
+                >
+                  <div className="flex flex-col justify-between gap-2 border-b border-slate-100 pb-3 sm:flex-row sm:items-center">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-sm font-black text-slate-900">Заказ #{ord.id}</span>
+                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                          {ord.status}
+                        </span>
+                      </div>
+                      {ord.createdAt && (
+                        <div className="mt-0.5 text-xs text-slate-500">Дата оформления: {orderDate(ord)}</div>
+                      )}
                     </div>
-                    <div className="mt-0.5 text-xs text-slate-500">Дата оформления: {ord.date}</div>
-                  </div>
-                  <div className="text-left sm:text-right">
-                    <div className="font-mono text-base font-black text-purple-700">
-                      {ord.finalAmount.toLocaleString()} ₽
+                    <div className="text-left sm:text-right">
+                      <div className="font-mono text-base font-black text-purple-700">{ord.totalPrice}</div>
+                      {ord.paymentMethod && <div className="text-[11px] text-slate-500">{ord.paymentMethod}</div>}
                     </div>
-                    <div className="text-[11px] text-slate-500">{ord.paymentMethod}</div>
                   </div>
-                </div>
 
-                {/* Items in order */}
-                <div className="space-y-2">
-                  {ord.items.map((item, i) => (
-                    <div key={i} className="flex items-center justify-between py-1 text-xs">
-                      <div className="flex items-center gap-3">
-                        <img
-                          src={item.product.images[0]}
-                          alt=""
-                          className="h-10 w-10 rounded-lg border border-slate-200 object-cover"
-                        />
-                        <div>
-                          <div className="font-bold text-slate-900">{item.product.name}</div>
-                          <div className="text-[10px] text-slate-500">
-                            {item.size} см • {item.subframe} • {item.quantity} шт.
+                  {/* Items in order */}
+                  <div className="space-y-2">
+                    {ord.items.map((item, i) => {
+                      const content = (
+                        <>
+                          {item.imageUrl ? (
+                            <img
+                              src={item.imageUrl}
+                              alt=""
+                              className="h-10 w-10 rounded-lg border border-slate-200 object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-slate-50">
+                              <ImageOff className="h-4 w-4 text-slate-300" />
+                            </div>
+                          )}
+                          <div>
+                            <div className="font-bold text-slate-900">{item.title}</div>
+                            <div className="text-[10px] text-slate-500">{item.quantity} шт.</div>
                           </div>
+                        </>
+                      );
+                      return (
+                        <div key={i} className="flex items-center justify-between gap-3 py-1 text-xs">
+                          {item.productId ? (
+                            <Link
+                              href={productPath(item.productId)}
+                              className="flex items-center gap-3 hover:underline"
+                            >
+                              {content}
+                            </Link>
+                          ) : (
+                            <div className="flex items-center gap-3">{content}</div>
+                          )}
+                          <div className="font-mono font-bold whitespace-nowrap text-slate-900">{item.totalPrice}</div>
                         </div>
-                      </div>
-                      <div className="font-mono font-bold text-slate-900">
-                        {(item.price * item.quantity).toLocaleString()} ₽
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2 text-xs text-slate-500">
-                  <div>
-                    Доставка: {ord.deliveryAddress} ({ord.deliveryType})
+                      );
+                    })}
                   </div>
-                  <div className="font-mono font-bold text-purple-700">+{ord.earnedBonusPoints} бонусов начислено</div>
+
+                  {(ord.deliveryAddress || ord.trackingNumber) && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2 text-xs text-slate-500">
+                      {ord.deliveryAddress && <div>Доставка: {ord.deliveryAddress}</div>}
+                      {ord.trackingNumber &&
+                        (ord.trackingUrl ? (
+                          <a
+                            href={ord.trackingUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-bold text-purple-700 hover:underline"
+                          >
+                            Трек-номер: {ord.trackingNumber}
+                          </a>
+                        ) : (
+                          <div className="font-bold text-slate-700">Трек-номер: {ord.trackingNumber}</div>
+                        ))}
+                    </div>
+                  )}
                 </div>
-              </div>
-            ))
+              ))}
+
+              {myOrders.error && (
+                <LoadErrorBox error={myOrders.error} title="Не удалось загрузить заказы" onRetry={myOrders.loadMore} />
+              )}
+              {myOrders.hasMore && !myOrders.error && (
+                <div className="flex justify-center">
+                  <button
+                    onClick={myOrders.loadMore}
+                    disabled={myOrders.loading}
+                    className="flex h-btn cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-white px-6 text-xs font-bold text-slate-700 transition-colors hover:border-purple-300 hover:text-purple-700 disabled:cursor-default disabled:opacity-60"
+                  >
+                    {myOrders.loading && <Loader2 className="h-4 w-4 animate-spin" />}
+                    <span>Показать ещё</span>
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       )}

@@ -5,39 +5,12 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useApp } from '../context/AppContext';
 import { getNews, getNewsArticle, type NewsArticle, type NewsPreview } from '../api/news';
 import { ApiError } from '../api/http';
+import { LoadErrorBox as ErrorBox, toLoadError, type LoadError } from './LoadErrorBox';
 import { formatNewsDate } from '../lib/news';
 import { newsPath, pathToNewsId } from '../lib/routes';
-import { Calendar, Share2, ArrowRight, X, Newspaper, RefreshCw, WifiOff, AlertCircle, Loader2 } from 'lucide-react';
+import { Calendar, Share2, ArrowRight, X, Newspaper, Loader2 } from 'lucide-react';
 
 const PAGE_SIZE = 12;
-
-type LoadError = { message: string; isNetwork: boolean };
-
-function toLoadError(e: unknown): LoadError {
-  return {
-    message: e instanceof Error ? e.message : 'Что-то пошло не так. Попробуйте ещё раз.',
-    isNetwork: e instanceof ApiError && e.isNetwork,
-  };
-}
-
-const ErrorBox: React.FC<{ error: LoadError; title: string; onRetry: () => void }> = ({ error, title, onRetry }) => (
-  <div className="flex flex-col items-center gap-3 rounded-3xl border border-slate-200 bg-white p-8 text-center">
-    {error.isNetwork ? (
-      <WifiOff className="h-8 w-8 text-slate-400" />
-    ) : (
-      <AlertCircle className="h-8 w-8 text-slate-400" />
-    )}
-    <p className="text-sm font-bold text-slate-900">{error.isNetwork ? 'Нет подключения к интернету' : title}</p>
-    <p className="max-w-sm text-xs text-slate-500">{error.message}</p>
-    <button
-      onClick={onRetry}
-      className="flex h-btn cursor-pointer items-center gap-1.5 rounded-full bg-purple-600 px-5 text-xs font-bold text-white transition-colors hover:bg-purple-700"
-    >
-      <RefreshCw className="h-3.5 w-3.5" />
-      <span>Повторить</span>
-    </button>
-  </div>
-);
 
 export const NewsSection: React.FC = () => {
   const { showToast } = useApp();

@@ -14,7 +14,8 @@ export interface Product {
   size: MosaicSize;
   canvasSize: string; // e.g. "30 × 40 см"
   brand: string;
-  subframe: SubframeOption;
+  /** Нет, если бэкенд не прислал frame_type — не утверждаем ни одно значение */
+  subframe?: SubframeOption;
   collection: string;
   colorCount: number;
   description: string;
@@ -23,11 +24,14 @@ export interface Product {
   inStock: boolean;
   price: number;
   oldPrice?: number;
+  /** Скидка в процентах (целое); есть только вместе с oldPrice */
+  discountPercent?: number;
   packageContents: string[];
   packageDimensions: {
     length: number;
     width: number;
     height: number;
+    /** кг; 0 — нет данных */
     weight: number;
   };
   country: string;
@@ -138,11 +142,18 @@ export interface User {
   profileWidgetsConfig: string[];
 }
 
+/** Позиция корзины — конкретный товар; размер и подрамник — его характеристики, не выбор покупателя. */
 export interface CartItem {
-  product: Product;
+  productId: string;
+  name: string;
+  image: string;
+  /** Цена за единицу, ₽ */
+  price: number;
+  inStock: boolean;
   quantity: number;
-  selectedSubframe: SubframeOption;
-  selectedSize: MosaicSize;
+  /** Характеристики для подписи; серверная позиция их не содержит — дополняются из каталога, если товар загружен. */
+  size?: string;
+  subframe?: SubframeOption;
 }
 
 export interface Order {
@@ -150,13 +161,7 @@ export interface Order {
   orderNumber: string;
   userId: string;
   date: string;
-  items: {
-    product: Product;
-    quantity: number;
-    price: number;
-    subframe: SubframeOption;
-    size: MosaicSize;
-  }[];
+  items: CartItem[];
   totalAmount: number;
   discountAmount: number;
   usedBonusPoints: number;

@@ -1,0 +1,123 @@
+// Заказы текущего пользователя: GET /v1/users/me/orders.
+// В doc/api.json ответ описан голым массивом, фактически — Laravel-пагинация { data, links, meta }.
+import { flag, num } from '../lib/apiValues';
+import { request } from './http';
+
+interface OrderItemResource {
+  item_type: string;
+  item_id: number | string;
+  title: string;
+  description: string | null;
+  image_url: string | null;
+  sku: string | null;
+  price: number | string;
+  formatted_price: string | null;
+  selling_price: number | string;
+  formatted_selling_price: string | null;
+  quantity: number | string;
+  total_price: number | string;
+  formatted_total_price: string | null;
+  currency: string;
+}
+
+interface DeliveryResource {
+  status: string;
+  type: string;
+  city: string;
+  address: string;
+  recipient_name: string;
+  tracking_number: string | null;
+  tracking_url: string | null;
+  carrier_status: string | null;
+}
+
+interface PaymentResource {
+  payment_method: string;
+  status: string;
+}
+
+interface OrderPreviewResource {
+  id: number | string;
+  created_at: string | null;
+  total_price: number | string;
+  formatted_total_price: string;
+  currency: string;
+  status: string;
+  display_status: string;
+  can_be_paid: boolean | string;
+  payment: PaymentResource | null;
+  delivery: DeliveryResource | null;
+  items: OrderItemResource[];
+}
+
+export interface OrderPreviewItem {
+  /** id товара каталога, если позиция — товар */
+  productId: string | null;
+  title: string;
+  imageUrl: string | null;
+  quantity: number;
+  totalPrice: string;
+}
+
+export interface OrderPreview {
+  id: string;
+  /** ISO 8601 (UTC); форматировать на клиенте */
+  createdAt: string | null;
+  totalPrice: string;
+  status: string;
+  canBePaid: boolean;
+  paymentMethod: string | null;
+  deliveryAddress: string | null;
+  trackingNumber: string | null;
+  trackingUrl: string | null;
+  items: OrderPreviewItem[];
+}
+
+const PAYMENT_METHODS: Record<string, string> = { card: 'Банковская карта', sbp: 'СБП' };
+
+// Бэкенд отдаёт готовые formatted_* — берём их, чтобы не гадать с единицами (в каталоге цены
+// фактически в копейках, вопреки контракту). Фолбэк — так же, как в каталоге: копейки → рубли.
+const money = (formatted: string | null, raw: number | string) =>
+  formatted || `${Math.round(num(raw) / 100).toLocaleString('ru-RU')} ₽`;
+
+function toOrder(r: OrderPreviewResource): OrderPreview {
+  const d = r.delivery;
+  return {
+    id: String(r.id),
+    createdAt: r.created_at,
+    totalPrice: money(r.formatted_total_price, r.total_price),
+    status: r.display_status || r.status,
+    canBePaid: flag(r.can_be_paid),
+    paymentMethod: r.payment ? (PAYMENT_METHODS[r.payment.payment_method] ?? r.payment.payment_method) : null,
+    deliveryAddress: d ? [d.city, d.address].filter(Boolean).join(', ') || null : null,
+    trackingNumber: d?.tracking_number ?? null,
+    trackingUrl: d?.tracking_url ?? null,
+    items: (r.items ?? []).map((i) => ({
+      productId: i.item_type === 'product' ? String(i.item_id) : null,
+      title: i.title,
+      imageUrl: i.image_url,
+      quantity: num(i.quantity),
+      totalPrice: money(i.formatted_total_price, i.total_price),
+    })),
+  };
+}
+
+export interface OrdersPage {
+  orders: OrderPreview[];
+  hasMore: boolean;
+  total: number;
+}
+
+interface OrdersResponse {
+  data: OrderPreviewResource[];
+  meta: { current_page: number; last_page: number; total: number };
+}
+
+export async function getMyOrders(page: number, limit: number): Promise<OrdersPage> {
+  const res = await request<OrdersResponse>(`v1/users/me/orders?page=${page}&limit=${limit}`);
+  return {
+    orders: (res.data ?? []).map(toOrder),
+    hasMore: res.meta.current_page < res.meta.last_page,
+    total: num(res.meta.total),
+  };
+}
