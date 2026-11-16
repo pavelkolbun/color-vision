@@ -8,13 +8,16 @@ import { logout as apiLogout } from '../api/auth';
 import { getMe } from '../api/users';
 import { getAllProducts, getProduct } from '../api/catalog';
 import { CART_MAX_QUANTITY, getCartItems, removeCartItem, setCartQuantities } from '../api/cart';
+import { addToWaitlist, getWaitlist, removeFromWaitlist } from '../api/waitlist';
+import { addFavorite, getFavorites, removeFavorite } from '../api/favorites';
+import { addToWishlist, getWishlist, removeFromWishlist } from '../api/wishlist';
+import { useServerIdList } from '../hooks/useServerIdList';
 import { num } from '../lib/apiValues';
 import { pathToProductId, pathToTab, productPath, tabToPath } from '../lib/routes';
 import {
   Product,
   Review,
   GenerationCode,
-  NotificationItem,
   User,
   CartItem,
   Order,
@@ -23,7 +26,14 @@ import {
   MosaicStyle,
   MosaicVariant,
 } from '../types';
-import { INITIAL_REVIEWS, INITIAL_CODES, INITIAL_NOTIFICATIONS } from '../data/mockData';
+import { INITIAL_REVIEWS, INITIAL_CODES } from '../data/mockData';
+import {
+  AppNotification,
+  getMyNotifications,
+  getUnreadNotificationsCount,
+  markAllNotificationsRead,
+  markNotificationRead,
+} from '../api/notifications';
 
 export type AppTab =
   | 'home'
@@ -115,7 +125,14 @@ interface AppContextType {
   submitReview: (productId: string, rating: number, authorName: string, text: string) => void;
 
   // Notifications
-  notifications: NotificationItem[];
+  notifications: AppNotification[];
+  notificationsStatus: 'idle' | 'loading' | 'ready' | 'error';
+  notificationsError: string | null;
+  notificationsHasMore: boolean;
+  isLoadingMoreNotifications: boolean;
+  /** Перезагрузить первую страницу (открытие списка, «Повторить») */
+  loadNotifications: () => void;
+  loadMoreNotifications: () => void;
   unreadNotificationsCount: number;
   markNotificationAsRead: (id: string) => void;
   markAllNotificationsAsRead: () => void;
@@ -201,11 +218,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [cartError, setCartError] = useState<unknown>(null);
   const [isCartOpenRaw, setIsCartOpenRaw] = useState(false);
 
-  // Favorites, Wishlist, Waitlist
-  const [favorites, setFavorites] = usePersistentState<string[]>('cvl_favorites', ['prod-1', 'prod-3']);
-  const [wishlist, setWishlist] = usePersistentState<string[]>('cvl_wishlist', ['prod-2', 'prod-4']);
-  const [waitlist, setWaitlist] = usePersistentState<string[]>('cvl_waitlist', ['prod-7']);
-
   // User
   // Сессия — httpOnly-cookie на BFF (src/app/api/backend). Клиент знает о ней только по ответу GET /users/me.
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -284,8 +296,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Reviews
   const [reviews, setReviews] = usePersistentState<Review[]>('cvl_reviews', INITIAL_REVIEWS);
 
-  // Notifications
-  const [notifications, setNotifications] = usePersistentState<NotificationItem[]>('cvl_notifs', INITIAL_NOTIFICATIONS);
+  // Notifications — из API, только для вошедших.
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
+  const [notificationsStatus, setNotificationsStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
+  const [notificationsError, setNotificationsError] = useState<string | null>(null);
+  const [notificationsPage, setNotificationsPage] = useState(1);
+  const [notificationsHasMore, setNotificationsHasMore] = useState(false);
+  const [isLoadingMoreNotifications, setIsLoadingMoreNotifications] = useState(false);
+  const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0);
+  // Отбрасываем ответы устаревших запросов (выход из аккаунта, повторная загрузка).
+  const notificationsReqId = useRef(0);
 
   // Codes
   const [codes, setCodes] = usePersistentState<GenerationCode[]>('cvl_codes', INITIAL_CODES);
@@ -440,56 +460,48 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const cartTotalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const cartTotalPrice = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
-  // Favorites
-  const toggleFavorite = (productId: string) => {
-    if (!requireAuth()) return;
-    setFavorites((prev) => {
-      const exists = prev.includes(productId);
-      if (exists) {
-        showToast('Удалено из избранного', 'info');
-        return prev.filter((id) => id !== productId);
-      } else {
-        showToast('Добавлено в избранное ❤️');
-        return [...prev, productId];
-      }
-    });
-  };
+  // Избранное, вишлист, лист ожидания — серверные списки, только для вошедших (ТЗ 2.9, 2.10).
+  const toIds = (ps: Product[]) => ps.map((p) => p.id);
+  const listError = (fallback: string) => (e: unknown) =>
+    showToast(e instanceof Error && e.message ? e.message : fallback, 'error');
+  const favoritesList = useServerIdList({
+    enabled: authStatus === 'authed',
+    load: () => getFavorites().then(toIds),
+    add: addFavorite,
+    remove: removeFavorite,
+    onAdded: () => showToast('Добавлено в избранное ❤️'),
+    onRemoved: () => showToast('Удалено из избранного', 'info'),
+    onError: listError('Не удалось обновить избранное'),
+  });
+  const wishlistList = useServerIdList({
+    enabled: authStatus === 'authed',
+    load: () => getWishlist().then(toIds),
+    add: addToWishlist,
+    remove: removeFromWishlist,
+    onAdded: () => showToast('Добавлено в вишлист ✨'),
+    onRemoved: () => showToast('Удалено из вишлиста', 'info'),
+    onError: listError('Не удалось обновить вишлист'),
+  });
+  const waitlistList = useServerIdList({
+    enabled: authStatus === 'authed',
+    load: () => getWaitlist().then(toIds),
+    add: addToWaitlist,
+    remove: removeFromWaitlist,
+    onAdded: () => showToast('Вы добавлены в лист ожидания! Мы уведомим вас о поступлении 🔔'),
+    onRemoved: () => showToast('Удалено из листа ожидания', 'info'),
+    onError: listError('Не удалось обновить лист ожидания'),
+  });
+  const withAuth = (toggle: (id: string) => void) => (productId: string) => requireAuth() && toggle(productId);
 
-  const isFavorite = (productId: string) => favorites.includes(productId);
-
-  // Wishlist
-  const toggleWishlist = (productId: string) => {
-    if (!requireAuth()) return;
-    setWishlist((prev) => {
-      const exists = prev.includes(productId);
-      if (exists) {
-        showToast('Удалено из вишлиста', 'info');
-        return prev.filter((id) => id !== productId);
-      } else {
-        showToast('Добавлено в вишлист ✨');
-        return [...prev, productId];
-      }
-    });
-  };
-
-  const isWishlisted = (productId: string) => wishlist.includes(productId);
-
-  // Waitlist
-  const toggleWaitlist = (productId: string) => {
-    if (!requireAuth()) return;
-    setWaitlist((prev) => {
-      const exists = prev.includes(productId);
-      if (exists) {
-        showToast('Удалено из листа ожидания', 'info');
-        return prev.filter((id) => id !== productId);
-      } else {
-        showToast('Вы добавлены в лист ожидания! Мы уведомим вас о поступлении 🔔');
-        return [...prev, productId];
-      }
-    });
-  };
-
-  const isWaitlisted = (productId: string) => waitlist.includes(productId);
+  const favorites = favoritesList.ids;
+  const toggleFavorite = withAuth(favoritesList.toggle);
+  const isFavorite = favoritesList.has;
+  const wishlist = wishlistList.ids;
+  const toggleWishlist = withAuth(wishlistList.toggle);
+  const isWishlisted = wishlistList.has;
+  const waitlist = waitlistList.ids;
+  const toggleWaitlist = withAuth(waitlistList.toggle);
+  const isWaitlisted = waitlistList.has;
 
   // Auth
   const loginUser = (user: User) => {
@@ -524,9 +536,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const deleteUserAccount = () => {
     setCurrentUser(null);
     setAuthStatus('guest');
-    setFavorites([]);
-    setWishlist([]);
-    setWaitlist([]);
     setGuestCart([]);
     showToast('Учетная запись успешно удалена', 'info');
   };
@@ -565,19 +574,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       updateUserProfile({ bonusPoints: Math.max(0, netPoints) });
     }
 
-    // Add notification
-    const orderNotif: NotificationItem = {
-      id: `notif-${Date.now()}`,
-      userId: currentUser?.id,
-      title: `Заказ #${orderNumber} оформлен!`,
-      message: `Спасибо за покупку! Начислено +${earned} бонусов CVL Club. Мы готовим ваш набор к отправке.`,
-      channel: 'in-app',
-      date: new Date().toLocaleString('ru-RU', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }),
-      isRead: false,
-      targetScreen: 'orders',
-    };
-    setNotifications((prev) => [orderNotif, ...prev]);
-
     return newOrder;
   };
 
@@ -600,15 +596,96 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   // Notifications
-  const unreadNotificationsCount = notifications.filter((n) => !n.isRead).length;
+  const NOTIFICATIONS_LIMIT = 20;
 
+  const refreshUnreadCount = () => {
+    getUnreadNotificationsCount()
+      .then(setUnreadNotificationsCount)
+      .catch(() => {}); // счётчик второстепенен: при ошибке оставляем прежнее значение
+  };
+
+  const loadNotifications = () => {
+    const reqId = ++notificationsReqId.current;
+    setNotificationsStatus('loading');
+    setNotificationsError(null);
+    getMyNotifications(1, NOTIFICATIONS_LIMIT)
+      .then((res) => {
+        if (reqId !== notificationsReqId.current) return;
+        setNotifications(res.notifications);
+        setNotificationsHasMore(res.hasMore);
+        setNotificationsPage(1);
+        setNotificationsStatus('ready');
+      })
+      .catch((e) => {
+        if (reqId !== notificationsReqId.current) return;
+        setNotificationsError(e?.message ?? 'Не удалось загрузить уведомления.');
+        setNotificationsStatus('error');
+      });
+    refreshUnreadCount();
+  };
+
+  const loadMoreNotifications = () => {
+    if (!notificationsHasMore || isLoadingMoreNotifications) return;
+    const reqId = notificationsReqId.current;
+    const next = notificationsPage + 1;
+    setIsLoadingMoreNotifications(true);
+    getMyNotifications(next, NOTIFICATIONS_LIMIT)
+      .then((res) => {
+        if (reqId !== notificationsReqId.current) return;
+        // Пока листали, могли прийти новые — страницы сдвигаются; убираем дубли по id.
+        setNotifications((prev) => {
+          const seen = new Set(prev.map((n) => n.id));
+          return [...prev, ...res.notifications.filter((n) => !seen.has(n.id))];
+        });
+        setNotificationsHasMore(res.hasMore);
+        setNotificationsPage(next);
+      })
+      .catch(
+        (e) =>
+          reqId === notificationsReqId.current && showToast(e?.message ?? 'Не удалось загрузить уведомления', 'error'),
+      )
+      .finally(() => reqId === notificationsReqId.current && setIsLoadingMoreNotifications(false));
+  };
+
+  // Счётчик — при входе и при возврате на вкладку; список грузится при открытии (см. Header).
+  useEffect(() => {
+    notificationsReqId.current++;
+    setNotifications([]);
+    setNotificationsStatus('idle');
+    setNotificationsHasMore(false);
+    setIsLoadingMoreNotifications(false);
+    setUnreadNotificationsCount(0);
+    if (!isLoggedIn) return;
+    refreshUnreadCount();
+    const onVisible = () => document.visibilityState === 'visible' && refreshUnreadCount();
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [isLoggedIn]);
+
+  // Отметка оптимистичная: при ошибке откатываем и показываем тост.
   const markNotificationAsRead = (id: string) => {
+    const target = notifications.find((n) => n.id === id);
+    if (!target || target.isRead) return;
     setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)));
+    setUnreadNotificationsCount((c) => Math.max(0, c - 1));
+    markNotificationRead(id).catch(() => {
+      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: false } : n)));
+      setUnreadNotificationsCount((c) => c + 1);
+    });
   };
 
   const markAllNotificationsAsRead = () => {
+    const prevList = notifications;
+    const prevCount = unreadNotificationsCount;
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-    showToast('Все уведомления прочитаны');
+    setUnreadNotificationsCount(0);
+    markAllNotificationsRead()
+      .then(() => showToast('Все уведомления прочитаны'))
+      .catch((e) => {
+        setNotifications(prevList);
+        setUnreadNotificationsCount(prevCount);
+        showToast(e?.message ?? 'Не удалось отметить уведомления', 'error');
+      });
   };
 
   // Codes validation
@@ -714,6 +791,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         reviews,
         submitReview,
         notifications,
+        notificationsStatus,
+        notificationsError,
+        notificationsHasMore,
+        isLoadingMoreNotifications,
+        loadNotifications,
+        loadMoreNotifications,
         unreadNotificationsCount,
         markNotificationAsRead,
         markAllNotificationsAsRead,

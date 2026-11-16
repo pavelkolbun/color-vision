@@ -9,6 +9,10 @@ import { formatLongDate } from '../lib/dateTime';
 import { useMyOrders } from '../hooks/useMyOrders';
 import type { OrderPreview } from '../api/orders';
 import { LoadErrorBox } from './LoadErrorBox';
+import { useProductList } from '../hooks/useProductList';
+import { getFavorites } from '../api/favorites';
+import { getWishlist } from '../api/wishlist';
+import { getWaitlist } from '../api/waitlist';
 import {
   User as UserIcon,
   Shield,
@@ -34,6 +38,16 @@ import {
 
 const orderDate = (o: OrderPreview) => (o.createdAt ? formatLongDate(new Date(o.createdAt)) : '');
 
+/** Загрузка / ошибка с повтором для вкладок-списков товаров. */
+const ListState: React.FC<{ state: ReturnType<typeof useProductList> }> = ({ state }) =>
+  state.status === 'error' && state.error ? (
+    <LoadErrorBox error={state.error} title="Не удалось загрузить список" onRetry={state.reload} />
+  ) : (
+    <div className="flex justify-center rounded-3xl border border-slate-200 bg-white p-10">
+      <Loader2 className="h-6 w-6 animate-spin text-purple-600" />
+    </div>
+  );
+
 export const UserProfileModal: React.FC = () => {
   const {
     currentUser,
@@ -45,7 +59,6 @@ export const UserProfileModal: React.FC = () => {
     favorites,
     wishlist,
     waitlist,
-    products,
     openProductPage,
     addToCart,
     toggleFavorite,
@@ -156,9 +169,13 @@ export const UserProfileModal: React.FC = () => {
     showToast('Реферальная ссылка скопирована!');
   };
 
-  const favoriteProducts = products.filter((p) => favorites.includes(p.id));
-  const wishlistProducts = products.filter((p) => wishlist.includes(p.id));
-  const waitlistProducts = products.filter((p) => waitlist.includes(p.id));
+  // Вкладки грузят полные данные своего списка при открытии; состав (и мгновенное удаление) — из контекста.
+  const favoritesData = useProductList(getFavorites, activeProfileTab === 'favorites');
+  const wishlistData = useProductList(getWishlist, activeProfileTab === 'wishlist');
+  const waitlistData = useProductList(getWaitlist, activeProfileTab === 'waitlist');
+  const favoriteProducts = favoritesData.items.filter((p) => favorites.includes(p.id));
+  const wishlistProducts = wishlistData.items.filter((p) => wishlist.includes(p.id));
+  const waitlistProducts = waitlistData.items.filter((p) => waitlist.includes(p.id));
 
   return (
     <div className="animate-in fade-in mx-auto w-full max-w-6xl space-y-8 px-4 py-8 pb-24 sm:px-6">
@@ -534,7 +551,9 @@ export const UserProfileModal: React.FC = () => {
             <span className="font-mono text-xs text-slate-500">{favoriteProducts.length} товаров</span>
           </div>
 
-          {favoriteProducts.length === 0 ? (
+          {favoritesData.status !== 'ready' ? (
+            <ListState state={favoritesData} />
+          ) : favoriteProducts.length === 0 ? (
             <div className="space-y-3 rounded-3xl border border-slate-200 bg-white p-12 text-center shadow-xs">
               <Heart className="mx-auto h-10 w-10 text-slate-300" />
               <div className="text-sm font-bold text-slate-900">В избранном пока нет товаров</div>
@@ -560,9 +579,11 @@ export const UserProfileModal: React.FC = () => {
                       <div className="text-[10px] text-slate-500">
                         {p.size} • {p.colorCount} цветов
                       </div>
-                      <div className="mt-1 font-mono text-xs font-black text-purple-700">
-                        {p.price.toLocaleString()} ₽
-                      </div>
+                      {p.price > 0 && (
+                        <div className="mt-1 font-mono text-xs font-black text-purple-700">
+                          {p.price.toLocaleString()} ₽
+                        </div>
+                      )}
                     </div>
                   </div>
                   <div className="flex gap-2">
@@ -603,7 +624,9 @@ export const UserProfileModal: React.FC = () => {
             </button>
           </div>
 
-          {wishlistProducts.length === 0 ? (
+          {wishlistData.status !== 'ready' ? (
+            <ListState state={wishlistData} />
+          ) : wishlistProducts.length === 0 ? (
             <div className="space-y-3 rounded-3xl border border-slate-200 bg-white p-12 text-center shadow-xs">
               <Bookmark className="mx-auto h-10 w-10 text-slate-300" />
               <div className="text-sm font-bold text-slate-900">В вишлисте пока нет товаров</div>
@@ -629,9 +652,11 @@ export const UserProfileModal: React.FC = () => {
                       <div className="text-[10px] text-slate-500">
                         {p.size} • {p.colorCount} цветов
                       </div>
-                      <div className="mt-1 font-mono text-xs font-black text-purple-700">
-                        {p.price.toLocaleString()} ₽
-                      </div>
+                      {p.price > 0 && (
+                        <div className="mt-1 font-mono text-xs font-black text-purple-700">
+                          {p.price.toLocaleString()} ₽
+                        </div>
+                      )}
                     </div>
                   </div>
                   <div className="flex gap-2">
@@ -665,7 +690,9 @@ export const UserProfileModal: React.FC = () => {
             </p>
           </div>
 
-          {waitlistProducts.length === 0 ? (
+          {waitlistData.status !== 'ready' ? (
+            <ListState state={waitlistData} />
+          ) : waitlistProducts.length === 0 ? (
             <div className="space-y-3 rounded-3xl border border-slate-200 bg-white p-12 text-center shadow-xs">
               <Bell className="mx-auto h-10 w-10 text-slate-300" />
               <div className="text-sm font-bold text-slate-900">Лист ожидания пуст</div>

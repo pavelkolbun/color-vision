@@ -101,18 +101,6 @@ export interface MosaicGenerationOperation {
   createdAt: string;
 }
 
-export interface NotificationItem {
-  id: string;
-  userId?: string;
-  title: string;
-  message: string;
-  channel: 'push' | 'in-app' | 'SMS';
-  date: string;
-  isRead: boolean;
-  targetScreen?: string;
-  targetId?: string;
-}
-
 export interface User {
   id: string;
   phone: string;

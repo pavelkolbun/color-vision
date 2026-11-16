@@ -1,4 +1,4 @@
-import { Product, Review, GenerationCode, NotificationItem, User } from '../types';
+import { Product, Review, GenerationCode, User } from '../types';
 
 export const INITIAL_PRODUCTS: Product[] = [
   {
@@ -374,41 +374,6 @@ export const INITIAL_CODES: GenerationCode[] = [
     status: 'blocked',
     usedByUsers: [],
     createdAt: '2026-09-12',
-  },
-];
-
-export const INITIAL_NOTIFICATIONS: NotificationItem[] = [
-  {
-    id: 'notif-1',
-    userId: 'usr-001',
-    title: 'Вам начислено 500 приветственных бонусов!',
-    message:
-      'Добро пожаловать в Color Vision of Life Club. Используйте бонусы для оплаты до 30% стоимости любого набора.',
-    channel: 'in-app',
-    date: '2026-11-08 14:20',
-    isRead: false,
-    targetScreen: 'profile',
-  },
-  {
-    id: 'notif-2',
-    userId: 'usr-001',
-    title: 'Новые палитры в генераторе мозаики ✨',
-    message:
-      'Добавлены палитры «Океан» и «Винтаж» с расширенным цветовым охватом. Попробуйте сгенерировать новую схему!',
-    channel: 'push',
-    date: '2026-11-07 10:15',
-    isRead: true,
-    targetScreen: 'mosaic_studio',
-  },
-  {
-    id: 'notif-3',
-    userId: 'usr-001',
-    title: 'Ваш заказ CVL-9842 успешно доставлен',
-    message: 'Набор алмазной мозаики по фото CVL Grand Deluxe ожидает вас в пункте выдачи СДЭК.',
-    channel: 'SMS',
-    date: '2026-11-04 18:30',
-    isRead: true,
-    targetScreen: 'orders',
   },
 ];
 

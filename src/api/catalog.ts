@@ -97,7 +97,7 @@ function toQueryString(q: CatalogQuery): string {
 const kopecksToRub = (v: unknown) => Math.round(num(v)) / 100;
 
 // Адаптер к доменной модели Product, на которой построен UI.
-function toProduct(r: ProductPreviewResource | ProductResource): Product {
+export function toProduct(r: ProductPreviewResource | ProductResource): Product {
   const full = 'images' in r ? r : null;
   const original = kopecksToRub(r.price);
   const price = r.selling_price != null ? kopecksToRub(r.selling_price) : original;

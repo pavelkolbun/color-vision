@@ -23,7 +23,14 @@ import {
   Grid,
   ArrowRight,
   LogOut,
+  Loader2,
 } from 'lucide-react';
+
+// Вызывается только на клиенте (список рендерится после открытия), поэтому таймзона пользователя.
+const formatNotificationDate = (iso: string | null) =>
+  iso
+    ? new Date(iso).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+    : '';
 
 export const Header: React.FC = () => {
   const {
@@ -46,6 +53,12 @@ export const Header: React.FC = () => {
     notifications,
     markNotificationAsRead,
     markAllNotificationsAsRead,
+    notificationsStatus,
+    notificationsError,
+    notificationsHasMore,
+    isLoadingMoreNotifications,
+    loadNotifications,
+    loadMoreNotifications,
   } = useApp();
 
   const [isCityDropdownOpen, setIsCityDropdownOpen] = useState(false);
@@ -83,6 +96,20 @@ export const Header: React.FC = () => {
 
   // Подсказки ищет бэкенд, как и выдача каталога.
   const router = useRouter();
+
+  // url уведомления: путь сайта или абсолютная ссылка. Свой домен — через роутер, чужой — в новой вкладке.
+  const openNotificationUrl = (url: string | null) => {
+    if (!url) return;
+    let target: URL;
+    try {
+      target = new URL(url, window.location.origin);
+    } catch {
+      return;
+    }
+    if (target.origin === window.location.origin) router.push(target.pathname + target.search + target.hash);
+    else if (target.protocol === 'http:' || target.protocol === 'https:')
+      window.open(target.href, '_blank', 'noopener');
+  };
   const suggestions = useSearchSuggestions(searchQuery);
   const searchResults = suggestions.items;
 
@@ -471,7 +498,10 @@ export const Header: React.FC = () => {
               {/* Notifications Dropdown */}
               <div ref={notifContainerRef} className="relative">
                 <button
-                  onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
+                  onClick={() => {
+                    if (!isNotificationsOpen) loadNotifications();
+                    setIsNotificationsOpen(!isNotificationsOpen);
+                  }}
                   className="relative cursor-pointer rounded-full p-2.5 text-slate-700 transition-colors hover:bg-slate-100 hover:text-purple-700"
                   title="Уведомления"
                   aria-label="Уведомления"
@@ -479,7 +509,7 @@ export const Header: React.FC = () => {
                   <Bell className="h-5 w-5" />
                   {unreadNotificationsCount > 0 && (
                     <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-purple-600 text-[10px] font-black text-white">
-                      {unreadNotificationsCount}
+                      {unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}
                     </span>
                   )}
                 </button>
@@ -506,38 +536,67 @@ export const Header: React.FC = () => {
                     </div>
 
                     <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
-                      {notifications.length === 0 ? (
+                      {notificationsStatus === 'loading' && notifications.length === 0 ? (
+                        <div className="flex justify-center py-8">
+                          <Loader2 className="h-5 w-5 animate-spin text-purple-600" />
+                        </div>
+                      ) : notificationsStatus === 'error' ? (
+                        <div className="py-6 text-center">
+                          <div className="text-xs text-slate-500">{notificationsError}</div>
+                          <button
+                            onClick={loadNotifications}
+                            className="mt-3 cursor-pointer text-xs font-semibold text-purple-600 hover:underline"
+                          >
+                            Повторить
+                          </button>
+                        </div>
+                      ) : notifications.length === 0 ? (
                         <div className="py-8 text-center text-xs text-slate-400">Уведомлений пока нет</div>
                       ) : (
-                        notifications.map((n) => (
-                          <div
-                            key={n.id}
-                            onClick={() => {
-                              markNotificationAsRead(n.id);
-                              if (n.targetScreen === 'orders') setActiveTab('orders');
-                              if (n.targetScreen === 'mosaic_studio') setActiveTab('mosaic_studio');
-                              if (n.targetScreen === 'profile') setActiveTab('profile');
-                              setIsNotificationsOpen(false);
-                            }}
-                            className={`cursor-pointer rounded-xl border p-2.5 transition-colors ${
-                              n.isRead
-                                ? 'border-transparent bg-slate-50 opacity-75'
-                                : 'border-purple-200 bg-purple-50/70'
-                            }`}
-                          >
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="text-xs font-bold text-slate-900">{n.title}</div>
-                              <span className="text-[9px] whitespace-nowrap text-slate-400">{n.date}</span>
+                        <>
+                          {notifications.map((n) => (
+                            <div
+                              key={n.id}
+                              onClick={() => {
+                                markNotificationAsRead(n.id);
+                                setIsNotificationsOpen(false);
+                                openNotificationUrl(n.url);
+                              }}
+                              className={`cursor-pointer rounded-xl border p-2.5 transition-colors ${
+                                n.isRead
+                                  ? 'border-transparent bg-slate-50 opacity-75'
+                                  : 'border-purple-200 bg-purple-50/70'
+                              }`}
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="text-xs font-bold text-slate-900">{n.title}</div>
+                                <div className="flex shrink-0 items-center gap-1.5">
+                                  <span className="text-[9px] whitespace-nowrap text-slate-400">
+                                    {formatNotificationDate(n.sentAt)}
+                                  </span>
+                                  {!n.isRead && <span className="h-2 w-2 rounded-full bg-purple-600" />}
+                                </div>
+                              </div>
+                              <div className="mt-1 text-[11px] leading-relaxed text-slate-600">{n.body}</div>
+                              {n.imageUrl && (
+                                <img src={n.imageUrl} alt="" className="mt-2 max-h-32 w-full rounded-lg object-cover" />
+                              )}
                             </div>
-                            <div className="mt-1 text-[11px] leading-relaxed text-slate-600">{n.message}</div>
-                            <div className="mt-2 flex items-center justify-between">
-                              <span className="rounded border border-slate-200 bg-white px-2 py-0.5 font-mono text-[9px] text-slate-500 uppercase">
-                                {n.channel}
-                              </span>
-                              {!n.isRead && <span className="h-2 w-2 rounded-full bg-purple-600" />}
-                            </div>
-                          </div>
-                        ))
+                          ))}
+                          {notificationsHasMore && (
+                            <button
+                              onClick={loadMoreNotifications}
+                              disabled={isLoadingMoreNotifications}
+                              className="flex w-full cursor-pointer justify-center py-2 text-xs font-semibold text-purple-600 hover:underline disabled:cursor-default"
+                            >
+                              {isLoadingMoreNotifications ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                'Показать ещё'
+                              )}
+                            </button>
+                          )}
+                        </>
                       )}
                     </div>
                   </div>
