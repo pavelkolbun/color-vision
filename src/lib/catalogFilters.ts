@@ -9,6 +9,8 @@ export interface CatalogUrlFilters {
   brand: string;
   collection: string;
   minColors: number;
+  /** true — только товары в наличии; false — все товары */
+  inStockOnly: boolean;
 }
 
 export const DEFAULT_CATALOG_FILTERS: CatalogUrlFilters = {
@@ -18,6 +20,7 @@ export const DEFAULT_CATALOG_FILTERS: CatalogUrlFilters = {
   brand: 'all',
   collection: 'all',
   minColors: 0,
+  inStockOnly: false,
 };
 
 export const CATALOG_PATH = '/catalog';
@@ -41,6 +44,7 @@ export function parseCatalogFilters(params: ReadableParams | null): CatalogUrlFi
     brand: params.get('brand')?.trim() || 'all',
     collection: params.get('collection')?.trim() || 'all',
     minColors: Number.isFinite(colors) && colors > 0 ? Math.floor(colors) : 0,
+    inStockOnly: params.get('in_stock') === '1',
   };
 }
 
@@ -53,6 +57,7 @@ export function catalogSearch(f: Partial<CatalogUrlFilters>): string {
   if (f.brand && f.brand !== 'all') p.set('brand', f.brand);
   if (f.collection && f.collection !== 'all') p.set('collection', f.collection);
   if (f.minColors && f.minColors > 0) p.set('colors', String(f.minColors));
+  if (f.inStockOnly) p.set('in_stock', '1');
   const s = p.toString();
   return s ? `?${s}` : '';
 }

@@ -12,7 +12,7 @@ import { useDebouncedValue } from '../hooks/useDebouncedValue';
 export const CatalogListView: React.FC = () => {
   const { searchQuery, setSearchQuery } = useApp();
   const { filters, setFilters, resetFilters } = useCatalogFilters();
-  const { q, size, subframe, brand, collection, minColors } = filters;
+  const { q, size, subframe, brand, collection, minColors, inStockOnly } = filters;
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
 
   // Поле поиска — в шапке (общий searchQuery), источник истины для выдачи — ?q=.
@@ -32,10 +32,16 @@ export const CatalogListView: React.FC = () => {
   }, [debouncedQuery]);
 
   const isFilteringActive =
-    !!q || size !== 'all' || subframe !== 'all' || brand !== 'all' || collection !== 'all' || minColors > 0;
+    !!q ||
+    size !== 'all' ||
+    subframe !== 'all' ||
+    brand !== 'all' ||
+    collection !== 'all' ||
+    minColors > 0 ||
+    inStockOnly;
 
   // Поиск и фильтры считает бэкенд; на клиенте только сортировка — в API её нет.
-  const search = useCatalogSearch({ search: q, size, subframe, brand, collection, minColors }, true);
+  const search = useCatalogSearch({ search: q, size, subframe, brand, collection, minColors, inStockOnly }, true);
 
   // Порядок — как отдал бэкенд: сортировки в API нет, на клиенте не пересортировываем.
   const products = search.items;
@@ -50,6 +56,7 @@ export const CatalogListView: React.FC = () => {
     (brand !== 'all' ? 1 : 0) +
     (collection !== 'all' ? 1 : 0) +
     (minColors > 0 ? 1 : 0) +
+    (inStockOnly ? 1 : 0) +
     (q ? 1 : 0);
 
   const resetAll = () => {
@@ -70,7 +77,7 @@ export const CatalogListView: React.FC = () => {
               ? 'Ищем наборы…'
               : isFilteringActive
                 ? `Найдено наборов (${products.length})`
-                : `Все наборы (${products.length})`}
+                : 'Все наборы'}
           </h2>
         </div>
 
@@ -114,6 +121,24 @@ export const CatalogListView: React.FC = () => {
                   }`}
                 >
                   {sf === 'all' ? 'Все типы' : sf}
+                </button>
+              ))}
+            </div>
+
+            {/* Наличие */}
+            <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-1 shadow-xs">
+              {([false, true] as const).map((only) => (
+                <button
+                  key={String(only)}
+                  onClick={() => setFilters({ inStockOnly: only })}
+                  aria-pressed={inStockOnly === only}
+                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                    inStockOnly === only
+                      ? 'bg-purple-600 font-bold text-white shadow-xs'
+                      : 'text-slate-600 hover:text-purple-700'
+                  }`}
+                >
+                  {only ? 'В наличии' : 'Все товары'}
                 </button>
               ))}
             </div>
@@ -331,6 +356,27 @@ export const CatalogListView: React.FC = () => {
                     }`}
                   >
                     {s === 'all' ? 'Все' : s}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Наличие */}
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-slate-700">Наличие</label>
+              <div className="grid grid-cols-2 gap-1.5">
+                {([false, true] as const).map((only) => (
+                  <button
+                    key={String(only)}
+                    onClick={() => setFilters({ inStockOnly: only })}
+                    aria-pressed={inStockOnly === only}
+                    className={`h-btn cursor-pointer rounded-lg border text-xs font-semibold ${
+                      inStockOnly === only
+                        ? 'border-purple-600 bg-purple-600 text-white shadow-xs'
+                        : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    {only ? 'В наличии' : 'Все товары'}
                   </button>
                 ))}
               </div>

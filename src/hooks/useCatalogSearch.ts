@@ -16,6 +16,7 @@ export interface CatalogFilters {
   brand: string;
   collection: string;
   minColors: number;
+  inStockOnly: boolean;
 }
 
 export type SearchStatus = 'idle' | 'loading' | 'ready' | 'error';
@@ -56,6 +57,8 @@ function toQuery(f: CatalogFilters, o: CatalogFilterOptions): Omit<CatalogQuery,
     if (id == null) return null;
     q.collectionIds = [Number(id)];
   }
+  // «Все товары» — параметр не шлём: is_in_stock=0 значило бы «только отсутствующие».
+  if (f.inStockOnly) q.isInStock = true;
   if (f.subframe !== 'all') q.frameTypes = [f.subframe === 'На подрамнике' ? 'framed' : 'unframed'];
   // API фильтрует по точным значениям colors_counts[], а UI — «от N»: раскрываем в список из справочника.
   if (f.minColors > 0) {
@@ -76,7 +79,7 @@ export function useCatalogSearch(filters: CatalogFilters, enabled: boolean) {
   const [retryKey, setRetryKey] = useState(0);
   const requestId = useRef(0);
 
-  const { size, subframe, brand, collection, minColors } = filters;
+  const { size, subframe, brand, collection, minColors, inStockOnly } = filters;
   useEffect(() => {
     if (!enabled) return;
     const id = ++requestId.current;
@@ -87,7 +90,7 @@ export function useCatalogSearch(filters: CatalogFilters, enabled: boolean) {
       .then((o) => {
         if (isStale()) return;
         setOptions(o);
-        const q = toQuery({ search, size, subframe, brand, collection, minColors }, o);
+        const q = toQuery({ search, size, subframe, brand, collection, minColors, inStockOnly }, o);
         return q ? getAllProducts(q) : [];
       })
       .then((res) => {
@@ -100,7 +103,7 @@ export function useCatalogSearch(filters: CatalogFilters, enabled: boolean) {
         setError(e?.message ?? 'Не удалось выполнить поиск.');
         setStatus('error');
       });
-  }, [enabled, search, size, subframe, brand, collection, minColors, retryKey]);
+  }, [enabled, search, size, subframe, brand, collection, minColors, inStockOnly, retryKey]);
 
   return {
     items,

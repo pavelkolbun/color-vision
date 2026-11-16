@@ -68,6 +68,7 @@ export interface CatalogQuery {
   isNew?: boolean;
   isBestseller?: boolean;
   isOnSale?: boolean;
+  isInStock?: boolean;
 }
 
 function toQueryString(q: CatalogQuery): string {
@@ -76,7 +77,8 @@ function toQueryString(q: CatalogQuery): string {
   const many = (k: string, v?: unknown[]) => v?.forEach((x) => p.append(`${k}[]`, String(x)));
   set('page', q.page);
   set('limit', q.limit);
-  set('search', q.search?.trim());
+  // Контракт ограничивает search 255 символами.
+  set('search', q.search?.trim().slice(0, 255));
   set('category', q.category);
   many('picture_size_ids', q.pictureSizeIds);
   many('brand_ids', q.brandIds);
@@ -87,6 +89,7 @@ function toQueryString(q: CatalogQuery): string {
   if (q.isNew !== undefined) set('is_new', q.isNew ? 1 : 0);
   if (q.isBestseller !== undefined) set('is_bestseller', q.isBestseller ? 1 : 0);
   if (q.isOnSale !== undefined) set('is_on_sale', q.isOnSale ? 1 : 0);
+  if (q.isInStock !== undefined) set('is_in_stock', q.isInStock ? 1 : 0);
   const s = p.toString();
   return s ? `?${s}` : '';
 }
