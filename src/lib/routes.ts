@@ -56,3 +56,26 @@ export function pathToProductId(pathname: string): string | null {
   const match = pathname.match(/^\/product\/([^/]+)/);
   return match ? decodeURIComponent(match[1]) : null;
 }
+
+// Разделы профиля: /profile/<section>. Вкладка профиля определяется только URL —
+// иначе повторный переход на тот же адрес (например, «Избранное» из шапки) не переключит вкладку.
+export const PROFILE_SECTIONS = [
+  'overview',
+  'orders',
+  'favorites',
+  'wishlist',
+  'waitlist',
+  'loyalty',
+  'settings',
+  'legal',
+] as const;
+export type ProfileSection = (typeof PROFILE_SECTIONS)[number];
+
+export function profileSectionPath(section: ProfileSection): string {
+  return section === 'overview' ? '/profile' : `/profile/${section}`;
+}
+
+export function pathToProfileSection(pathname: string): ProfileSection {
+  const s = pathname.match(/^\/profile\/([^/]+)/)?.[1];
+  return (PROFILE_SECTIONS as readonly string[]).includes(s ?? '') ? (s as ProfileSection) : 'overview';
+}

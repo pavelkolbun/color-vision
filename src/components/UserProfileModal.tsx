@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import Link from 'next/link';
 import { LEGAL_PAGES } from '../lib/legalPages';
-import { productPath } from '../lib/routes';
+import { pathToProfileSection, productPath, profileSectionPath, type ProfileSection } from '../lib/routes';
+import { usePathname, useRouter } from 'next/navigation';
 import { formatLongDate } from '../lib/dateTime';
 import { useMyOrders } from '../hooks/useMyOrders';
 import type { OrderPreview } from '../api/orders';
@@ -65,20 +66,13 @@ export const UserProfileModal: React.FC = () => {
     toggleWishlist,
     toggleWaitlist,
     showToast,
-    activeTab,
   } = useApp();
 
-  // /profile/{orders,favorites,wishlist,loyalty} open the matching section.
-  const URL_SECTIONS = ['orders', 'favorites', 'wishlist', 'loyalty'] as const;
-  const sectionFromUrl = (URL_SECTIONS as readonly string[]).includes(activeTab)
-    ? (activeTab as (typeof URL_SECTIONS)[number])
-    : 'overview';
-  const [activeProfileTab, setActiveProfileTab] = useState<
-    'overview' | 'orders' | 'favorites' | 'wishlist' | 'waitlist' | 'loyalty' | 'settings' | 'legal'
-  >(sectionFromUrl);
-  useEffect(() => {
-    setActiveProfileTab(sectionFromUrl);
-  }, [sectionFromUrl]);
+  // Вкладка — из URL (/profile/<section>), переключение — навигацией.
+  const pathname = usePathname();
+  const router = useRouter();
+  const activeProfileTab = pathToProfileSection(pathname);
+  const setActiveProfileTab = (section: ProfileSection) => router.push(profileSectionPath(section));
 
   const myOrders = useMyOrders(isLoggedIn && !!currentUser);
   const { orders } = myOrders;
@@ -292,7 +286,7 @@ export const UserProfileModal: React.FC = () => {
         ].map((tab) => (
           <button
             key={tab.id}
-            onClick={() => setActiveProfileTab(tab.id as any)}
+            onClick={() => setActiveProfileTab(tab.id as ProfileSection)}
             className={`flex h-btn cursor-pointer items-center gap-2 rounded-2xl border px-4 text-xs font-bold whitespace-nowrap transition-all ${
               activeProfileTab === tab.id
                 ? 'border-purple-600 bg-purple-600 text-white shadow-sm'
