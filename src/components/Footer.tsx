@@ -117,7 +117,7 @@ export const Footer: React.FC = () => {
                   onClick={() => setActiveTab('bonus_club')}
                   className="cursor-pointer transition-colors hover:text-purple-600"
                 >
-                  Бонусный клуб и рефералы
+                  Бонусная программа
                 </button>
               </li>
               <li>

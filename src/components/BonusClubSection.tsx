@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ArrowRight, Clock, Gem, ShoppingBag, UserPlus, Users } from 'lucide-react';
+import { ArrowRight, Clock, ShoppingBag, UserPlus, Users } from 'lucide-react';
 import { DiamondIcon } from './DiamondIcon';
 import { useApp } from '../context/AppContext';
 
@@ -28,7 +28,7 @@ const PERKS = [
 ];
 
 const REFERRAL_STEPS = [
-  { title: 'Поделитесь ссылкой', text: 'Личная ссылка — в профиле, в разделе «Алмазики».' },
+  { title: 'Поделитесь ссылкой', text: 'Личная ссылка — в профиле, в разделе «Бонусная программа».' },
   { title: 'Друг регистрируется', text: 'И покупает мозаику на сайте или в приложении.' },
   {
     title: 'Вы получаете алмазики',
@@ -71,9 +71,9 @@ export const BonusClubSection: React.FC<Props> = ({ variant = 'page' }) => {
       <div className={`mx-auto space-y-8 px-4 sm:px-6 ${isHome ? 'max-w-7xl' : 'max-w-6xl py-8'}`}>
         {/* Hero */}
         <div className="relative overflow-hidden rounded-3xl bg-purple-700 p-6 text-white sm:p-10">
-          <Gem className="absolute -top-6 -right-6 h-44 w-44 rotate-12 text-white/10" />
+          <DiamondIcon className="pointer-events-none absolute -top-3 -right-3 h-31 w-31 rotate-12 lg:-top-6 lg:-right-6 lg:h-44 lg:w-44" />
           <div className="relative max-w-2xl space-y-4">
-            <div className="text-xs font-bold tracking-wider text-purple-200 uppercase">Программа лояльности</div>
+            <div className="text-xs font-bold tracking-wider text-purple-200 uppercase">Бонусная программа</div>
             <HeadingTag className="font-display text-2xl leading-tight font-black sm:text-4xl">Алмазики</HeadingTag>
             <p className="text-sm leading-relaxed text-purple-100 sm:text-base">
               Покупайте мозаику, приглашайте друзей и получайте алмазики. 1 алмазик = 1 ₽ скидки на следующие заказы.

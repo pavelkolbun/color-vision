@@ -292,7 +292,7 @@ export const UserProfileModal: React.FC = () => {
           { id: 'favorites', label: `Избранное (${favorites.length})`, icon: <Heart className="h-4 w-4" /> },
           { id: 'wishlist', label: `Вишлист (${wishlist.length})`, icon: <Bookmark className="h-4 w-4" /> },
           { id: 'waitlist', label: `Лист ожидания (${waitlist.length})`, icon: <Bell className="h-4 w-4" /> },
-          { id: 'loyalty', label: 'Алмазики', icon: <DiamondIcon className="h-4 w-4" /> },
+          { id: 'loyalty', label: 'Бонусная программа', icon: <DiamondIcon className="h-4 w-4" /> },
           { id: 'settings', label: 'Уведомления и безопасность', icon: <Settings className="h-4 w-4" /> },
           { id: 'legal', label: 'Документы и согласия', icon: <Shield className="h-4 w-4" /> },
         ].map((tab) => (
