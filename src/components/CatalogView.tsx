@@ -3,7 +3,7 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '../context/AppContext';
-import { RotateCcw, Sparkles, Flame, Gift, Smartphone } from 'lucide-react';
+import { RotateCcw, Sparkles, Gift, Smartphone } from 'lucide-react';
 import { HeroSlider } from './HeroSlider';
 import { StoriesBar } from './StoriesBar';
 import { CategoryProductSlider } from './CategoryProductSlider';
@@ -60,9 +60,6 @@ export const CatalogView: React.FC = () => {
         <CategoryProductSlider
           title="Хиты продаж"
           subtitle="Самые популярные наборы алмазной мозаики по выбору покупателей"
-          badge="ТОП ВЫБОР"
-          badgeColor="bg-purple-100 text-purple-800 border border-purple-200"
-          icon={<Flame className="h-4 w-4 text-amber-500" />}
           products={hitProducts}
           viewAllLabel="Все категории"
           onViewAll={() => router.push(catalogPath())}

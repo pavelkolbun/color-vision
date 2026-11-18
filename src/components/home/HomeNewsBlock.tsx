@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Calendar, Newspaper } from 'lucide-react';
+import { ArrowRight, Calendar } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { getNews, type NewsPreview } from '../../api/news';
 import { formatNewsDate } from '../../lib/news';
@@ -34,13 +34,7 @@ export const HomeNewsBlock: React.FC = () => {
     <section className="w-full border-b border-slate-200/70 py-8">
       <div className="mx-auto max-w-7xl space-y-4 px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-purple-600 uppercase">
-              <Newspaper className="h-4 w-4" />
-              <span>Журнал и события бренда</span>
-            </div>
-            <h2 className="font-display text-xl font-black tracking-tight text-slate-900 sm:text-2xl">Новости</h2>
-          </div>
+          <h2 className="font-display text-xl font-black tracking-tight text-slate-900 sm:text-2xl">Новости</h2>
           <button
             onClick={() => setActiveTab('news')}
             className="flex cursor-pointer items-center gap-1 self-end text-xs font-bold text-purple-600 hover:text-purple-700 hover:underline sm:self-auto"
