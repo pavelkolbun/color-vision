@@ -10,9 +10,19 @@
   --text-amount: 22px;
   --text-amount--line-height: 26px;
   --color-accent: rgba(255, 111, 0, 1);
+  /* Цена: единые цвет и шрифт по всему проекту (утилита `price`) */
+  --color-price: var(--color-purple-700);
+  --font-price: var(--font-mono);
   --radius-btn: 27px;
   --spacing-input: 56px;
   --spacing-btn: 42px;
+}
+
+/* Оформление цены: шрифт, начертание, цвет. Размер задаётся рядом (text-*) */
+@utility price {
+  font-family: var(--font-price);
+  font-weight: 900;
+  color: var(--color-price);
 }
 
 /* Прокручиваемая область модалки/шторки: скролл не уходит на страницу, тонкий скроллбар без трека */

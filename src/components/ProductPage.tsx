@@ -373,9 +373,7 @@ export const ProductPage: React.FC = () => {
             <div className="space-y-3 rounded-3xl border border-purple-200/80 bg-purple-50/70 p-5 shadow-xs">
               <div className="flex items-baseline justify-between">
                 <div className="flex items-baseline gap-3">
-                  <span className="font-mono text-3xl font-black tracking-tight text-purple-700 sm:text-4xl">
-                    {product.price.toLocaleString()} ₽
-                  </span>
+                  <span className="price text-3xl tracking-tight sm:text-4xl">{product.price.toLocaleString()} ₽</span>
                   {product.oldPrice != null && (
                     <span className="font-mono text-base text-slate-400 line-through sm:text-lg">
                       {product.oldPrice.toLocaleString()} ₽

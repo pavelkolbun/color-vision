@@ -438,7 +438,7 @@ export const Header: React.FC = () => {
                               {[p.size, p.subframe].filter(Boolean).map((v) => (
                                 <span key={v}>{v} •</span>
                               ))}
-                              <span className="font-mono font-bold text-purple-600">{p.price.toLocaleString()} ₽</span>
+                              <span className="price">{p.price.toLocaleString()} ₽</span>
                             </div>
                           </div>
                         </div>

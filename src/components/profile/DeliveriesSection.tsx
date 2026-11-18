@@ -99,9 +99,9 @@ const ItemCard: React.FC<{ item: OrderPreviewItem }> = ({ item }) => {
         )}
       </div>
       <div className="mt-2 px-1">
-        <div className="font-mono text-sm font-black text-slate-900">
-          {item.price}
-          {item.quantity > 1 && <span className="ml-1 text-xs font-bold text-slate-500">× {item.quantity}</span>}
+        <div className="price text-sm">
+          {/* Сумма за позицию целиком (цена × количество); количество на карточке не показываем */}
+          {item.totalPrice}
         </div>
         <div className="truncate text-xs font-bold text-slate-900">{item.title}</div>
         {item.description && <div className="truncate text-xs text-slate-500">{item.description}</div>}

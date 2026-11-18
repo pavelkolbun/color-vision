@@ -317,7 +317,7 @@ export const GiftCardsView: React.FC = () => {
           <div className="flex items-center justify-between border-t border-slate-200 pt-2">
             <div>
               <div className="text-[11px] text-slate-500">Сумма к оплате:</div>
-              <div className="font-mono text-xl font-black text-purple-700">{selectedAmount.toLocaleString()} ₽</div>
+              <div className="price text-xl">{selectedAmount.toLocaleString()} ₽</div>
             </div>
 
             <button

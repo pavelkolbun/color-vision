@@ -144,9 +144,7 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
           {/* Нет в наличии — цену не показываем: купить по ней всё равно нельзя (состояние товара по ТЗ 2.3). */}
           {product.inStock ? (
             <div className="flex min-w-0 flex-col">
-              <span className="font-mono text-base font-black text-purple-700 sm:text-lg">
-                {product.price.toLocaleString()} ₽
-              </span>
+              <span className="price text-base sm:text-lg">{product.price.toLocaleString()} ₽</span>
               {product.oldPrice && (
                 <span className="font-mono text-xs text-slate-400 line-through sm:text-sm">
                   {product.oldPrice.toLocaleString()} ₽

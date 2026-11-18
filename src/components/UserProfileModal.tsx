@@ -344,7 +344,7 @@ export const UserProfileModal: React.FC = () => {
                     >
                       <div className="flex justify-between font-bold text-slate-900">
                         <span>Заказ #{ord.id}</span>
-                        <span className="font-mono text-purple-700">{ord.totalPrice}</span>
+                        <span className="price">{ord.totalPrice}</span>
                       </div>
                       <div className="flex justify-between text-[11px] text-slate-500">
                         <span>{orderDate(ord)}</span>
@@ -465,7 +465,7 @@ export const UserProfileModal: React.FC = () => {
                       )}
                     </div>
                     <div className="text-left sm:text-right">
-                      <div className="font-mono text-base font-black text-purple-700">{ord.totalPrice}</div>
+                      <div className="price text-base">{ord.totalPrice}</div>
                       {ord.paymentMethod && <div className="text-[11px] text-slate-500">{ord.paymentMethod}</div>}
                     </div>
                   </div>
@@ -504,7 +504,7 @@ export const UserProfileModal: React.FC = () => {
                           ) : (
                             <div className="flex items-center gap-3">{content}</div>
                           )}
-                          <div className="font-mono font-bold whitespace-nowrap text-slate-900">{item.totalPrice}</div>
+                          <div className="price whitespace-nowrap">{item.totalPrice}</div>
                         </div>
                       );
                     })}
@@ -596,11 +596,7 @@ export const UserProfileModal: React.FC = () => {
                       <div className="text-[10px] text-slate-500">
                         {p.size} • {p.colorCount} цветов
                       </div>
-                      {p.price > 0 && (
-                        <div className="mt-1 font-mono text-xs font-black text-purple-700">
-                          {p.price.toLocaleString()} ₽
-                        </div>
-                      )}
+                      {p.price > 0 && <div className="mt-1 price text-xs">{p.price.toLocaleString()} ₽</div>}
                     </div>
                   </div>
                   <div className="flex gap-2">
@@ -669,11 +665,7 @@ export const UserProfileModal: React.FC = () => {
                       <div className="text-[10px] text-slate-500">
                         {p.size} • {p.colorCount} цветов
                       </div>
-                      {p.price > 0 && (
-                        <div className="mt-1 font-mono text-xs font-black text-purple-700">
-                          {p.price.toLocaleString()} ₽
-                        </div>
-                      )}
+                      {p.price > 0 && <div className="mt-1 price text-xs">{p.price.toLocaleString()} ₽</div>}
                     </div>
                   </div>
                   <div className="flex gap-2">
