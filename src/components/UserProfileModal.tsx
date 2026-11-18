@@ -199,9 +199,18 @@ export const UserProfileModal: React.FC = () => {
         <div className="relative z-10 flex flex-col justify-between gap-6 md:flex-row md:items-center">
           <div className="flex items-center gap-4">
             <div className="space-y-1">
-              <h1 className="font-display text-xl font-black text-slate-900 sm:text-2xl">
-                {currentUser.name || 'Пользователь CVL'}
-              </h1>
+              <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3">
+                <h1 className="font-display text-xl leading-tight font-black text-slate-900 sm:text-2xl">
+                  {currentUser.name || 'Пользователь CVL'}
+                </h1>
+                <div
+                  className="flex items-baseline gap-1.5 font-display text-lg leading-tight font-black text-purple-700"
+                  aria-label={`Алмазики: ${currentUser.bonusPoints.toLocaleString()}`}
+                >
+                  <DiamondIcon className="h-4 w-4 self-center" />
+                  <span>{currentUser.bonusPoints.toLocaleString()}</span>
+                </div>
+              </div>
               <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
                 <span className="font-mono font-semibold text-slate-900">{currentUser.phone}</span>
                 {currentUser.birthDate && (
@@ -213,27 +222,23 @@ export const UserProfileModal: React.FC = () => {
                     </span>
                   </>
                 )}
-                <span>•</span>
-                <span>{currentUser.email}</span>
+                {currentUser.email && (
+                  <>
+                    <span>•</span>
+                    <span>{currentUser.email}</span>
+                  </>
+                )}
               </div>
             </div>
           </div>
 
           {/* Quick Loyalty Tier Pill & Actions */}
           <div className="flex items-center gap-3">
-            <div className="rounded-2xl border border-purple-200 bg-purple-50/80 px-4 py-2.5 text-right">
-              <div className="text-[10px] font-bold tracking-wider text-slate-500 uppercase">Алмазики</div>
-              <div className="flex items-center justify-end gap-1.5 font-mono text-lg font-black text-purple-700">
-                <DiamondIcon className="h-4 w-4" />
-                <span>{currentUser.bonusPoints.toLocaleString()}</span>
-              </div>
-            </div>
-
             <button
               onClick={() => setIsEditing(!isEditing)}
               className="h-btn cursor-pointer rounded-btn bg-slate-100 px-4 text-xs font-extrabold whitespace-nowrap text-slate-700 transition-colors hover:bg-slate-200 sm:text-sm"
             >
-              {isEditing ? 'Отмена' : 'Редактировать'}
+              {isEditing ? 'Отмена' : 'Редактировать профиль'}
             </button>
 
             <button
