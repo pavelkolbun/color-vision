@@ -1,6 +1,5 @@
 export type MosaicSize = '30×40' | '40×50';
 export type SubframeOption = 'На подрамнике' | 'Без подрамника';
-export type MosaicStyle = 'ЧБ' | 'Винтаж' | 'Мультиколор' | 'Океан';
 export type ItemStatus = 'Черновик' | 'Опубликован' | 'Скрыт' | 'Архивирован';
 export type ReviewStatus = 'на модерации' | 'одобрен' | 'отклонен';
 export type UserStatus = 'активен' | 'заблокирован';
@@ -54,51 +53,6 @@ export interface Review {
   date: string;
   status: ReviewStatus;
   rejectReason?: string;
-}
-
-export interface GenerationCode {
-  code: string; // 8 digits
-  size: MosaicSize;
-  totalLimit: number;
-  remainingLimit: number;
-  status: 'active' | 'blocked' | 'exhausted';
-  usedByUsers: string[];
-  createdAt: string;
-}
-
-export interface MosaicColorSegment {
-  name: string;
-  hex: string;
-  count: number;
-  symbol: string;
-  code: string;
-}
-
-export interface MosaicVariant {
-  id: number;
-  title: string;
-  image: string;
-  contrast: number;
-  saturation: number;
-  colorsCount: number;
-  colorsBreakdown: MosaicColorSegment[];
-  totalCrystals: number;
-  difficulty: 'Легкий' | 'Средний' | 'Мастер';
-}
-
-export interface MosaicGenerationOperation {
-  id: string;
-  code: string;
-  size: MosaicSize;
-  style: MosaicStyle;
-  originalImage: string;
-  croppedImage: string;
-  selectedVariantIndex: number;
-  variants: MosaicVariant[];
-  status: 'in_progress' | 'completed' | 'failed';
-  progress: number;
-  emailSentTo?: string;
-  createdAt: string;
 }
 
 export interface User {

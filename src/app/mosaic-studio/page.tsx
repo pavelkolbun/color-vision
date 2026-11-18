@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { PhotoMosaicStudio } from '../../components/PhotoMosaicStudio';
+import { PhotoMosaicStudio } from '../../components/mosaic/PhotoMosaicStudio';
 
 export const metadata: Metadata = { title: 'Мозаика по фото' };
 

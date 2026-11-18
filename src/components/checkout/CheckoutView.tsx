@@ -13,14 +13,8 @@ import { LEGAL_PAGES } from '../../lib/legalPages';
 import { LoadErrorBox, toLoadError, type LoadError } from '../LoadErrorBox';
 import { PickupPointPicker } from './PickupPointPicker';
 import { goToPayment, newIdempotencyKey } from './payment';
+import { plural } from '../../lib/plural';
 
-const plural = (n: number, forms: [string, string, string]) => {
-  const m10 = n % 10;
-  const m100 = n % 100;
-  if (m10 === 1 && m100 !== 11) return forms[0];
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return forms[1];
-  return forms[2];
-};
 const ITEM_FORMS: [string, string, string] = ['товар', 'товара', 'товаров'];
 const DIAMOND_FORMS: [string, string, string] = ['алмазик', 'алмазика', 'алмазиков'];
 

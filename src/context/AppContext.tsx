@@ -14,18 +14,8 @@ import { addToWishlist, getWishlist, removeFromWishlist } from '../api/wishlist'
 import { useServerIdList } from '../hooks/useServerIdList';
 import { num } from '../lib/apiValues';
 import { pathToProductId, pathToTab, productPath, tabToPath } from '../lib/routes';
-import {
-  Product,
-  Review,
-  GenerationCode,
-  User,
-  CartItem,
-  MosaicSize,
-  SubframeOption,
-  MosaicStyle,
-  MosaicVariant,
-} from '../types';
-import { INITIAL_REVIEWS, INITIAL_CODES } from '../data/mockData';
+import { Product, Review, User, CartItem, MosaicSize, SubframeOption } from '../types';
+import { INITIAL_REVIEWS } from '../data/mockData';
 import {
   AppNotification,
   getMyNotifications,
@@ -140,9 +130,6 @@ interface AppContextType {
   markAllNotificationsAsRead: () => void;
 
   // Codes & Generator
-  codes: GenerationCode[];
-  validateCode: (code: string) => { valid: boolean; message: string; codeObj?: GenerationCode };
-  consumeCodeGeneration: (code: string) => boolean;
 
   // Toast
   toasts: Toast[];
@@ -310,7 +297,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const notificationsReqId = useRef(0);
 
   // Codes
-  const [codes, setCodes] = usePersistentState<GenerationCode[]>('cvl_codes', INITIAL_CODES);
 
   // Modals
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -665,55 +651,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       });
   };
 
-  // Codes validation
-  const validateCode = (code: string) => {
-    const cleaned = code.replace(/\D/g, '');
-    if (cleaned.length !== 8) {
-      return { valid: false, message: 'Код должен содержать ровно 8 цифр' };
-    }
-    const found = codes.find((c) => c.code === cleaned);
-    if (!found) {
-      return { valid: false, message: 'Введенный код не найден' };
-    }
-    if (found.status === 'blocked') {
-      return { valid: false, message: 'Данный код заблокирован администратором' };
-    }
-    if (found.status === 'exhausted' || found.remainingLimit <= 0) {
-      return {
-        valid: false,
-        message: 'К сожалению, вы достигли максимального количества генераций инструкций для данного кода',
-      };
-    }
-    return { valid: true, message: `Код действителен! Формат картины: ${found.size}`, codeObj: found };
-  };
-
-  const consumeCodeGeneration = (code: string) => {
-    const cleaned = code.replace(/\D/g, '');
-    let success = false;
-    setCodes((prev) =>
-      prev.map((c) => {
-        if (c.code === cleaned && c.remainingLimit > 0) {
-          success = true;
-          const newRemaining = c.remainingLimit - 1;
-          return {
-            ...c,
-            remainingLimit: newRemaining,
-            status: newRemaining === 0 ? 'exhausted' : 'active',
-            usedByUsers: currentUser ? Array.from(new Set([...c.usedByUsers, currentUser.id])) : c.usedByUsers,
-          };
-        }
-        return c;
-      }),
-    );
-    if (success && currentUser) {
-      updateUserProfile({
-        successfulGenerations: (currentUser.successfulGenerations || 0) + 1,
-        usedCodes: Array.from(new Set([...(currentUser.usedCodes || []), cleaned])),
-      });
-    }
-    return success;
-  };
-
   return (
     <AppContext.Provider
       value={{
@@ -778,9 +715,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         unreadNotificationsCount,
         markNotificationAsRead,
         markAllNotificationsAsRead,
-        codes,
-        validateCode,
-        consumeCodeGeneration,
         toasts,
         showToast,
         activeStory,

@@ -1,4 +1,4 @@
-import { Product, Review, GenerationCode, User } from '../types';
+import { Product, Review, User } from '../types';
 
 export const INITIAL_PRODUCTS: Product[] = [
   {
@@ -326,54 +326,6 @@ export const INITIAL_REVIEWS: Review[] = [
     text: 'Картина горит неоном! В спальне на темной стене выглядит как в модном арт-пространстве.',
     date: '2026-11-07',
     status: 'одобрен',
-  },
-];
-
-export const INITIAL_CODES: GenerationCode[] = [
-  {
-    code: '84920153',
-    size: '30×40',
-    totalLimit: 3,
-    remainingLimit: 3,
-    status: 'active',
-    usedByUsers: [],
-    createdAt: '2026-10-15',
-  },
-  {
-    code: '39482014',
-    size: '40×50',
-    totalLimit: 3,
-    remainingLimit: 2,
-    status: 'active',
-    usedByUsers: ['usr-001'],
-    createdAt: '2026-10-18',
-  },
-  {
-    code: '77112233',
-    size: '30×40',
-    totalLimit: 3,
-    remainingLimit: 1,
-    status: 'active',
-    usedByUsers: ['usr-002'],
-    createdAt: '2026-10-20',
-  },
-  {
-    code: '99001122',
-    size: '30×40',
-    totalLimit: 3,
-    remainingLimit: 0,
-    status: 'exhausted',
-    usedByUsers: ['usr-003'],
-    createdAt: '2026-10-01',
-  },
-  {
-    code: '55443322',
-    size: '40×50',
-    totalLimit: 3,
-    remainingLimit: 0,
-    status: 'blocked',
-    usedByUsers: [],
-    createdAt: '2026-09-12',
   },
 ];
 
