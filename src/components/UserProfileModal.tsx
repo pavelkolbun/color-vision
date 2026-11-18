@@ -354,7 +354,7 @@ export const UserProfileModal: React.FC = () => {
                 onClick={() => setActiveProfileTab('orders')}
                 className="h-btn w-full cursor-pointer rounded-xl bg-slate-100 text-xs font-bold text-slate-800 transition-colors hover:bg-slate-200"
               >
-                Подробнее о заказах
+                Мои заказы
               </button>
             </div>
 
