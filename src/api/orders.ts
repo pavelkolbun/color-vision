@@ -65,6 +65,7 @@ export interface OrderPreview {
   createdAt: string | null;
   totalPrice: string;
   status: string;
+  statusTone: OrderStatusTone;
   canBePaid: boolean;
   paymentMethod: string | null;
   deliveryAddress: string | null;
@@ -103,6 +104,19 @@ function orderStatusLabel(displayStatus: string | null, status: string | null): 
   return 'В обработке';
 }
 
+export type OrderStatusTone = 'pending' | 'success' | 'progress' | 'canceled' | 'attention' | 'neutral';
+
+// Тон — по итоговой подписи: так он работает и для кодов, и для готового текста от бэкенда.
+const STATUS_TONES: Record<string, OrderStatusTone> = {
+  'ожидает оплаты': 'pending',
+  оплачен: 'success',
+  'в доставке': 'progress',
+  выполнен: 'success',
+  отменён: 'canceled',
+  отменен: 'canceled',
+  'требует проверки': 'attention',
+};
+
 const PAYMENT_METHODS: Record<string, string> = { card: 'Банковская карта', sbp: 'СБП' };
 
 // Бэкенд отдаёт готовые formatted_* — берём их, чтобы не гадать с единицами (в каталоге цены
@@ -112,11 +126,13 @@ const money = (formatted: string | null, raw: number | string) =>
 
 function toOrder(r: OrderPreviewResource): OrderPreview {
   const d = r.delivery;
+  const status = orderStatusLabel(r.display_status, r.status);
   return {
     id: String(r.id),
     createdAt: r.created_at,
     totalPrice: money(r.formatted_total_price, r.total_price),
-    status: orderStatusLabel(r.display_status, r.status),
+    status,
+    statusTone: STATUS_TONES[status.toLowerCase()] ?? 'neutral',
     canBePaid: flag(r.can_be_paid),
     paymentMethod: r.payment ? (PAYMENT_METHODS[r.payment.payment_method] ?? r.payment.payment_method) : null,
     deliveryAddress: d ? [d.city, d.address].filter(Boolean).join(', ') || null : null,

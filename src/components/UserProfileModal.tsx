@@ -8,7 +8,7 @@ import { pathToProfileSection, productPath, profileSectionPath, type ProfileSect
 import { usePathname, useRouter } from 'next/navigation';
 import { formatLongDate } from '../lib/dateTime';
 import { useMyOrders } from '../hooks/useMyOrders';
-import type { OrderPreview } from '../api/orders';
+import type { OrderPreview, OrderStatusTone } from '../api/orders';
 import { LoadErrorBox } from './LoadErrorBox';
 import { PayOrderButton } from './checkout/PayOrderButton';
 import { useProductList } from '../hooks/useProductList';
@@ -49,6 +49,25 @@ const ListState: React.FC<{ state: ReturnType<typeof useProductList> }> = ({ sta
       <Loader2 className="h-6 w-6 animate-spin text-purple-600" />
     </div>
   );
+
+// Цвет статуса заказа: ожидание — янтарный, в пути — фиолетовый, успех — зелёный, отмена — серый.
+const STATUS_TEXT: Record<OrderStatusTone, string> = {
+  pending: 'text-amber-600',
+  progress: 'text-purple-700',
+  success: 'text-emerald-600',
+  canceled: 'text-slate-400',
+  attention: 'text-rose-600',
+  neutral: 'text-slate-500',
+};
+
+const STATUS_BADGE: Record<OrderStatusTone, string> = {
+  pending: 'bg-amber-100 text-amber-800',
+  progress: 'bg-purple-100 text-purple-800',
+  success: 'bg-emerald-100 text-emerald-800',
+  canceled: 'bg-slate-100 text-slate-500',
+  attention: 'bg-rose-100 text-rose-700',
+  neutral: 'bg-slate-100 text-slate-600',
+};
 
 export const UserProfileModal: React.FC = () => {
   const {
@@ -337,7 +356,7 @@ export const UserProfileModal: React.FC = () => {
                       </div>
                       <div className="flex justify-between text-[11px] text-slate-500">
                         <span>{orderDate(ord)}</span>
-                        <span className="font-medium text-emerald-600">{ord.status}</span>
+                        <span className={`font-medium ${STATUS_TEXT[ord.statusTone]}`}>{ord.status}</span>
                       </div>
                     </div>
                   ))}
@@ -446,7 +465,9 @@ export const UserProfileModal: React.FC = () => {
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="font-mono text-sm font-black text-slate-900">Заказ #{ord.id}</span>
-                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${STATUS_BADGE[ord.statusTone]}`}
+                        >
                           {ord.status}
                         </span>
                       </div>
