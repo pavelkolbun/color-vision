@@ -17,7 +17,6 @@ import {
   ShieldCheck,
   Truck,
   Sparkles,
-  MessageSquarePlus,
   Play,
   Share2,
   Copy,
@@ -27,6 +26,7 @@ import {
 } from 'lucide-react';
 import { CategoryProductSlider } from './CategoryProductSlider';
 import { ProductImage } from './ProductImage';
+import { ProductReviews } from './ProductReviews';
 
 export const ProductPage: React.FC = () => {
   const {
@@ -40,8 +40,6 @@ export const ProductPage: React.FC = () => {
     isWishlisted,
     toggleWaitlist,
     isWaitlisted,
-    reviews,
-    submitReview,
     products,
     showToast,
     productStatus,
@@ -61,12 +59,6 @@ export const ProductPage: React.FC = () => {
     brand: false,
     delivery: false,
   });
-
-  // Review submission modal state
-  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
-  const [newRating, setNewRating] = useState(5);
-  const [newAuthorName, setNewAuthorName] = useState('');
-  const [newReviewText, setNewReviewText] = useState('');
 
   // Scroll to top on product change
   useEffect(() => {
@@ -145,7 +137,6 @@ export const ProductPage: React.FC = () => {
     ] as [string, string | false | undefined][]
   ).filter((r): r is [string, string] => !!r[1]);
 
-  const productReviews = reviews.filter((r) => r.productId === product.id && r.status === 'одобрен');
   const favorite = isFavorite(product.id);
   const wishlisted = isWishlisted(product.id);
   const waitlisted = isWaitlisted(product.id);
@@ -166,16 +157,6 @@ export const ProductPage: React.FC = () => {
     const url = window.location.href;
     navigator.clipboard.writeText(url);
     showToast('Ссылка на товар скопирована!');
-  };
-
-  const handleReviewSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newReviewText.trim()) return;
-    submitReview(product.id, newRating, newAuthorName || 'Покупатель', newReviewText);
-    setIsReviewModalOpen(false);
-    setNewReviewText('');
-    setNewAuthorName('');
-    showToast('Отзыв отправлен на модерацию. Спасибо!');
   };
 
   // Related products
@@ -613,91 +594,7 @@ export const ProductPage: React.FC = () => {
           </div>
         </div>
 
-        {/* ================= REVIEWS SECTION ================= */}
-        <div id="reviews" className="mt-16 max-w-4xl space-y-6 border-t border-slate-200 pt-10">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div>
-              <h2 className="font-display text-xl font-black text-slate-900 sm:text-2xl">
-                Отзывы покупателей ({productReviews.length})
-              </h2>
-              <p className="text-xs text-slate-500">Только реальные впечатления тех, кто собрал эту картину</p>
-            </div>
-
-            <button
-              onClick={() => setIsReviewModalOpen(true)}
-              className="flex h-btn cursor-pointer items-center gap-2 rounded-xl border border-purple-200 bg-purple-50 px-5 text-xs font-bold text-purple-700 shadow-xs transition-colors hover:bg-purple-100"
-            >
-              <MessageSquarePlus className="h-4 w-4 text-purple-600" />
-              <span>Оставить свой отзыв</span>
-            </button>
-          </div>
-
-          {/* Rating Summary Card */}
-          <div className="flex flex-col items-center gap-8 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs sm:flex-row">
-            <div className="space-y-1 text-center sm:text-left">
-              <div className="font-mono text-4xl font-black text-purple-700 sm:text-5xl">
-                {product.rating.toFixed(1)}
-              </div>
-              <div className="flex items-center justify-center text-amber-400 sm:justify-start">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <Star key={i} className="h-4 w-4 fill-current" />
-                ))}
-              </div>
-              <div className="text-xs text-slate-500">{product.reviewsCount} оценок</div>
-            </div>
-
-            <div className="w-full flex-1 space-y-1.5">
-              {[
-                { stars: 5, pct: '92%' },
-                { stars: 4, pct: '8%' },
-                { stars: 3, pct: '0%' },
-                { stars: 2, pct: '0%' },
-                { stars: 1, pct: '0%' },
-              ].map((row) => (
-                <div key={row.stars} className="flex items-center gap-2 text-xs">
-                  <span className="w-4 font-bold text-slate-500">{row.stars}★</span>
-                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
-                    <div className="h-full rounded-full bg-purple-600" style={{ width: row.pct }} />
-                  </div>
-                  <span className="w-8 text-right font-mono text-slate-500">{row.pct}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Reviews List */}
-          <div className="space-y-4">
-            {productReviews.length === 0 ? (
-              <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500 shadow-xs">
-                Пока никто не оставил отзыв. Будьте первыми!
-              </div>
-            ) : (
-              productReviews.map((rev) => (
-                <div key={rev.id} className="space-y-2 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 text-xs font-bold text-white shadow-xs">
-                        {rev.authorName.charAt(0)}
-                      </div>
-                      <div>
-                        <div className="text-xs font-bold text-slate-900">{rev.authorName}</div>
-                        <div className="text-[10px] text-slate-400">{rev.date}</div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center text-amber-500">
-                      {Array.from({ length: rev.rating }).map((_, i) => (
-                        <Star key={i} className="h-3.5 w-3.5 fill-current" />
-                      ))}
-                    </div>
-                  </div>
-
-                  <p className="pt-1 text-xs leading-relaxed text-slate-700">{rev.text}</p>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
+        <ProductReviews product={product} />
 
         {/* ================= RELATED PRODUCTS CAROUSEL ================= */}
         {relatedProducts.length > 0 && (
@@ -711,74 +608,6 @@ export const ProductPage: React.FC = () => {
           </div>
         )}
       </div>
-
-      {/* Review Submission Modal Dialog */}
-      {isReviewModalOpen && (
-        <div className="animate-in fade-in fixed inset-0 z-60 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs duration-150">
-          <div className="w-full max-w-md space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-              <h3 className="text-base font-bold text-slate-900">Оставить отзыв о картине</h3>
-              <button
-                onClick={() => setIsReviewModalOpen(false)}
-                className="cursor-pointer text-slate-400 hover:text-slate-700"
-              >
-                ✕
-              </button>
-            </div>
-
-            <form onSubmit={handleReviewSubmit} className="space-y-4">
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Ваша оценка</label>
-                <div className="flex items-center gap-2">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      type="button"
-                      onClick={() => setNewRating(star)}
-                      className="cursor-pointer p-1 transition-transform hover:scale-110"
-                    >
-                      <Star
-                        className={`h-6 w-6 ${star <= newRating ? 'fill-current text-amber-500' : 'text-slate-300'}`}
-                      />
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Ваше имя</label>
-                <input
-                  type="text"
-                  required
-                  value={newAuthorName}
-                  onChange={(e) => setNewAuthorName(e.target.value)}
-                  placeholder="Екатерина"
-                  className="h-input w-full rounded-xl border border-input-border bg-white px-3.5 input-text text-slate-900 outline-none focus:border-purple-600"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Текст отзыва</label>
-                <textarea
-                  required
-                  rows={4}
-                  value={newReviewText}
-                  onChange={(e) => setNewReviewText(e.target.value)}
-                  placeholder="Поделитесь впечатлениями о качестве кристаллов, клеевого слоя и результате сборки..."
-                  className="w-full resize-none rounded-xl border border-input-border bg-white p-3 input-text text-slate-900 outline-none focus:border-purple-600"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="h-btn w-full cursor-pointer rounded-xl bg-purple-600 text-xs font-extrabold text-white shadow-md shadow-purple-500/25 transition-all hover:bg-purple-700"
-              >
-                Отправить отзыв
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

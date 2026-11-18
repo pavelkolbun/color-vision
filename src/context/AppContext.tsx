@@ -14,8 +14,7 @@ import { addToWishlist, getWishlist, removeFromWishlist } from '../api/wishlist'
 import { useServerIdList } from '../hooks/useServerIdList';
 import { num } from '../lib/apiValues';
 import { pathToProductId, pathToTab, productPath, tabToPath } from '../lib/routes';
-import { Product, Review, User, CartItem, MosaicSize, SubframeOption } from '../types';
-import { INITIAL_REVIEWS } from '../data/mockData';
+import { Product, User, CartItem, MosaicSize, SubframeOption } from '../types';
 import {
   AppNotification,
   getMyNotifications,
@@ -111,10 +110,6 @@ interface AppContextType {
   /** Свежие баланс и число приглашённых из раздела «Алмазики» — чтобы шапка и обзор профиля не расходились с ним. */
   syncLoyalty: (data: Partial<Pick<User, 'bonusPoints' | 'invitedCount'>>) => void;
   deleteUserAccount: () => void;
-
-  // Reviews
-  reviews: Review[];
-  submitReview: (productId: string, rating: number, authorName: string, text: string) => void;
 
   // Notifications
   notifications: AppNotification[];
@@ -281,9 +276,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
   const isCartOpen = isCartOpenRaw;
   const setIsCartOpen = setIsCartOpenRaw;
-
-  // Reviews
-  const [reviews, setReviews] = usePersistentState<Review[]>('cvl_reviews', INITIAL_REVIEWS);
 
   // Notifications — из API, только для вошедших.
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
@@ -540,24 +532,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       u && Object.entries(data).some(([k, v]) => u[k as keyof User] !== v) ? { ...u, ...data } : u,
     );
 
-  // Reviews
-  const submitReview = (productId: string, rating: number, authorName: string, text: string) => {
-    const product = products.find((p) => p.id === productId);
-    const newReview: Review = {
-      id: `rev-${Date.now()}`,
-      productId,
-      productName: product?.name || 'Алмазная мозаика',
-      authorId: currentUser?.id || 'usr-anon',
-      authorName,
-      rating,
-      text,
-      date: new Date().toISOString().split('T')[0],
-      status: 'на модерации',
-    };
-    setReviews((prev) => [newReview, ...prev]);
-    showToast('Отзыв отправлен на модерацию и появится после проверки');
-  };
-
   // Notifications
   const NOTIFICATIONS_LIMIT = 20;
 
@@ -703,8 +677,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         refreshUser,
         syncLoyalty,
         deleteUserAccount,
-        reviews,
-        submitReview,
         notifications,
         notificationsStatus,
         notificationsError,

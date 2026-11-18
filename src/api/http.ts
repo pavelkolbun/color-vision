@@ -34,12 +34,16 @@ export async function request<T>(path: string, init: { method?: string; body?: u
     throw new ApiError(NETWORK_MESSAGE, 0, {}, true);
   }
 
+  // FormData уходит как есть: boundary в Content-Type браузер ставит сам.
+  const isForm = typeof FormData !== 'undefined' && init.body instanceof FormData;
+  const hasJson = init.body !== undefined && !isForm;
+
   let res: Response;
   try {
     res = await fetch(`/api/backend/${path.replace(/^\//, '')}`, {
       method: init.method ?? 'GET',
-      headers: init.body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
-      body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+      headers: hasJson ? { 'Content-Type': 'application/json' } : undefined,
+      body: isForm ? (init.body as FormData) : hasJson ? JSON.stringify(init.body) : undefined,
       credentials: 'same-origin',
     });
   } catch {

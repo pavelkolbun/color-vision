@@ -36,6 +36,12 @@ export const LEGAL_PAGES = {
     field: 'marketing_messages_consent_url',
     inFooter: false,
   },
+  reviewConsent: {
+    href: '/review-consent',
+    title: 'Согласие на распространение персональных данных в отзывах',
+    field: 'review_publication_consent_url',
+    inFooter: false,
+  },
 } satisfies Record<string, LegalPage>;
 
 export type LegalPageKey = keyof typeof LEGAL_PAGES;

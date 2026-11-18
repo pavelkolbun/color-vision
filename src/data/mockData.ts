@@ -1,4 +1,4 @@
-import { Product, Review, User } from '../types';
+import { Product, User } from '../types';
 
 export const INITIAL_PRODUCTS: Product[] = [
   {
@@ -271,64 +271,6 @@ export const INITIAL_PRODUCTS: Product[] = [
   },
 ];
 
-export const INITIAL_REVIEWS: Review[] = [
-  {
-    id: 'rev-1',
-    productId: 'prod-1',
-    productName: 'Набор алмазной мозаики по фото CVL Classic',
-    authorId: 'usr-101',
-    authorName: 'Екатерина С.',
-    rating: 5,
-    text: 'Заказывала портрет дочки на день рождения. Алгоритм генерации подобрал невероятно естественные оттенки! Собрали за три вечера всей семьей. Кристаллики ровные, блестят потрясающе. Спасибо CVL!',
-    date: '2026-10-24',
-    status: 'одобрен',
-  },
-  {
-    id: 'rev-2',
-    productId: 'prod-1',
-    productName: 'Набор алмазной мозаики по фото CVL Classic',
-    authorId: 'usr-102',
-    authorName: 'Михаил Резников',
-    rating: 5,
-    text: 'Очень удобное приложение! Загрузил фото собаки, выбрал стиль «Винтаж» из 12 вариантов, сразу получил понятную схему. Страз положили с хорошим запасом, осталось еще штук 200 каждого цвета.',
-    date: '2026-10-28',
-    status: 'одобрен',
-  },
-  {
-    id: 'rev-3',
-    productId: 'prod-2',
-    productName: 'Набор алмазной мозаики по фото CVL Grand Deluxe',
-    authorId: 'usr-103',
-    authorName: 'Ольга Васильева',
-    rating: 5,
-    text: 'Формат 40x50 просто шикарный, детализация поражает. Холст натянут ровно, подрамник крепкий. AR модуль Оживи — это вообще отдельная магия, наводишь камеру и картина начинает двигаться!',
-    date: '2026-11-02',
-    status: 'одобрен',
-  },
-  {
-    id: 'rev-4',
-    productId: 'prod-2',
-    productName: 'Набор алмазной мозаики по фото CVL Grand Deluxe',
-    authorId: 'usr-104',
-    authorName: 'Дмитрий К.',
-    rating: 4,
-    text: 'Отличный подарок девушке. Единственное — доставка заняла 4 дня вместо 2, но сам набор превзошел все ожидания.',
-    date: '2026-11-05',
-    status: 'на модерации',
-  },
-  {
-    id: 'rev-5',
-    productId: 'prod-3',
-    productName: 'Алмазная картина «Неоновый Тигр»',
-    authorId: 'usr-105',
-    authorName: 'Анна Морозова',
-    rating: 5,
-    text: 'Картина горит неоном! В спальне на темной стене выглядит как в модном арт-пространстве.',
-    date: '2026-11-07',
-    status: 'одобрен',
-  },
-];
-
 export const INITIAL_USER: User = {
   id: 'CVL-USER-2026-88',
   phone: '+7 (999) 876-54-32',
@@ -340,6 +282,7 @@ export const INITIAL_USER: User = {
   consentGdpr: true,
   consentGdprDate: '2026-09-14 11:20:05',
   consentMarketing: true,
+  consentReviews: false,
   consentMarketingDate: '2026-09-14 11:20:05',
   pushEnabled: true,
   smsEnabled: true,

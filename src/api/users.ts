@@ -15,6 +15,7 @@ interface UserResource {
   sms_notifications_enabled: string;
   personal_data_processing_consent_accepted: string;
   marketing_notifications_consent_accepted: string;
+  review_publication_consent_accepted: string;
   referral_code: string;
   diamonds_balance: string;
   loyalty_level: { id: string; name: string; accrual_percent: string } | null;
@@ -42,6 +43,7 @@ function toUser(r: UserResource): User {
     consentGdpr: flag(r.personal_data_processing_consent_accepted),
     consentGdprDate: '',
     consentMarketing: flag(r.marketing_notifications_consent_accepted),
+    consentReviews: flag(r.review_publication_consent_accepted),
     pushEnabled: flag(r.push_notifications_enabled),
     smsEnabled: flag(r.sms_notifications_enabled),
     inAppEnabled: true,
@@ -60,3 +62,12 @@ function toUser(r: UserResource): User {
 export const needsRegistration = (u: User) => !u.firstName || !u.lastName || !u.birthDate;
 
 export const getMe = async () => toUser(await request<UserResource>('v1/users/me'));
+
+/** Дать согласие на публикацию ПДн в отзывах (UpdateProfileRequest). Без него POST отзыва отвечает 422. */
+export const acceptReviewConsent = async () =>
+  toUser(
+    await request<UserResource>('v1/users/me', {
+      method: 'PATCH',
+      body: { review_publication_consent_accepted: true },
+    }),
+  );

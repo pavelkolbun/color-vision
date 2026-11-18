@@ -1,7 +1,6 @@
 export type MosaicSize = '30×40' | '40×50';
 export type SubframeOption = 'На подрамнике' | 'Без подрамника';
 export type ItemStatus = 'Черновик' | 'Опубликован' | 'Скрыт' | 'Архивирован';
-export type ReviewStatus = 'на модерации' | 'одобрен' | 'отклонен';
 export type UserStatus = 'активен' | 'заблокирован';
 export type OrderStatus = 'Оплачен' | 'В доставке' | 'Выполнен' | 'Отменен';
 export type PaymentStatus = 'Оплачен' | 'Ожидает оплаты' | 'Ошибка';
@@ -42,19 +41,6 @@ export interface Product {
   crystalType?: string;
 }
 
-export interface Review {
-  id: string;
-  productId: string;
-  productName: string;
-  authorId: string;
-  authorName: string;
-  rating: number;
-  text: string;
-  date: string;
-  status: ReviewStatus;
-  rejectReason?: string;
-}
-
 export interface User {
   id: string;
   phone: string;
@@ -71,6 +57,8 @@ export interface User {
   consentGdprDate: string;
   consentMarketing: boolean;
   consentMarketingDate?: string;
+  /** Согласие на распространение ПДн (имени) в опубликованных отзывах. */
+  consentReviews: boolean;
   pushEnabled: boolean;
   smsEnabled: boolean;
   inAppEnabled: boolean;
