@@ -634,9 +634,7 @@ export const Header: React.FC = () => {
                 title={currentUser?.name || 'Мой аккаунт'}
                 aria-label={currentUser?.name || 'Мой аккаунт'}
               >
-                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-tr from-purple-600 via-indigo-600 to-sky-500 text-xs font-bold text-white shadow-xs">
-                  {currentUser?.name ? currentUser.name.charAt(0).toUpperCase() : <UserIcon className="h-4 w-4" />}
-                </div>
+                <UserIcon className="h-5 w-5" />
               </button>
 
               {/* Account Quick Dropdown */}
