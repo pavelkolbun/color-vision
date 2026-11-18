@@ -93,11 +93,7 @@ export const NewsSection: React.FC = () => {
   return (
     <div className="animate-in fade-in mx-auto w-full max-w-6xl space-y-8 px-4 py-8 pb-20 sm:px-6">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-end">
-        <div>
-          <h1 className="font-display text-2xl font-black text-slate-900 sm:text-4xl">Новости Color Vision of Life</h1>
-        </div>{' '}
-      </div>
+      <h1 className="font-display text-2xl font-black text-slate-900 sm:text-4xl">Новости Color Vision of Life</h1>
 
       {isFirstLoad && (
         <div
