@@ -143,12 +143,12 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
         <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
           {/* Нет в наличии — цену не показываем: купить по ней всё равно нельзя (состояние товара по ТЗ 2.3). */}
           {product.inStock ? (
-            <div className="flex items-baseline gap-1.5">
+            <div className="flex min-w-0 flex-col">
               <span className="font-mono text-base font-black text-purple-700 sm:text-lg">
                 {product.price.toLocaleString()} ₽
               </span>
               {product.oldPrice && (
-                <span className="font-mono text-[11px] text-slate-400 line-through">
+                <span className="font-mono text-xs text-slate-400 line-through sm:text-sm">
                   {product.oldPrice.toLocaleString()} ₽
                 </span>
               )}
@@ -160,7 +160,7 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
           {product.inStock ? (
             <button
               onClick={() => addToCart(product)}
-              className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-purple-600 px-3 py-1.5 text-xs font-bold text-white shadow-md shadow-purple-500/20 transition-all hover:bg-purple-700 active:scale-95 sm:px-3.5 sm:py-2"
+              className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-purple-600 px-3 py-1.5 text-xs font-bold whitespace-nowrap text-white shadow-md shadow-purple-500/20 transition-all hover:bg-purple-700 active:scale-95 sm:px-3.5 sm:py-2"
             >
               <ShoppingBag className="h-3.5 w-3.5" />
               <span>В корзину</span>
