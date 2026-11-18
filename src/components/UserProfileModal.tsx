@@ -73,6 +73,8 @@ export const UserProfileModal: React.FC = () => {
     isLoggedIn,
     setIsAuthModalOpen,
     updateUserProfile,
+    updateNotificationSettings,
+    pendingNotificationSettings,
     deleteUserAccount,
     setIsLogoutConfirmOpen,
     favorites,
@@ -753,8 +755,9 @@ export const UserProfileModal: React.FC = () => {
               <input
                 type="checkbox"
                 checked={currentUser.pushEnabled}
-                onChange={(e) => updateUserProfile({ pushEnabled: e.target.checked })}
-                className="h-4 w-4 cursor-pointer accent-purple-600"
+                disabled={pendingNotificationSettings.includes('pushEnabled')}
+                onChange={(e) => updateNotificationSettings({ pushEnabled: e.target.checked })}
+                className="h-4 w-4 cursor-pointer accent-purple-600 disabled:cursor-wait disabled:opacity-50"
               />
             </div>
 
@@ -766,8 +769,9 @@ export const UserProfileModal: React.FC = () => {
               <input
                 type="checkbox"
                 checked={currentUser.smsEnabled}
-                onChange={(e) => updateUserProfile({ smsEnabled: e.target.checked })}
-                className="h-4 w-4 cursor-pointer accent-purple-600"
+                disabled={pendingNotificationSettings.includes('smsEnabled')}
+                onChange={(e) => updateNotificationSettings({ smsEnabled: e.target.checked })}
+                className="h-4 w-4 cursor-pointer accent-purple-600 disabled:cursor-wait disabled:opacity-50"
               />
             </div>
 
@@ -779,13 +783,9 @@ export const UserProfileModal: React.FC = () => {
               <input
                 type="checkbox"
                 checked={currentUser.consentMarketing}
-                onChange={(e) =>
-                  updateUserProfile({
-                    consentMarketing: e.target.checked,
-                    consentMarketingDate: e.target.checked ? new Date().toISOString() : undefined,
-                  })
-                }
-                className="h-4 w-4 cursor-pointer accent-purple-600"
+                disabled={pendingNotificationSettings.includes('consentMarketing')}
+                onChange={(e) => updateNotificationSettings({ consentMarketing: e.target.checked })}
+                className="h-4 w-4 cursor-pointer accent-purple-600 disabled:cursor-wait disabled:opacity-50"
               />
             </div>
           </div>

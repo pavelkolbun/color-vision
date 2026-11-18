@@ -5,7 +5,11 @@ import { usePathname, useRouter } from 'next/navigation';
 import { usePersistentState } from '../hooks/usePersistentState';
 import { setUnauthorizedHandler } from '../api/http';
 import { logout as apiLogout } from '../api/auth';
-import { getMe } from '../api/users';
+import {
+  getMe,
+  updateNotificationSettings as apiUpdateNotificationSettings,
+  type NotificationSettings,
+} from '../api/users';
 import { getAllProducts, getProduct } from '../api/catalog';
 import { CART_MAX_QUANTITY, getCartItems, removeCartItem, setCartQuantities } from '../api/cart';
 import { addToWaitlist, getWaitlist, removeFromWaitlist } from '../api/waitlist';
@@ -105,6 +109,10 @@ interface AppContextType {
   isLogoutConfirmOpen: boolean;
   setIsLogoutConfirmOpen: (open: boolean) => void;
   updateUserProfile: (data: Partial<User>) => void;
+  /** Сохраняет на бэкенде; UI меняется сразу, при ошибке откатывается. */
+  updateNotificationSettings: (patch: Partial<NotificationSettings>) => void;
+  /** Поля настроек уведомлений, по которым идёт запрос, — их переключатели блокируются. */
+  pendingNotificationSettings: (keyof NotificationSettings)[];
   /** Перечитать профиль с бэкенда (баланс алмазиков после оплаты и т.п.). */
   refreshUser: () => void;
   /** Свежие баланс и число приглашённых из раздела «Алмазики» — чтобы шапка и обзор профиля не расходились с ним. */
@@ -513,6 +521,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast('Изменения сохранены');
   };
 
+  const [pendingNotificationSettings, setPendingNotificationSettings] = useState<(keyof NotificationSettings)[]>([]);
+
+  const updateNotificationSettings = (patch: Partial<NotificationSettings>) => {
+    if (!currentUser) return;
+    const keys = Object.keys(patch) as (keyof NotificationSettings)[];
+    const previous = Object.fromEntries(keys.map((k) => [k, currentUser[k]])) as Partial<NotificationSettings>;
+    setCurrentUser((u) => (u ? { ...u, ...patch } : u));
+    setPendingNotificationSettings((p) => [...p, ...keys]);
+    apiUpdateNotificationSettings(patch)
+      .then((u) => {
+        // Берём из ответа только эти поля: остальное (баланс и т.п.) могло обновиться параллельно.
+        setCurrentUser((cur) => (cur ? { ...cur, ...Object.fromEntries(keys.map((k) => [k, u[k]])) } : cur));
+        showToast('Изменения сохранены');
+      })
+      .catch((e) => {
+        setCurrentUser((cur) => (cur ? { ...cur, ...previous } : cur));
+        showToast(e?.message || 'Не удалось сохранить настройки', 'error');
+      })
+      .finally(() => setPendingNotificationSettings((p) => p.filter((k) => !keys.includes(k))));
+  };
+
   const deleteUserAccount = () => {
     setCurrentUser(null);
     setAuthStatus('guest');
@@ -674,6 +703,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         isLogoutConfirmOpen,
         setIsLogoutConfirmOpen,
         updateUserProfile,
+        updateNotificationSettings,
+        pendingNotificationSettings,
         refreshUser,
         syncLoyalty,
         deleteUserAccount,

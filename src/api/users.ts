@@ -71,3 +71,14 @@ export const acceptReviewConsent = async () =>
       body: { review_publication_consent_accepted: true },
     }),
   );
+
+export type NotificationSettings = Pick<User, 'pushEnabled' | 'smsEnabled' | 'consentMarketing'>;
+
+/** Настройки уведомлений через PATCH /v1/users/me (UpdateProfileRequest). Передаются только изменённые поля. */
+export async function updateNotificationSettings(patch: Partial<NotificationSettings>): Promise<User> {
+  const body: Record<string, boolean> = {};
+  if (patch.pushEnabled !== undefined) body.push_notifications_enabled = patch.pushEnabled;
+  if (patch.smsEnabled !== undefined) body.sms_notifications_enabled = patch.smsEnabled;
+  if (patch.consentMarketing !== undefined) body.marketing_notifications_consent_accepted = patch.consentMarketing;
+  return toUser(await request<UserResource>('v1/users/me', { method: 'PATCH', body }));
+}
