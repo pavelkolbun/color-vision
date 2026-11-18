@@ -68,10 +68,12 @@ export const CatalogListView: React.FC = () => {
     <div className="w-full bg-[#f8f9fc] pb-20">
       <div id="full-catalog-section" className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
         <div className="mb-6 space-y-1">
-          <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-purple-600 uppercase">
-            <Layers className="h-4 w-4" />
-            <span>{isFilteringActive ? 'Результаты фильтрации' : 'Каталог'}</span>
-          </div>
+          {isFilteringActive && (
+            <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-purple-600 uppercase">
+              <Layers className="h-4 w-4" />
+              <span>Результаты фильтрации</span>
+            </div>
+          )}
           <h2 className="font-display text-2xl font-black text-slate-900 sm:text-3xl">
             {search.isPending
               ? 'Ищем наборы…'
