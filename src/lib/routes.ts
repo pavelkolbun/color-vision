@@ -42,7 +42,7 @@ export function pathToNewsId(pathname: string): string | null {
 // Бэкенд отдаёт в url уведомлений пути, которых у сайта нет (например, /delivery/{orderId} о заказе).
 // Переводим их в разделы сайта; остальные пути возвращаем как есть.
 export function notificationPathToSitePath(pathname: string): string {
-  if (/^\/delivery\/[^/]+\/?$/.test(pathname)) return TAB_PATHS.orders;
+  if (/^\/delivery\/[^/]+\/?$/.test(pathname)) return '/profile/deliveries';
   return pathname;
 }
 
@@ -78,6 +78,7 @@ export function pathToProductId(pathname: string): string | null {
 export const PROFILE_SECTIONS = [
   'overview',
   'orders',
+  'deliveries',
   'favorites',
   'wishlist',
   'waitlist',

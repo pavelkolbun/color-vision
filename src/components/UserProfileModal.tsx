@@ -11,6 +11,7 @@ import { useMyOrders } from '../hooks/useMyOrders';
 import type { OrderPreview, OrderStatusTone } from '../api/orders';
 import { LoadErrorBox } from './LoadErrorBox';
 import { LoyaltySection } from './profile/LoyaltySection';
+import { DeliveriesSection } from './profile/DeliveriesSection';
 import { PayOrderButton } from './checkout/PayOrderButton';
 import { useProductList } from '../hooks/useProductList';
 import { getFavorites } from '../api/favorites';
@@ -22,6 +23,7 @@ import {
   Heart,
   Bookmark,
   ShoppingBag,
+  Truck,
   Bell,
   Share2,
   Trash2,
@@ -286,6 +288,7 @@ export const UserProfileModal: React.FC = () => {
         {[
           { id: 'overview', label: 'Главная', icon: <UserIcon className="h-4 w-4" /> },
           { id: 'orders', label: `Мои заказы (${ordersCount})`, icon: <ShoppingBag className="h-4 w-4" /> },
+          { id: 'deliveries', label: 'Доставки', icon: <Truck className="h-4 w-4" /> },
           { id: 'favorites', label: `Избранное (${favorites.length})`, icon: <Heart className="h-4 w-4" /> },
           { id: 'wishlist', label: `Вишлист (${wishlist.length})`, icon: <Bookmark className="h-4 w-4" /> },
           { id: 'waitlist', label: `Лист ожидания (${waitlist.length})`, icon: <Bell className="h-4 w-4" /> },
@@ -548,6 +551,9 @@ export const UserProfileModal: React.FC = () => {
           )}
         </div>
       )}
+
+      {/* ================= TAB: DELIVERIES ================= */}
+      {activeProfileTab === 'deliveries' && <DeliveriesSection />}
 
       {/* ================= TAB: FAVORITES ================= */}
       {activeProfileTab === 'favorites' && (

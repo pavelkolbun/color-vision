@@ -29,6 +29,12 @@ interface DeliveryResource {
   tracking_number: string | null;
   tracking_url: string | null;
   carrier_status: string | null;
+  timetable?: string | null;
+  delivery_days_min?: number | null;
+  delivery_days_max?: number | null;
+  // В контракте пока нет — ждём от бэкенда: срок хранения в пункте выдачи и код получения.
+  storage_until?: string | null;
+  pickup_code?: string | null;
 }
 
 interface PaymentResource {
@@ -57,6 +63,23 @@ export interface OrderPreviewItem {
   imageUrl: string | null;
   quantity: number;
   totalPrice: string;
+  /** Цена за единицу */
+  price: string;
+  description: string | null;
+}
+
+export interface OrderDelivery {
+  /** Код статуса доставки (перечня в контракте нет) */
+  status: string;
+  city: string;
+  address: string;
+  timetable: string | null;
+  daysMin: number | null;
+  daysMax: number | null;
+  /** ISO-дата, до которой заказ хранится в пункте выдачи (поле ожидается от бэкенда) */
+  storageUntil: string | null;
+  /** Код получения для QR (поле ожидается от бэкенда) */
+  pickupCode: string | null;
 }
 
 export interface OrderPreview {
@@ -71,6 +94,7 @@ export interface OrderPreview {
   deliveryAddress: string | null;
   trackingNumber: string | null;
   trackingUrl: string | null;
+  delivery: OrderDelivery | null;
   items: OrderPreviewItem[];
 }
 
@@ -138,12 +162,26 @@ function toOrder(r: OrderPreviewResource): OrderPreview {
     deliveryAddress: d ? [d.city, d.address].filter(Boolean).join(', ') || null : null,
     trackingNumber: d?.tracking_number ?? null,
     trackingUrl: d?.tracking_url ?? null,
+    delivery: d
+      ? {
+          status: d.status ?? '',
+          city: d.city ?? '',
+          address: d.address ?? '',
+          timetable: d.timetable ?? null,
+          daysMin: d.delivery_days_min ?? null,
+          daysMax: d.delivery_days_max ?? null,
+          storageUntil: d.storage_until ?? null,
+          pickupCode: d.pickup_code ?? null,
+        }
+      : null,
     items: (r.items ?? []).map((i) => ({
       productId: i.item_type === 'product' ? String(i.item_id) : null,
       title: i.title,
       imageUrl: i.image_url,
       quantity: num(i.quantity),
       totalPrice: money(i.formatted_total_price, i.total_price),
+      price: money(i.formatted_selling_price ?? i.formatted_price, i.selling_price ?? i.price),
+      description: i.description,
     })),
   };
 }
