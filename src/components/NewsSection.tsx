@@ -95,13 +95,8 @@ export const NewsSection: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-end">
         <div>
-          <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold tracking-wider text-purple-600 uppercase">
-            <Newspaper className="h-3.5 w-3.5" />
-            <span>Журнал и события бренда</span>
-          </div>
           <h1 className="font-display text-2xl font-black text-slate-900 sm:text-4xl">Новости Color Vision of Life</h1>
-        </div>
-        <div className="text-xs text-slate-500">Следите за новыми палитрами, акциями и релизами технологий</div>
+        </div>{' '}
       </div>
 
       {isFirstLoad && (
