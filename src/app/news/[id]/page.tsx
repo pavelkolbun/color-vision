@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
-import { NewsSection } from '../../../components/NewsSection';
+import { notFound } from 'next/navigation';
+import { NewsArticlePage } from '../../../components/news/NewsArticlePage';
 import { fetchNewsArticle } from '../../../api/news.server';
 
-type Props = { params: Promise<{ id?: string[] }> };
+type Props = { params: Promise<{ id: string }> };
 
 const DESCRIPTION_MAX = 160;
 
@@ -13,12 +14,10 @@ function toDescription(summary: string): string {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const articleId = id?.[0];
-  if (!articleId) return { title: 'Новости' };
+  const res = await fetchNewsArticle(id);
+  if (res.status !== 'ok') return { title: 'Новости' };
 
-  const article = await fetchNewsArticle(articleId);
-  if (!article) return { title: 'Новости' };
-
+  const { article } = res;
   const description = toDescription(article.summary ?? '');
   const images = article.cover_url ? [article.cover_url] : undefined;
   return {
@@ -35,6 +34,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default function NewsPage() {
-  return <NewsSection />;
+export default async function NewsArticleRoute({ params }: Props) {
+  const { id } = await params;
+  const res = await fetchNewsArticle(id);
+  if (res.status === 'not_found') notFound();
+  return <NewsArticlePage id={id} initialArticle={res.status === 'ok' ? res.article : null} />;
 }

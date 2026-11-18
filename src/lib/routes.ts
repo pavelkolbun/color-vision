@@ -34,11 +34,6 @@ export function newsPath(newsId: string | number) {
   return `/news/${encodeURIComponent(String(newsId))}`;
 }
 
-export function pathToNewsId(pathname: string): string | null {
-  const match = pathname.match(/^\/news\/([^/]+)/);
-  return match ? decodeURIComponent(match[1]) : null;
-}
-
 // Бэкенд отдаёт в url уведомлений пути, которых у сайта нет (например, /delivery/{orderId} о заказе).
 // Переводим их в разделы сайта; остальные пути возвращаем как есть.
 export function notificationPathToSitePath(pathname: string): string {
