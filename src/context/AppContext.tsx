@@ -20,7 +20,6 @@ import {
   GenerationCode,
   User,
   CartItem,
-  Order,
   MosaicSize,
   SubframeOption,
   MosaicStyle,
@@ -92,7 +91,6 @@ interface AppContextType {
   cartTotalPrice: number;
   isCartOpen: boolean;
   setIsCartOpen: (open: boolean) => void;
-  placeOrder: (orderData: Partial<Order>) => Order;
 
   // Lists: Favorites, Wishlist, Waitlist
   favorites: string[];
@@ -118,6 +116,8 @@ interface AppContextType {
   isLogoutConfirmOpen: boolean;
   setIsLogoutConfirmOpen: (open: boolean) => void;
   updateUserProfile: (data: Partial<User>) => void;
+  /** Перечитать профиль с бэкенда (баланс алмазиков после оплаты и т.п.). */
+  refreshUser: () => void;
   deleteUserAccount: () => void;
 
   // Reviews
@@ -540,41 +540,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast('Учетная запись успешно удалена', 'info');
   };
 
-  // Place Order
-  const placeOrder = (orderData: Partial<Order>): Order => {
-    const orderNumber = `CVL-${Math.floor(10000 + Math.random() * 90000)}`;
-    const earned = Math.round((orderData.finalAmount || 0) * 0.1);
-
-    const newOrder: Order = {
-      id: `ord-${Date.now()}`,
-      orderNumber,
-      userId: currentUser?.id || 'guest',
-      date: new Date().toISOString().split('T')[0],
-      items: cart,
-      totalAmount: orderData.totalAmount || cartTotalPrice,
-      discountAmount: orderData.discountAmount || 0,
-      usedBonusPoints: orderData.usedBonusPoints || 0,
-      finalAmount: orderData.finalAmount || cartTotalPrice,
-      paymentMethod: orderData.paymentMethod || 'СБП',
-      paymentStatus: 'Оплачен',
-      orderStatus: 'Оплачен',
-      recipientName: orderData.recipientName || currentUser?.name || 'Покупатель',
-      recipientPhone: orderData.recipientPhone || currentUser?.phone || '+7 (999) 000-00-00',
-      deliveryAddress: orderData.deliveryAddress || 'Самовывоз из шоурума',
-      deliveryType: orderData.deliveryType || 'Пункт выдачи СДЭК',
-      earnedBonusPoints: earned,
-    };
-
-    // Оформление заказа пока мок: в «Мои заказы» (API) такой заказ не попадает.
-    clearCart();
-
-    // Award bonus points and deduct used points
-    if (currentUser) {
-      const netPoints = (currentUser.bonusPoints || 0) - (orderData.usedBonusPoints || 0) + earned;
-      updateUserProfile({ bonusPoints: Math.max(0, netPoints) });
-    }
-
-    return newOrder;
+  const refreshUser = () => {
+    if (authStatus !== 'authed') return;
+    getMe()
+      .then(setCurrentUser)
+      .catch(() => {});
   };
 
   // Reviews
@@ -767,7 +737,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         cartTotalPrice,
         isCartOpen,
         setIsCartOpen,
-        placeOrder,
         favorites,
         toggleFavorite,
         isFavorite,
@@ -787,6 +756,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         isLogoutConfirmOpen,
         setIsLogoutConfirmOpen,
         updateUserProfile,
+        refreshUser,
         deleteUserAccount,
         reviews,
         submitReview,

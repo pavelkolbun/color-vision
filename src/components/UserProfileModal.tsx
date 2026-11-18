@@ -10,6 +10,7 @@ import { formatLongDate } from '../lib/dateTime';
 import { useMyOrders } from '../hooks/useMyOrders';
 import type { OrderPreview } from '../api/orders';
 import { LoadErrorBox } from './LoadErrorBox';
+import { PayOrderButton } from './checkout/PayOrderButton';
 import { useProductList } from '../hooks/useProductList';
 import { getFavorites } from '../api/favorites';
 import { getWishlist } from '../api/wishlist';
@@ -515,6 +516,12 @@ export const UserProfileModal: React.FC = () => {
                         ) : (
                           <div className="font-bold text-slate-700">Трек-номер: {ord.trackingNumber}</div>
                         ))}
+                    </div>
+                  )}
+
+                  {ord.canBePaid && (
+                    <div className="flex justify-end border-t border-slate-100 pt-3">
+                      <PayOrderButton orderId={ord.id} />
                     </div>
                   )}
                 </div>

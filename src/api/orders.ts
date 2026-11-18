@@ -73,6 +73,36 @@ export interface OrderPreview {
   items: OrderPreviewItem[];
 }
 
+// Статусы заказа по ТЗ (4.2–4.3): «Ожидает оплаты», оплачен, в доставке, выполнен, отменён, «Требует проверки».
+// В контракте перечня кодов нет, а display_status бэкенд сейчас отдаёт кодом (awaiting_payment) —
+// переводим сами. Коды, кроме awaiting_payment, — предположение, с синонимами на случай другого написания.
+const ORDER_STATUSES: Record<string, string> = {
+  awaiting_payment: 'Ожидает оплаты',
+  pending: 'Ожидает оплаты',
+  paid: 'Оплачен',
+  processing: 'Оплачен',
+  in_delivery: 'В доставке',
+  shipped: 'В доставке',
+  delivering: 'В доставке',
+  completed: 'Выполнен',
+  delivered: 'Выполнен',
+  canceled: 'Отменён',
+  cancelled: 'Отменён',
+  needs_review: 'Требует проверки',
+  requires_review: 'Требует проверки',
+};
+
+/** Готовый текст от бэкенда оставляем; код — переводим, неизвестный код — «В обработке», а не сырой snake_case. */
+function orderStatusLabel(displayStatus: string | null, status: string | null): string {
+  for (const v of [displayStatus, status]) {
+    if (!v) continue;
+    const label = ORDER_STATUSES[v.toLowerCase()];
+    if (label) return label;
+    if (!/^[a-z0-9_]+$/i.test(v)) return v;
+  }
+  return 'В обработке';
+}
+
 const PAYMENT_METHODS: Record<string, string> = { card: 'Банковская карта', sbp: 'СБП' };
 
 // Бэкенд отдаёт готовые formatted_* — берём их, чтобы не гадать с единицами (в каталоге цены
@@ -86,7 +116,7 @@ function toOrder(r: OrderPreviewResource): OrderPreview {
     id: String(r.id),
     createdAt: r.created_at,
     totalPrice: money(r.formatted_total_price, r.total_price),
-    status: r.display_status || r.status,
+    status: orderStatusLabel(r.display_status, r.status),
     canBePaid: flag(r.can_be_paid),
     paymentMethod: r.payment ? (PAYMENT_METHODS[r.payment.payment_method] ?? r.payment.payment_method) : null,
     deliveryAddress: d ? [d.city, d.address].filter(Boolean).join(', ') || null : null,

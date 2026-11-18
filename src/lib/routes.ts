@@ -21,6 +21,15 @@ export function productPath(productId: string) {
   return `/product/${encodeURIComponent(productId)}`;
 }
 
+// Оформление заказа — отдельные страницы, не вкладки. /checkout/result — для заказа без суммы к оплате
+// (confirmation_url пустой); после оплаты картой пользователь возвращается в «Мои заказы» с внешней страницы.
+export const CHECKOUT_PATH = '/checkout';
+
+/** Страница результата оплаты. Без paymentId берётся последний платёж из sessionStorage. */
+export function checkoutResultPath(paymentId?: string) {
+  return paymentId ? `/checkout/result?payment_id=${encodeURIComponent(paymentId)}` : '/checkout/result';
+}
+
 export function newsPath(newsId: string | number) {
   return `/news/${encodeURIComponent(String(newsId))}`;
 }
