@@ -118,6 +118,8 @@ interface AppContextType {
   updateUserProfile: (data: Partial<User>) => void;
   /** Перечитать профиль с бэкенда (баланс алмазиков после оплаты и т.п.). */
   refreshUser: () => void;
+  /** Свежие баланс и число приглашённых из раздела «Алмазики» — чтобы шапка и обзор профиля не расходились с ним. */
+  syncLoyalty: (data: Partial<Pick<User, 'bonusPoints' | 'invitedCount'>>) => void;
   deleteUserAccount: () => void;
 
   // Reviews
@@ -547,6 +549,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       .catch(() => {});
   };
 
+  const syncLoyalty = (data: Partial<Pick<User, 'bonusPoints' | 'invitedCount'>>) =>
+    setCurrentUser((u) =>
+      u && Object.entries(data).some(([k, v]) => u[k as keyof User] !== v) ? { ...u, ...data } : u,
+    );
+
   // Reviews
   const submitReview = (productId: string, rating: number, authorName: string, text: string) => {
     const product = products.find((p) => p.id === productId);
@@ -757,6 +764,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setIsLogoutConfirmOpen,
         updateUserProfile,
         refreshUser,
+        syncLoyalty,
         deleteUserAccount,
         reviews,
         submitReview,

@@ -171,7 +171,7 @@ export const AuthModal: React.FC = () => {
                   {step === 'profile_details'
                     ? 'Завершение регистрации'
                     : authMode === 'register'
-                      ? 'Регистрация в CVL Club'
+                      ? 'Регистрация'
                       : 'Вход в аккаунт'}
                 </h2>
                 <div className="text-[11px] text-slate-500">

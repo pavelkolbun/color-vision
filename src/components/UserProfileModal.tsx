@@ -10,6 +10,7 @@ import { formatLongDate } from '../lib/dateTime';
 import { useMyOrders } from '../hooks/useMyOrders';
 import type { OrderPreview, OrderStatusTone } from '../api/orders';
 import { LoadErrorBox } from './LoadErrorBox';
+import { LoyaltySection } from './profile/LoyaltySection';
 import { PayOrderButton } from './checkout/PayOrderButton';
 import { useProductList } from '../hooks/useProductList';
 import { getFavorites } from '../api/favorites';
@@ -27,8 +28,6 @@ import {
   Trash2,
   Calendar,
   Coins,
-  Copy,
-  Users,
   Settings,
   AlertTriangle,
   X,
@@ -184,12 +183,6 @@ export const UserProfileModal: React.FC = () => {
     showToast('Ссылка на вишлист скопирована в буфер обмена!');
   };
 
-  const handleCopyReferral = () => {
-    const link = `https://colorvisionoflife.com/?ref=${currentUser.referralCode}`;
-    navigator.clipboard.writeText(link);
-    showToast('Реферальная ссылка скопирована!');
-  };
-
   const favoriteProducts = favoritesData.items.filter((p) => favorites.includes(p.id));
   const wishlistProducts = wishlistData.items.filter((p) => wishlist.includes(p.id));
   const waitlistProducts = waitlistData.items.filter((p) => waitlist.includes(p.id));
@@ -226,10 +219,10 @@ export const UserProfileModal: React.FC = () => {
           {/* Quick Loyalty Tier Pill & Actions */}
           <div className="flex items-center gap-3">
             <div className="rounded-2xl border border-purple-200 bg-purple-50/80 px-4 py-2.5 text-right">
-              <div className="text-[10px] font-bold tracking-wider text-slate-500 uppercase">Баланс CVL Club</div>
+              <div className="text-[10px] font-bold tracking-wider text-slate-500 uppercase">Алмазики</div>
               <div className="flex items-center justify-end gap-1.5 font-mono text-lg font-black text-purple-700">
                 <Coins className="h-4 w-4 text-purple-600" />
-                <span>{currentUser.bonusPoints.toLocaleString()} баллов</span>
+                <span>{currentUser.bonusPoints.toLocaleString()}</span>
               </div>
             </div>
 
@@ -295,7 +288,7 @@ export const UserProfileModal: React.FC = () => {
           { id: 'favorites', label: `Избранное (${favorites.length})`, icon: <Heart className="h-4 w-4" /> },
           { id: 'wishlist', label: `Вишлист (${wishlist.length})`, icon: <Bookmark className="h-4 w-4" /> },
           { id: 'waitlist', label: `Лист ожидания (${waitlist.length})`, icon: <Bell className="h-4 w-4" /> },
-          { id: 'loyalty', label: 'Лояльность & Рефералы', icon: <Gift className="h-4 w-4" /> },
+          { id: 'loyalty', label: 'Алмазики', icon: <Gift className="h-4 w-4" /> },
           { id: 'settings', label: 'Уведомления и безопасность', icon: <Settings className="h-4 w-4" /> },
           { id: 'legal', label: 'Документы и согласия', icon: <Shield className="h-4 w-4" /> },
         ].map((tab) => (
@@ -405,20 +398,15 @@ export const UserProfileModal: React.FC = () => {
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                   <span className="flex items-center gap-2 text-xs font-bold tracking-wider text-slate-900 uppercase">
                     <Gift className="h-4 w-4 text-amber-500" />
-                    Клуб лояльности
-                  </span>
-                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">
-                    {currentUser.loyaltyTier}
+                    Алмазики
                   </span>
                 </div>
 
                 <div className="mt-3 space-y-2">
                   <div className="font-mono text-2xl font-black text-purple-700">
-                    {currentUser.bonusPoints.toLocaleString()} <span className="text-xs text-slate-500">баллов</span>
+                    {currentUser.bonusPoints.toLocaleString()} <span className="text-xs text-slate-500">алмазиков</span>
                   </div>
-                  <div className="text-xs text-slate-600">
-                    Кэшбэк 10% с каждой покупки. Приглашено друзей: {currentUser.invitedCount}.
-                  </div>
+                  <div className="text-xs text-slate-600">1 алмазик = 1 ₽ скидки.</div>
                 </div>
               </div>
 
@@ -426,7 +414,7 @@ export const UserProfileModal: React.FC = () => {
                 onClick={() => setActiveProfileTab('loyalty')}
                 className="h-btn w-full cursor-pointer rounded-xl border border-purple-200 bg-purple-50 text-xs font-bold text-purple-700 transition-colors hover:bg-purple-100"
               >
-                Реферальная программа и баллы
+                Баланс и приглашения
               </button>
             </div>
           </div>
@@ -753,76 +741,7 @@ export const UserProfileModal: React.FC = () => {
       )}
 
       {/* ================= TAB: LOYALTY & REFERRALS ================= */}
-      {activeProfileTab === 'loyalty' && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {/* Loyalty club card */}
-            <div className="space-y-4 rounded-3xl border border-purple-200 bg-gradient-to-br from-purple-50 via-indigo-50/50 to-white p-6 shadow-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold tracking-wider text-purple-700 uppercase">Программа лояльности</span>
-                <span className="rounded-full bg-purple-100 px-3 py-1 text-xs font-bold text-purple-800">
-                  Уровень {currentUser.loyaltyTier}
-                </span>
-              </div>
-
-              <div className="space-y-1">
-                <div className="font-mono text-3xl font-black text-purple-700">
-                  {currentUser.bonusPoints.toLocaleString()} <span className="text-sm text-slate-500">баллов</span>
-                </div>
-                <div className="text-xs text-slate-600">
-                  1 балл = 1 рубль. Оплачивайте до 30% стоимости любого набора.
-                </div>
-              </div>
-
-              {/* Progress bar to Platinum */}
-              <div className="space-y-1.5 pt-2">
-                <div className="flex justify-between text-xs text-slate-500">
-                  <span>До Platinum уровня:</span>
-                  <span className="font-mono font-bold text-slate-900">1 550 / 3 000 ₽</span>
-                </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
-                  <div className="h-full w-1/2 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600" />
-                </div>
-              </div>
-            </div>
-
-            {/* Referral program */}
-            <div className="flex flex-col justify-between space-y-4 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm">
-              <div>
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                  <span className="flex items-center gap-2 text-xs font-bold tracking-wider text-slate-900 uppercase">
-                    <Users className="h-4 w-4 text-purple-600" />
-                    Реферальная программа
-                  </span>
-                  <span className="font-mono text-xs font-bold text-slate-500">
-                    Приглашено: {currentUser.invitedCount}
-                  </span>
-                </div>
-
-                <p className="mt-2 text-xs leading-relaxed text-slate-600">
-                  Поделитесь промокодом с друзьями. Они получат скидку 500 ₽ на первый заказ, а вам зачислится 500
-                  бонусных баллов!
-                </p>
-              </div>
-
-              {/* Promo code copy bar */}
-              <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-3">
-                <div>
-                  <div className="text-[10px] font-bold text-slate-500 uppercase">Ваш промокод:</div>
-                  <div className="font-mono text-sm font-black text-purple-700">{currentUser.referralCode}</div>
-                </div>
-                <button
-                  onClick={handleCopyReferral}
-                  className="flex h-btn cursor-pointer items-center gap-1.5 rounded-xl bg-purple-600 px-3.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-purple-700"
-                >
-                  <Copy className="h-3.5 w-3.5" />
-                  <span>Копировать</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {activeProfileTab === 'loyalty' && <LoyaltySection />}
 
       {/* ================= TAB: SETTINGS & NOTIFICATIONS ================= */}
       {activeProfileTab === 'settings' && (
@@ -1093,7 +1012,7 @@ export const UserProfileModal: React.FC = () => {
 
             <p className="text-xs leading-relaxed text-slate-600">
               Внимание! Удаление учетной записи приведет к безвозвратной утрате накопленных бонусных баллов (
-              {currentUser.bonusPoints} баллов), истории генераций, избранного и списков желаний.
+              {currentUser.bonusPoints} алмазиков), истории генераций, избранного и списков желаний.
             </p>
 
             <div>

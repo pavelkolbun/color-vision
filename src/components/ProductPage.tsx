@@ -409,12 +409,11 @@ export const ProductPage: React.FC = () => {
                 )}
               </div>
 
-              {/* CVL Club bonus points notification */}
+              {/* Начисление алмазиков за покупку */}
               <div className="flex items-center justify-between border-t border-purple-200/60 pt-2 text-xs">
                 <span className="text-slate-600">Начислим за покупку:</span>
                 <span className="flex items-center gap-1 font-mono font-bold text-purple-700">
-                  <span>+{bonusEarned} баллов</span>
-                  <span className="text-[10px] text-slate-500">(в CVL Club)</span>
+                  <span>+{bonusEarned} алмазиков</span>
                 </span>
               </div>
             </div>

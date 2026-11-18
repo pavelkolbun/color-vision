@@ -59,7 +59,7 @@ const HERO_SLIDES: HeroSlide[] = [
     id: 'slide-4',
     badge: 'КЛУБ ПРИВИЛЕГИЙ',
     badgeColor: 'bg-fuchsia-600 text-white shadow-md shadow-fuchsia-500/30',
-    title: 'Программа лояльности CVL Club',
+    title: 'Программа лояльности «Алмазики»',
     highlightText: '500 бонусов при регистрации',
     description:
       'Кэшбэк до 10% с каждой покупки. Оплачивайте баллами до 30% стоимости картин и делитесь промокодом с друзьями.',

@@ -648,7 +648,7 @@ export const Header: React.FC = () => {
                     </div>
                     <div className="mt-0.5 font-mono text-[11px] text-slate-500">{currentUser?.phone}</div>
                     <div className="mt-1 font-mono text-[11px] font-bold text-purple-700">
-                      {currentUser?.bonusPoints.toLocaleString()} бонусов CVL Club
+                      {currentUser?.bonusPoints.toLocaleString()} алмазиков
                     </div>
                   </div>
 
