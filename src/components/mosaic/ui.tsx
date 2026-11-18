@@ -16,7 +16,7 @@ export function friendlyError(e: unknown, fallback: string, field?: string): str
   return fallback;
 }
 
-/** Фиолетовый экран мастера: шапка «← Мозаика по фото · Шаг N из 7», контент, кнопки снизу. */
+/** Каркас шага в стиле сайта: «← Мозаика по фото», прогресс по шагам, белая карточка с кнопками внизу. */
 export const StepShell: React.FC<{
   step?: number;
   onBack?: () => void;
@@ -24,39 +24,42 @@ export const StepShell: React.FC<{
   centered?: boolean;
   children: React.ReactNode;
 }> = ({ step, onBack, footer, centered, children }) => (
-  <div className="mx-auto w-full max-w-xl sm:px-4 sm:py-8">
-    <section className="flex min-h-[calc(100dvh-180px)] flex-col bg-gradient-to-b from-purple-500 via-purple-400 to-fuchsia-200 px-4 pt-4 pb-6 text-white sm:min-h-[720px] sm:rounded-[32px] sm:px-6">
-      <header className="grid grid-cols-[40px_1fr_auto] items-center gap-2">
-        {onBack ? (
-          <button
-            onClick={onBack}
-            aria-label="Назад"
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-white/15"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </button>
-        ) : (
-          <span />
-        )}
-        <h1 className="text-center text-lg font-bold">Мозаика по фото</h1>
-        {step ? (
-          <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-purple-700">
-            Шаг {step} из {TOTAL_STEPS}
-          </span>
-        ) : (
-          <span className="w-10" />
-        )}
-      </header>
-      <div className={`mt-8 flex flex-1 flex-col ${centered ? 'text-center' : ''}`}>{children}</div>
-      {footer && <div className="mt-6 flex gap-3">{footer}</div>}
+  <div className="mx-auto w-full max-w-2xl px-4 py-6 pb-20 sm:py-8">
+    <div className="mb-4 flex items-center gap-3">
+      {onBack && (
+        <button
+          onClick={onBack}
+          aria-label="Назад"
+          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-slate-700 hover:bg-slate-100"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </button>
+      )}
+      <h1 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">Мозаика по фото</h1>
+      {step && (
+        <span className="ml-auto text-sm font-semibold whitespace-nowrap text-slate-500">
+          Шаг {step} из {TOTAL_STEPS}
+        </span>
+      )}
+    </div>
+    {step && (
+      <div className="mb-5 grid grid-cols-7 gap-1.5" aria-hidden>
+        {Array.from({ length: TOTAL_STEPS }, (_, i) => (
+          <span key={i} className={`h-1.5 rounded-full ${i < step ? 'bg-purple-600' : 'bg-slate-200'}`} />
+        ))}
+      </div>
+    )}
+    <section className="flex flex-col rounded-3xl border border-slate-200 bg-white p-5 text-slate-900 sm:p-8">
+      <div className={`flex flex-col ${centered ? 'text-center' : ''}`}>{children}</div>
+      {footer && <div className="mt-6 flex gap-3 sm:justify-end">{footer}</div>}
     </section>
   </div>
 );
 
 export const StepTitle: React.FC<{ title: string; subtitle?: React.ReactNode }> = ({ title, subtitle }) => (
   <div className="mb-5">
-    <h2 className="text-2xl font-extrabold">{title}</h2>
-    {subtitle && <p className="mt-2 text-sm leading-snug text-white/90">{subtitle}</p>}
+    <h2 className="font-display text-lg font-bold text-slate-900 sm:text-xl">{title}</h2>
+    {subtitle && <p className="mt-1.5 text-sm text-slate-500">{subtitle}</p>}
   </div>
 );
 
@@ -64,7 +67,7 @@ export const BackButton: React.FC<{ onClick: () => void; disabled?: boolean }> =
   <button
     onClick={onClick}
     disabled={disabled}
-    className="flex h-btn cursor-pointer items-center gap-2 rounded-full bg-white/90 px-5 text-sm font-bold text-purple-700 transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+    className="flex h-btn cursor-pointer items-center gap-2 rounded-btn bg-purple-50 px-5 text-sm font-bold text-purple-700 transition-colors hover:bg-purple-100 disabled:cursor-not-allowed disabled:opacity-60"
   >
     <ArrowLeft className="h-4 w-4" />
     Назад
@@ -82,7 +85,7 @@ export const PrimaryButton: React.FC<{
     type={type}
     onClick={onClick}
     disabled={disabled || busy}
-    className="flex h-btn flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-purple-700 px-5 text-sm font-bold text-white transition-colors hover:bg-purple-800 disabled:cursor-not-allowed disabled:bg-slate-300/70 disabled:text-white/80"
+    className="flex h-btn flex-1 cursor-pointer items-center justify-center gap-2 rounded-btn bg-purple-700 px-6 text-sm font-bold text-white transition-colors hover:bg-purple-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 sm:flex-none"
   >
     {busy && <Loader2 className="h-4 w-4 animate-spin" />}
     {children}
@@ -91,7 +94,10 @@ export const PrimaryButton: React.FC<{
 
 export const ErrorNote: React.FC<{ message: string | null }> = ({ message }) =>
   message ? (
-    <div role="alert" className="mt-4 flex items-start gap-2 rounded-2xl bg-white p-3 text-left text-sm text-rose-700">
+    <div
+      role="alert"
+      className="mt-4 flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-3 text-left text-sm text-rose-700"
+    >
       <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
       <span>{message}</span>
     </div>
@@ -130,7 +136,7 @@ export const ProgressModal: React.FC<{
               <button
                 onClick={failed.onClose}
                 disabled={failed.retrying}
-                className="h-btn flex-1 cursor-pointer rounded-full bg-slate-100 px-4 text-sm font-bold text-slate-700 hover:bg-slate-200 disabled:opacity-60"
+                className="h-btn flex-1 cursor-pointer rounded-btn bg-slate-100 px-4 text-sm font-bold text-slate-700 hover:bg-slate-200 disabled:opacity-60"
               >
                 Закрыть
               </button>

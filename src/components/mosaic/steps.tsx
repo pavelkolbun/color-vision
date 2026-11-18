@@ -28,19 +28,19 @@ export const CodeStep: React.FC<{ onSubmit: (code: string) => void; busy: boolea
 
   return (
     <StepShell step={1} centered>
-      <div className="mt-16">
-        <h2 className="text-2xl font-extrabold">Введите код</h2>
-        <p className="mt-3 text-base text-white/90">Укажите уникальный код из инструкции к набору</p>
+      <div className="mt-4">
+        <h2 className="font-display text-lg font-bold text-slate-900 sm:text-xl">Введите код</h2>
+        <p className="mt-3 text-sm text-slate-500">Укажите уникальный код из инструкции к набору</p>
       </div>
-      <label className="relative mt-6 grid grid-cols-8 gap-1.5 sm:gap-2">
+      <label className="relative mx-auto mt-6 grid w-full max-w-md grid-cols-8 gap-1.5 sm:gap-2">
         <span className="sr-only">Код из 8 цифр</span>
         {Array.from({ length: CODE_LENGTH }, (_, i) => {
           const active = focused && !busy && i === Math.min(code.length, CODE_LENGTH - 1);
           return (
             <span
               key={i}
-              className={`flex aspect-[3/4] items-center justify-center rounded-xl bg-white text-2xl font-medium text-slate-900 ${
-                active ? 'ring-2 ring-purple-700' : ''
+              className={`flex aspect-[3/4] items-center justify-center rounded-xl border bg-slate-50 font-input text-2xl font-medium text-slate-900 ${
+                active ? 'border-purple-600 ring-2 ring-purple-600/20' : 'border-slate-200'
               } ${error ? 'text-rose-600' : ''}`}
             >
               {code[i] ?? ''}
@@ -122,15 +122,17 @@ export const StyleStep: React.FC<{
       {loadError ? (
         <LoadErrorBox error={loadError} title="Не удалось загрузить стили" onRetry={() => setReloadKey((k) => k + 1)} />
       ) : !schemes ? (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="aspect-[4/5] animate-pulse rounded-3xl bg-white/30" />
+            <div key={i} className="aspect-[4/5] animate-pulse rounded-2xl bg-slate-100" />
           ))}
         </div>
       ) : schemes.length === 0 ? (
-        <p className="rounded-3xl bg-white/20 p-6 text-center text-sm">Стили временно недоступны. Попробуйте позже.</p>
+        <p className="rounded-2xl bg-slate-50 p-6 text-center text-sm text-slate-500">
+          Стили временно недоступны. Попробуйте позже.
+        </p>
       ) : (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {schemes.map((s) => {
             const active = s.id === selectedId;
             return (
@@ -138,11 +140,13 @@ export const StyleStep: React.FC<{
                 key={s.id}
                 onClick={() => onSelect(s.id)}
                 aria-pressed={active}
-                className={`cursor-pointer rounded-3xl p-3 text-center transition-colors ${
-                  active ? 'bg-purple-700 text-white' : 'bg-white text-slate-900 hover:bg-purple-50'
+                className={`cursor-pointer rounded-2xl border p-2.5 text-center transition-colors ${
+                  active
+                    ? 'border-purple-600 bg-purple-50 text-purple-800 ring-2 ring-purple-600/20'
+                    : 'border-slate-200 bg-white text-slate-900 hover:border-slate-300'
                 }`}
               >
-                <div className="aspect-square overflow-hidden rounded-2xl bg-slate-200">
+                <div className="aspect-square overflow-hidden rounded-xl bg-slate-100">
                   {s.imageUrl && <img src={s.imageUrl} alt="" className="h-full w-full object-cover" />}
                 </div>
                 <div className="mt-2.5 text-sm font-bold">{s.title}</div>
@@ -178,9 +182,9 @@ export const TipsStep: React.FC<{ onBack: () => void; onNext: () => void }> = ({
       title="Как выбрать фотографию?"
       subtitle="Используйте фото крупным планом, где хорошо видно лицо. Сложный фон — лучший вариант."
     />
-    <div className="space-y-3">
+    <div className="grid gap-3 sm:grid-cols-2">
       {(['good', 'bad'] as const).map((kind) => (
-        <div key={kind} className="rounded-3xl bg-white p-4 text-slate-900">
+        <div key={kind} className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-slate-900">
           <div className="mb-3 flex items-center gap-2 font-bold">
             <span
               className={`flex h-8 w-8 items-center justify-center rounded-full text-white ${
@@ -230,7 +234,7 @@ export const VariantsStep: React.FC<{
       title="Выберите вариант"
       subtitle={`Доступно ${variants.length} ${plural(variants.length, ['вариант', 'варианта', 'вариантов'])} генерации`}
     />
-    <div className="mx-auto w-4/5 overflow-hidden rounded-3xl bg-white/20" style={{ aspectRatio: aspect }}>
+    <div className="mx-auto w-4/5 max-w-sm overflow-hidden rounded-2xl bg-slate-100" style={{ aspectRatio: aspect }}>
       <img src={selected} alt="Выбранный вариант мозаики" className="h-full w-full object-cover" />
     </div>
     <ScrollStrip>
@@ -241,7 +245,7 @@ export const VariantsStep: React.FC<{
           aria-label={`Вариант ${i + 1}`}
           aria-pressed={url === selected}
           className={`h-16 w-14 shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 ${
-            url === selected ? 'border-purple-700' : 'border-transparent'
+            url === selected ? 'border-purple-600' : 'border-transparent opacity-80 hover:opacity-100'
           }`}
         >
           <img src={url} alt="" className="h-full w-full object-cover" />
@@ -328,9 +332,9 @@ const ScrollStrip: React.FC<{ children: React.ReactNode }> = ({ children }) => {
           onPointerCancel={onTrackUp}
           className="mt-3 cursor-pointer touch-none py-1"
         >
-          <div className="relative h-1 rounded-full bg-white/60">
+          <div className="relative h-1 rounded-full bg-slate-200">
             <div
-              className="absolute inset-y-0 rounded-full bg-purple-700"
+              className="absolute inset-y-0 rounded-full bg-purple-600"
               style={{ width: `${bar.size * 100}%`, left: `${bar.pos * (1 - bar.size) * 100}%` }}
             />
           </div>
@@ -372,9 +376,9 @@ export const EmailStep: React.FC<{
         </>
       }
     >
-      <form onSubmit={submit} className="mt-16">
-        <h2 className="text-2xl font-extrabold">Введите email</h2>
-        <p className="mt-3 text-base text-white/90">На этот адрес мы отправим готовую инструкцию</p>
+      <form onSubmit={submit} className="mx-auto mt-4 w-full max-w-md">
+        <h2 className="font-display text-lg font-bold text-slate-900 sm:text-xl">Введите email</h2>
+        <p className="mt-3 text-sm text-slate-500">На этот адрес мы отправим готовую инструкцию</p>
         <input
           type="email"
           value={email}
@@ -382,7 +386,7 @@ export const EmailStep: React.FC<{
           placeholder="Введите email"
           autoComplete="email"
           maxLength={254}
-          className="mt-6 h-input w-full rounded-2xl border border-input-border bg-white px-4 font-input text-base text-slate-900 outline-none placeholder:text-placeholder focus:border-purple-700"
+          className="mt-6 h-input w-full rounded-xl border border-input-border bg-white px-4 font-input text-base text-slate-900 outline-none placeholder:text-placeholder focus:border-purple-700"
         />
         <ErrorNote message={error} />
       </form>
@@ -408,9 +412,9 @@ export const DoneStep: React.FC<{
       </PrimaryButton>
     }
   >
-    <div className="mt-16">
-      <h2 className="text-2xl font-extrabold">Готово!</h2>
-      <p className="mt-3 text-base text-white/90">
+    <div className="mt-4">
+      <h2 className="font-display text-lg font-bold text-slate-900 sm:text-xl">Готово!</h2>
+      <p className="mt-3 text-sm text-slate-500">
         {deliveryFailed
           ? `Не удалось отправить инструкцию на ${email ?? 'вашу почту'}. Скачайте PDF ниже.`
           : 'Инструкция отправлена на вашу почту'}
@@ -421,7 +425,7 @@ export const DoneStep: React.FC<{
       target="_blank"
       rel="noopener noreferrer"
       download
-      className="mt-6 flex aspect-[4/3] items-center justify-center gap-3 rounded-3xl border-2 border-green-700 bg-green-50 text-lg font-bold text-green-700 transition-colors hover:bg-green-100"
+      className="mx-auto mt-6 flex w-full max-w-md items-center justify-center gap-3 rounded-2xl border-2 border-green-700 bg-green-50 py-10 text-lg font-bold text-green-700 transition-colors hover:bg-green-100"
     >
       <CloudDownload className="h-12 w-12" />
       Скачать PDF

@@ -223,7 +223,7 @@ export const PhotoStep: React.FC<{
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
-            className="relative w-full cursor-grab touch-none overflow-hidden rounded-3xl bg-slate-900 select-none active:cursor-grabbing"
+            className="relative mx-auto w-full max-w-md cursor-grab touch-none overflow-hidden rounded-2xl bg-slate-900 select-none active:cursor-grabbing"
             style={{ aspectRatio: aspect }}
           >
             {s > 0 && (
@@ -254,7 +254,7 @@ export const PhotoStep: React.FC<{
                 disabled={disabled || busy}
                 aria-label={label}
                 title={label}
-                className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-white text-purple-700 transition-colors hover:bg-purple-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-purple-700 transition-colors hover:bg-purple-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Icon className="h-5 w-5" />
               </button>
@@ -269,10 +269,10 @@ export const PhotoStep: React.FC<{
             e.preventDefault();
             loadFile(e.dataTransfer.files?.[0]);
           }}
-          className="flex w-full flex-1 cursor-pointer flex-col items-center justify-center gap-4 rounded-3xl border-2 border-dashed border-white/90 p-6 text-white/90 transition-colors hover:bg-white/10"
+          className="mx-auto flex w-full max-w-md cursor-pointer flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 text-sm text-slate-500 transition-colors hover:border-purple-400 hover:bg-purple-50/50"
           style={{ aspectRatio: aspect }}
         >
-          <CloudUpload className="h-16 w-16 text-white" />
+          <CloudUpload className="h-14 w-14 text-purple-500" />
           <span>Нажмите, чтобы загрузить фото</span>
         </button>
       )}

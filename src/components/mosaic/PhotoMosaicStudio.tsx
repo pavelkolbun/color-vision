@@ -249,8 +249,8 @@ export const PhotoMosaicStudio: React.FC = () => {
   if (restoring) {
     return (
       <StepShell>
-        <div className="flex flex-1 items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin" />
+        <div className="flex items-center justify-center py-16">
+          <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
         </div>
       </StepShell>
     );
@@ -259,13 +259,13 @@ export const PhotoMosaicStudio: React.FC = () => {
   if (authStatus !== 'authed') {
     return (
       <StepShell centered>
-        <div className="mt-16">
-          <h2 className="text-2xl font-extrabold">Войдите в профиль</h2>
-          <p className="mt-3 text-base text-white/90">
+        <div className="mt-4">
+          <h2 className="font-display text-lg font-bold text-slate-900 sm:text-xl">Войдите в профиль</h2>
+          <p className="mt-3 text-sm text-slate-500">
             Генерация инструкции доступна после входа — так мы сохраним ваш прогресс и результат.
           </p>
         </div>
-        <div className="mt-8 flex">
+        <div className="mt-6 flex justify-center">
           <PrimaryButton onClick={() => setIsAuthModalOpen(true)}>Войти</PrimaryButton>
         </div>
       </StepShell>
