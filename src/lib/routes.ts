@@ -39,6 +39,13 @@ export function pathToNewsId(pathname: string): string | null {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
+// Бэкенд отдаёт в url уведомлений пути, которых у сайта нет (например, /delivery/{orderId} о заказе).
+// Переводим их в разделы сайта; остальные пути возвращаем как есть.
+export function notificationPathToSitePath(pathname: string): string {
+  if (/^\/delivery\/[^/]+\/?$/.test(pathname)) return TAB_PATHS.orders;
+  return pathname;
+}
+
 export function tabToPath(tab: AppTab, productId?: string): string {
   if (tab === 'product') return productId ? productPath(productId) : '/';
   return TAB_PATHS[tab];

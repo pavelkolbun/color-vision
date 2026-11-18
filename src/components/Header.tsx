@@ -5,6 +5,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '../context/AppContext';
 import { catalogPath } from '../lib/catalogFilters';
+import { notificationPathToSitePath } from '../lib/routes';
 import type { MosaicSize } from '../types';
 import { SocialIcons } from './SocialIcons';
 import {
@@ -106,8 +107,10 @@ export const Header: React.FC = () => {
     } catch {
       return;
     }
-    if (target.origin === window.location.origin) router.push(target.pathname + target.search + target.hash);
-    else if (target.protocol === 'http:' || target.protocol === 'https:')
+    if (target.origin === window.location.origin) {
+      const path = notificationPathToSitePath(target.pathname);
+      router.push(path === target.pathname ? path + target.search + target.hash : path);
+    } else if (target.protocol === 'http:' || target.protocol === 'https:')
       window.open(target.href, '_blank', 'noopener');
   };
   const suggestions = useSearchSuggestions(searchQuery);
@@ -620,11 +623,6 @@ export const Header: React.FC = () => {
             aria-label="Избранное"
           >
             <Heart className="h-5 w-5" />
-            {isLoggedIn && favorites.length > 0 && (
-              <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[10px] font-black text-white">
-                {favorites.length}
-              </span>
-            )}
           </button>
 
           {/* User Profile / Phone OTP Login Drawer Trigger (Icon only without text) */}
