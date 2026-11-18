@@ -92,7 +92,6 @@ export const HeroSlider: React.FC = () => {
       setIsAuthModalOpen(true);
     } else if (s.primaryActionTab) {
       setActiveTab(s.primaryActionTab);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -151,7 +150,6 @@ export const HeroSlider: React.FC = () => {
             <button
               onClick={() => {
                 setActiveTab('catalog');
-                window.scrollTo({ top: 600, behavior: 'smooth' });
               }}
               className="h-btn cursor-pointer rounded-full border border-white/25 bg-white/20 px-5 text-xs font-bold tracking-wide text-white backdrop-blur-md transition-all hover:bg-white/30 sm:text-sm"
             >
