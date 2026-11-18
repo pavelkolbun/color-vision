@@ -67,7 +67,7 @@ export const BonusClubSection: React.FC<Props> = ({ variant = 'page' }) => {
   );
 
   return (
-    <section className={isHome ? 'w-full border-b border-slate-200/70 py-8' : 'animate-in fade-in w-full pb-20'}>
+    <section className={isHome ? 'w-full py-8' : 'animate-in fade-in w-full pb-20'}>
       <div className={`mx-auto space-y-8 px-4 sm:px-6 ${isHome ? 'max-w-7xl' : 'max-w-6xl py-8'}`}>
         {/* Hero */}
         <div className="relative overflow-hidden rounded-3xl bg-purple-700 p-6 text-white sm:p-10">
