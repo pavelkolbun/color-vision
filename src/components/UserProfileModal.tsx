@@ -309,11 +309,6 @@ export const UserProfileModal: React.FC = () => {
       {/* ================= TAB: OVERVIEW ================= */}
       {activeProfileTab === 'overview' && (
         <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-slate-900">Персональная панель пользователя</h2>
-            <div className="text-xs text-slate-500">Блоки личного кабинета</div>
-          </div>
-
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {/* Widget 1: Recent Orders */}
             <div className="flex flex-col justify-between space-y-4 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs">
