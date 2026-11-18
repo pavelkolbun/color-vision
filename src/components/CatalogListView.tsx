@@ -79,7 +79,7 @@ export const CatalogListView: React.FC = () => {
               ? 'Ищем наборы…'
               : isFilteringActive
                 ? `Найдено наборов (${products.length})`
-                : 'Все наборы'}
+                : 'Каталог'}
           </h2>
         </div>
 

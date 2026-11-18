@@ -52,7 +52,7 @@ export const Footer: React.FC = () => {
                   onClick={() => setActiveTab('catalog')}
                   className="cursor-pointer transition-colors hover:text-purple-600"
                 >
-                  Все картины
+                  Каталог
                 </button>
               </li>
               <li>
