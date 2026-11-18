@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { ArrowRight, Clock, Gem, ShoppingBag, UserPlus, Users } from 'lucide-react';
+import { DiamondIcon } from './DiamondIcon';
 import { useApp } from '../context/AppContext';
 
 const fmt = (n: number) => n.toLocaleString('ru-RU');
@@ -10,7 +11,7 @@ const fmt = (n: number) => n.toLocaleString('ru-RU');
 // поэтому здесь их нет.
 const PERKS = [
   {
-    icon: Gem,
+    icon: DiamondIcon,
     title: 'Алмазики за покупки',
     text: 'С каждого заказа на ваш счёт начисляются алмазики. Один счёт — на сайте и в приложении.',
   },
@@ -81,7 +82,7 @@ export const BonusClubSection: React.FC<Props> = ({ variant = 'page' }) => {
             {isLoggedIn && currentUser && (
               <div className="inline-flex items-center gap-2 rounded-2xl bg-white/10 px-4 py-3 text-sm">
                 Ваш баланс: <b className="font-display">{fmt(currentUser.bonusPoints)}</b>
-                <Gem className="h-4 w-4 text-sky-200" />
+                <DiamondIcon className="h-5 w-5" />
               </div>
             )}
 

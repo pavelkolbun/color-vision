@@ -19,7 +19,6 @@ import { getWaitlist } from '../api/waitlist';
 import {
   User as UserIcon,
   Shield,
-  Gift,
   Heart,
   Bookmark,
   ShoppingBag,
@@ -27,7 +26,6 @@ import {
   Share2,
   Trash2,
   Calendar,
-  Coins,
   Settings,
   AlertTriangle,
   X,
@@ -36,6 +34,7 @@ import {
   Loader2,
   ImageOff,
 } from 'lucide-react';
+import { DiamondIcon } from './DiamondIcon';
 
 const orderDate = (o: OrderPreview) => (o.createdAt ? formatLongDate(new Date(o.createdAt)) : '');
 
@@ -221,7 +220,7 @@ export const UserProfileModal: React.FC = () => {
             <div className="rounded-2xl border border-purple-200 bg-purple-50/80 px-4 py-2.5 text-right">
               <div className="text-[10px] font-bold tracking-wider text-slate-500 uppercase">Алмазики</div>
               <div className="flex items-center justify-end gap-1.5 font-mono text-lg font-black text-purple-700">
-                <Coins className="h-4 w-4 text-purple-600" />
+                <DiamondIcon className="h-4 w-4" />
                 <span>{currentUser.bonusPoints.toLocaleString()}</span>
               </div>
             </div>
@@ -288,7 +287,7 @@ export const UserProfileModal: React.FC = () => {
           { id: 'favorites', label: `Избранное (${favorites.length})`, icon: <Heart className="h-4 w-4" /> },
           { id: 'wishlist', label: `Вишлист (${wishlist.length})`, icon: <Bookmark className="h-4 w-4" /> },
           { id: 'waitlist', label: `Лист ожидания (${waitlist.length})`, icon: <Bell className="h-4 w-4" /> },
-          { id: 'loyalty', label: 'Алмазики', icon: <Gift className="h-4 w-4" /> },
+          { id: 'loyalty', label: 'Алмазики', icon: <DiamondIcon className="h-4 w-4" /> },
           { id: 'settings', label: 'Уведомления и безопасность', icon: <Settings className="h-4 w-4" /> },
           { id: 'legal', label: 'Документы и согласия', icon: <Shield className="h-4 w-4" /> },
         ].map((tab) => (
@@ -397,14 +396,16 @@ export const UserProfileModal: React.FC = () => {
               <div>
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                   <span className="flex items-center gap-2 text-xs font-bold tracking-wider text-slate-900 uppercase">
-                    <Gift className="h-4 w-4 text-amber-500" />
+                    <DiamondIcon className="h-4 w-4" />
                     Алмазики
                   </span>
                 </div>
 
                 <div className="mt-3 space-y-2">
                   <div className="font-mono text-2xl font-black text-purple-700">
-                    {currentUser.bonusPoints.toLocaleString()} <span className="text-xs text-slate-500">алмазиков</span>
+                    <span className="flex items-center gap-1.5">
+                      {currentUser.bonusPoints.toLocaleString()} <DiamondIcon className="h-5 w-5" />
+                    </span>
                   </div>
                   <div className="text-xs text-slate-600">1 алмазик = 1 ₽ скидки.</div>
                 </div>

@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, Clock, Copy, Gem, History, Loader2, Share2, UserPlus } from 'lucide-react';
+import { DiamondIcon } from '../DiamondIcon';
 import { useApp } from '../../context/AppContext';
 import {
   getLoyaltySummary,
@@ -46,7 +47,7 @@ const BalanceCard: React.FC<{ summary: LoyaltySummary }> = ({ summary }) => (
       <div className="text-sm font-bold">Ваш баланс</div>
       <div className="mt-2 flex items-center gap-2 font-display text-5xl font-black">
         {fmt(summary.balance)}
-        <Gem className="h-8 w-8 text-sky-200" />
+        <DiamondIcon className="h-10 w-10" />
       </div>
       <div className="mt-3 text-sm text-white/85">1 алмазик = 1 ₽ скидки</div>
     </div>
@@ -147,7 +148,7 @@ const ReferralCard: React.FC<{ referral: ReferralSummary }> = ({ referral }) => 
         <div>
           <div className="flex items-center justify-center gap-1 font-display text-3xl font-black text-emerald-600">
             {fmt(referral.earned)}
-            <Gem className="h-5 w-5" />
+            <DiamondIcon className="h-6 w-6" />
           </div>
           <div className="mt-1 text-xs text-slate-500">Вы заработали</div>
         </div>
@@ -199,6 +200,7 @@ const TransactionsList: React.FC = () => {
               <div className={`shrink-0 font-bold ${t.amount >= 0 ? 'text-emerald-600' : 'text-slate-500'}`}>
                 {t.amount >= 0 ? '+' : '−'}
                 {fmt(Math.abs(t.amount))}
+                <DiamondIcon className="ml-1 h-4 w-4 align-[-2px]" />
               </div>
             </li>
           ))}
