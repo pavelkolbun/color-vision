@@ -120,14 +120,6 @@ export const Footer: React.FC = () => {
                   Бонусная программа
                 </button>
               </li>
-              <li>
-                <button
-                  onClick={() => setActiveTab('orders')}
-                  className="cursor-pointer transition-colors hover:text-purple-600"
-                >
-                  Отслеживание заказа
-                </button>
-              </li>
             </ul>
           </div>
 
