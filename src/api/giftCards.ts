@@ -3,6 +3,9 @@
 
 export const GIFT_CARD_DENOMINATIONS = [1000, 2000, 3000, 5000];
 
+/** Минимальный номинал для промо-текстов («от 1 000 ₽»), чтобы не расходиться с формой. */
+export const GIFT_CARD_MIN_AMOUNT_LABEL = `${Math.min(...GIFT_CARD_DENOMINATIONS).toLocaleString('ru-RU')} ₽`;
+
 export type GiftCardDelivery = 'phone' | 'email';
 
 export interface GiftCardPurchase {

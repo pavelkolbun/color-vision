@@ -3,6 +3,7 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '../context/AppContext';
+import { GIFT_CARD_MIN_AMOUNT_LABEL } from '../api/giftCards';
 import { RotateCcw, Sparkles, Gift, Smartphone } from 'lucide-react';
 import { HeroSlider } from './HeroSlider';
 import { StoriesBar } from './StoriesBar';
@@ -90,8 +91,8 @@ export const CatalogView: React.FC = () => {
                 </span>
                 <h3 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">Подари творчество любимым</h3>
                 <p className="max-w-sm text-xs leading-relaxed text-slate-600">
-                  Сертификаты от 1 500 ₽ с мгновенной доставкой на email. Получатель сам выберет или сгенерирует
-                  картину.
+                  Сертификаты от {GIFT_CARD_MIN_AMOUNT_LABEL} с мгновенной доставкой на email. Получатель сам выберет
+                  или сгенерирует картину.
                 </p>
                 <button className="flex h-btn cursor-pointer items-center gap-1.5 rounded-xl bg-amber-500 px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-amber-600">
                   <Gift className="h-3.5 w-3.5" />

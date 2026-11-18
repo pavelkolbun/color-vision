@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
+import { GIFT_CARD_MIN_AMOUNT_LABEL } from '../api/giftCards';
 import { ChevronLeft, ChevronRight, Sparkles, ArrowRight } from 'lucide-react';
 
 interface HeroSlide {
@@ -49,8 +50,7 @@ const HERO_SLIDES: HeroSlide[] = [
     badgeColor: 'bg-amber-500 text-white shadow-md shadow-amber-500/30',
     title: 'Подарочные карты',
     highlightText: 'Color Vision of Life',
-    description:
-      'Электронные и дизайнерские сертификаты от 1 500 ₽. Мгновенная доставка на email с вашим персональным поздравлением.',
+    description: `Электронные и дизайнерские сертификаты от ${GIFT_CARD_MIN_AMOUNT_LABEL}. Мгновенная доставка на email с вашим персональным поздравлением.`,
     image: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=1600&q=80',
     primaryActionText: 'Выбрать подарочную карту',
     openGiftCards: true,
