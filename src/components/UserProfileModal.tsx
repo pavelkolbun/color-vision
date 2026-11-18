@@ -11,6 +11,7 @@ import { useMyOrders } from '../hooks/useMyOrders';
 import type { OrderPreview, OrderStatusTone } from '../api/orders';
 import { LoadErrorBox } from './LoadErrorBox';
 import { LoyaltySection } from './profile/LoyaltySection';
+import { ProfileProductCard } from './profile/ProfileProductCard';
 import { DeliveriesSection } from './profile/DeliveriesSection';
 import { PayOrderButton } from './checkout/PayOrderButton';
 import { useProductList } from '../hooks/useProductList';
@@ -577,43 +578,16 @@ export const UserProfileModal: React.FC = () => {
               <p className="text-xs text-slate-500">Сохраняйте понравившиеся наборы, нажимая на сердечко.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 lg:grid-cols-4">
               {favoriteProducts.map((p) => (
-                <div
+                <ProfileProductCard
                   key={p.id}
-                  className="flex flex-col justify-between space-y-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs"
-                >
-                  <div onClick={() => openProductPage(p)} className="group flex cursor-pointer items-center gap-3">
-                    <img
-                      src={p.images[0]}
-                      alt=""
-                      className="h-16 w-16 rounded-xl border border-slate-200 object-cover transition-transform group-hover:scale-105"
-                    />
-                    <div className="min-w-0">
-                      <h4 className="truncate text-xs font-bold text-slate-900 transition-colors group-hover:text-purple-700">
-                        {p.name}
-                      </h4>
-                      <div className="text-[10px] text-slate-500">
-                        {p.size} • {p.colorCount} цветов
-                      </div>
-                      {p.price > 0 && <div className="mt-1 price text-xs">{p.price.toLocaleString()} ₽</div>}
-                    </div>
-                  </div>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => addToCart(p)}
-                      className="h-btn flex-1 cursor-pointer rounded-xl bg-purple-600 text-xs font-bold text-white shadow-xs hover:bg-purple-700"
-                    >
-                      В корзину
-                    </button>
-                    <button
-                      onClick={() => toggleFavorite(p.id)}
-                      className="cursor-pointer rounded-xl bg-slate-100 p-2 text-slate-500 hover:text-rose-600"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
+                  product={p}
+                  onOpen={() => openProductPage(p)}
+                  onAddToCart={() => addToCart(p)}
+                  onRemove={() => toggleFavorite(p.id)}
+                  removeLabel="Удалить из избранного"
+                />
               ))}
             </div>
           )}
@@ -646,43 +620,16 @@ export const UserProfileModal: React.FC = () => {
               <p className="text-xs text-slate-500">Добавляйте наборы в вишлист значком флажка в карточке товара.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 lg:grid-cols-4">
               {wishlistProducts.map((p) => (
-                <div
+                <ProfileProductCard
                   key={p.id}
-                  className="flex flex-col justify-between space-y-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs"
-                >
-                  <div onClick={() => openProductPage(p)} className="group flex cursor-pointer items-center gap-3">
-                    <img
-                      src={p.images[0]}
-                      alt=""
-                      className="h-16 w-16 rounded-xl border border-slate-200 object-cover transition-transform group-hover:scale-105"
-                    />
-                    <div className="min-w-0">
-                      <h4 className="truncate text-xs font-bold text-slate-900 transition-colors group-hover:text-purple-700">
-                        {p.name}
-                      </h4>
-                      <div className="text-[10px] text-slate-500">
-                        {p.size} • {p.colorCount} цветов
-                      </div>
-                      {p.price > 0 && <div className="mt-1 price text-xs">{p.price.toLocaleString()} ₽</div>}
-                    </div>
-                  </div>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => addToCart(p)}
-                      className="h-btn flex-1 cursor-pointer rounded-xl bg-purple-600 text-xs font-bold text-white shadow-xs hover:bg-purple-700"
-                    >
-                      В корзину
-                    </button>
-                    <button
-                      onClick={() => toggleWishlist(p.id)}
-                      className="cursor-pointer rounded-xl bg-slate-100 p-2 text-slate-500 hover:text-purple-700"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
+                  product={p}
+                  onOpen={() => openProductPage(p)}
+                  onAddToCart={() => addToCart(p)}
+                  onRemove={() => toggleWishlist(p.id)}
+                  removeLabel="Удалить из вишлиста"
+                />
               ))}
             </div>
           )}
@@ -710,31 +657,15 @@ export const UserProfileModal: React.FC = () => {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 lg:grid-cols-4">
               {waitlistProducts.map((p) => (
-                <div
+                <ProfileProductCard
                   key={p.id}
-                  className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
-                >
-                  <div className="flex items-center gap-3">
-                    <img
-                      src={p.images[0]}
-                      alt=""
-                      className="h-16 w-16 rounded-xl border border-slate-200 object-cover"
-                    />
-                    <div>
-                      <h4 className="text-xs font-bold text-slate-900">{p.name}</h4>
-                      <div className="text-[10px] font-semibold text-rose-500">Нет в наличии</div>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => toggleWaitlist(p.id)}
-                    className="cursor-pointer rounded-xl bg-slate-100 p-2 text-slate-500 hover:text-rose-600"
-                    title="Удалить из листа ожидания"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
+                  product={p}
+                  onOpen={() => openProductPage(p)}
+                  onRemove={() => toggleWaitlist(p.id)}
+                  removeLabel="Удалить из листа ожидания"
+                />
               ))}
             </div>
           )}
