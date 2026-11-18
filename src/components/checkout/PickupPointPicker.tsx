@@ -174,7 +174,7 @@ export const PickupPointPicker: React.FC<Props> = ({ selected, initialCity, onCl
               )}
             </div>
 
-            <div className="flex-1 overflow-y-auto px-5 py-3">
+            <div className="flex-1 scroll-contained px-5 py-3">
               {!city ? (
                 <Empty title="Ничего не найдено" text="Выберите город, чтобы найти доступные пункты выдачи" />
               ) : points.status === 'error' ? (
@@ -249,7 +249,7 @@ export const PickupPointPicker: React.FC<Props> = ({ selected, initialCity, onCl
                 />
               </label>
             </div>
-            <div className="flex-1 overflow-y-auto px-5 py-3">
+            <div className="flex-1 scroll-contained px-5 py-3">
               {debounced.length < MIN_QUERY ? (
                 <Empty title="Введите название города" text="Покажем города, где есть пункты выдачи" />
               ) : cities.status === 'error' ? (

@@ -326,8 +326,12 @@ export const CatalogListView: React.FC = () => {
 
       {/* Mobile Filter Drawer */}
       {isMobileFiltersOpen && (
-        <div className="animate-in fade-in fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs duration-150 md:hidden">
-          <div className="h-full w-full max-w-xs space-y-6 overflow-y-auto bg-white p-6 shadow-2xl">
+        <div
+          className="animate-in fade-in fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs duration-150 md:hidden"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="h-full w-full max-w-xs scroll-contained space-y-6 bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
                 <Filter className="h-4 w-4 text-purple-600" />

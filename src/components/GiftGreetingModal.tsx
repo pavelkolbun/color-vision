@@ -47,14 +47,14 @@ export const GiftGreetingModal: React.FC<Props> = ({ open, initial, onSave, onCl
 
   return (
     <div
-      className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm duration-150 sm:p-6"
+      className="animate-in fade-in fixed inset-0 z-50 flex scroll-contained justify-center bg-black/60 p-3 backdrop-blur-sm duration-150 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="gift-greeting-title"
     >
       <form
         onSubmit={handleSubmit}
-        className="relative w-full max-w-md space-y-4 rounded-3xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl sm:p-8"
+        className="relative my-auto w-full max-w-md space-y-4 rounded-3xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl sm:p-8"
       >
         <button
           type="button"

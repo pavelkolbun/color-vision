@@ -32,7 +32,11 @@ export const StoryModal: React.FC = () => {
   if (!activeStory) return null;
 
   return (
-    <div className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md duration-200">
+    <div
+      className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md duration-200"
+      role="dialog"
+      aria-modal="true"
+    >
       <div className="relative flex h-[80vh] max-h-[640px] w-full max-w-md flex-col justify-between overflow-hidden rounded-3xl border border-white/20 bg-[#14161f] shadow-2xl">
         {/* Story Background Image */}
         <div className="absolute inset-0 z-0">

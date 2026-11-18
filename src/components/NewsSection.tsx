@@ -214,13 +214,13 @@ export const NewsSection: React.FC = () => {
       {articleId && (
         <div
           onClick={closeArticle}
-          className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm duration-200"
+          className="animate-in fade-in fixed inset-0 z-50 flex scroll-contained justify-center bg-black/60 p-4 backdrop-blur-sm duration-200"
         >
           <div
             role="dialog"
             aria-modal="true"
             onClick={(e) => e.stopPropagation()}
-            className="relative my-auto max-h-[90vh] w-full max-w-2xl space-y-6 overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl sm:p-8"
+            className="relative my-auto w-full max-w-2xl space-y-6 rounded-3xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl sm:p-8"
           >
             <button
               onClick={closeArticle}

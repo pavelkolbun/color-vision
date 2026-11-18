@@ -60,7 +60,7 @@ export const CartCheckoutModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden">
+    <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true">
       {/* Backdrop overlay */}
       <div
         onClick={handleClose}
@@ -93,7 +93,7 @@ export const CartCheckoutModal: React.FC = () => {
             </button>
           </div>
 
-          <div className="flex-1 space-y-6 overflow-y-auto p-5 sm:p-6">
+          <div className="flex-1 scroll-contained space-y-6 p-5 sm:p-6">
             {cartStatus === 'error' ? (
               <LoadErrorBox error={toLoadError(cartError)} title="Не удалось загрузить корзину" onRetry={reloadCart} />
             ) : cartStatus === 'loading' && cart.length === 0 ? (

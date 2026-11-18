@@ -119,9 +119,9 @@ const ItemCard: React.FC<{ item: OrderPreviewItem }> = ({ item }) => {
 };
 
 const PickupCodeModal: React.FC<{ codes: string[]; onClose: () => void }> = ({ codes, onClose }) => (
-  <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" onClick={onClose}>
+  <div className="fixed inset-0 z-50 flex scroll-contained justify-center bg-slate-900/50 p-4" onClick={onClose}>
     <div
-      className="w-full max-w-sm space-y-4 rounded-3xl bg-white p-6 text-center"
+      className="my-auto w-full max-w-sm space-y-4 rounded-3xl bg-white p-6 text-center"
       onClick={(e) => e.stopPropagation()}
       role="dialog"
       aria-modal="true"

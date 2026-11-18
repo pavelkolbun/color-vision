@@ -150,7 +150,7 @@ export const AuthModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden">
+    <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true">
       {/* Backdrop overlay */}
       <div
         onClick={handleClose}
@@ -194,7 +194,7 @@ export const AuthModal: React.FC = () => {
           </div>
 
           {/* Drawer Body (Scrollable) */}
-          <div className="flex-1 space-y-6 overflow-y-auto p-5 sm:p-7">
+          <div className="flex-1 scroll-contained space-y-6 p-5 sm:p-7">
             {/* Mode Switcher Tabs */}
             {step === 'phone' && (
               <div className="grid grid-cols-2 rounded-2xl border border-slate-200 bg-slate-100 p-1">

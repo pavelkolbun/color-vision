@@ -15,6 +15,14 @@
   --spacing-btn: 42px;
 }
 
+/* Прокручиваемая область модалки/шторки: скролл не уходит на страницу, тонкий скроллбар без трека */
+@utility scroll-contained {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(15, 23, 42, 0.2) transparent;
+}
+
 /* Текст полей ввода по макету Figma (кроме поиска и полей кода) */
 @utility input-text {
   font-family: var(--font-input);
@@ -30,6 +38,14 @@
 @layer base {
   * {
     border-color: rgba(15, 23, 42, 0.1);
+  }
+  html {
+    /* Резерв под скроллбар — при блокировке прокрутки страница не прыгает вбок */
+    scrollbar-gutter: stable;
+  }
+  /* Пока открыт любой диалог (aria-modal), страница под ним не прокручивается */
+  html:has([aria-modal='true']) {
+    overflow: hidden;
   }
   body {
     font-family: var(--font-sans);
@@ -50,7 +66,7 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f3f9;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: #cbd5e1;

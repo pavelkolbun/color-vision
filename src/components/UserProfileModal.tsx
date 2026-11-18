@@ -913,8 +913,12 @@ export const UserProfileModal: React.FC = () => {
 
       {/* Share Wishlist Modal */}
       {isShareWishlistOpen && (
-        <div className="animate-in fade-in fixed inset-0 z-60 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs duration-150">
-          <div className="w-full max-w-md space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
+        <div
+          className="animate-in fade-in fixed inset-0 z-60 flex scroll-contained justify-center bg-black/60 p-4 backdrop-blur-xs duration-150"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="my-auto w-full max-w-md space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2">
               <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
                 <Share2 className="h-4 w-4 text-purple-600" />
@@ -949,8 +953,12 @@ export const UserProfileModal: React.FC = () => {
 
       {/* Change Phone Modal */}
       {isChangingPhone && (
-        <div className="animate-in fade-in fixed inset-0 z-60 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs duration-150">
-          <div className="w-full max-w-md space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
+        <div
+          className="animate-in fade-in fixed inset-0 z-60 flex scroll-contained justify-center bg-black/60 p-4 backdrop-blur-xs duration-150"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="my-auto w-full max-w-md space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2">
               <h3 className="text-base font-bold text-slate-900">Смена номера телефона</h3>
               <button
@@ -1010,8 +1018,12 @@ export const UserProfileModal: React.FC = () => {
 
       {/* Delete Account Safety Confirmation Modal */}
       {isDeleteModalOpen && (
-        <div className="animate-in fade-in fixed inset-0 z-60 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs duration-150">
-          <div className="w-full max-w-md space-y-4 rounded-3xl border border-rose-300 bg-white p-6 shadow-2xl">
+        <div
+          className="animate-in fade-in fixed inset-0 z-60 flex scroll-contained justify-center bg-black/60 p-4 backdrop-blur-xs duration-150"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="my-auto w-full max-w-md space-y-4 rounded-3xl border border-rose-300 bg-white p-6 shadow-2xl">
             <div className="flex items-center gap-3 text-rose-600">
               <AlertTriangle className="h-6 w-6 flex-shrink-0" />
               <h3 className="text-base font-bold text-slate-900">Удаление учетной записи</h3>

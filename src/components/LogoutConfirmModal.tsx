@@ -19,7 +19,7 @@ export const LogoutConfirmModal: React.FC = () => {
 
   return (
     <div
-      className="animate-in fade-in fixed inset-0 z-60 flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm duration-150 sm:p-6"
+      className="animate-in fade-in fixed inset-0 z-60 flex scroll-contained justify-center bg-black/60 p-3 backdrop-blur-sm duration-150 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="logout-confirm-title"
