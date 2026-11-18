@@ -181,7 +181,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const router = useRouter();
   const pathname = usePathname();
   const activeTab = pathToTab(pathname);
-  const setActiveTab = (tab: AppTab) => router.push(tabToPath(tab, selectedProductModal?.id));
+  // Next прокручивает к новому сегменту, только если его верх вне экрана; короткая страница
+  // (лоадер, «Войдите») этот случай не ловит — при смене раздела прокручиваем наверх явно.
+  const setActiveTab = (tab: AppTab) => {
+    router.push(tabToPath(tab, selectedProductModal?.id));
+    window.scrollTo({ top: 0 });
+  };
   const [selectedCity, setSelectedCity] = useState<string>('Москва');
 
   // Products
