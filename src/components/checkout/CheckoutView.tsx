@@ -281,6 +281,7 @@ export const CheckoutView: React.FC = () => {
 
   // ---------- Форма ----------
 
+  const canSpendDiamonds = (preview?.maxSpendableDiamonds ?? 0) > 0;
   const totalLabel = previewFresh ? preview.totalPrice : '…';
   const deliveryDate = delivery ? deliveryDateLabel(delivery.daysMin, delivery.daysMax) : null;
   const itemsCount = preview?.itemsCount ?? cart.reduce((s, i) => s + i.quantity, 0);
@@ -408,19 +409,32 @@ export const CheckoutView: React.FC = () => {
           {preview && (preview.diamondsBalance > 0 || preview.giftCardBalance > 0) && (
             <div className={`${card} space-y-4`}>
               {preview.diamondsBalance > 0 && (
-                <label className="flex cursor-pointer items-start gap-3">
+                <label
+                  className={`flex items-start gap-3 ${canSpendDiamonds ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'}`}
+                >
                   <input
                     type="checkbox"
-                    checked={useDiamonds}
+                    checked={useDiamonds && canSpendDiamonds}
+                    disabled={!canSpendDiamonds}
                     onChange={(e) => setUseDiamonds(e.target.checked)}
-                    className="mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer accent-purple-700"
+                    className="mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer accent-purple-700 disabled:cursor-not-allowed"
                   />
                   <span className="text-xs text-slate-600">
                     <span className="block text-sm font-bold text-slate-900">Списать Алмазики</span>
-                    Доступно: {preview.diamondsBalance.toLocaleString('ru-RU')}{' '}
-                    {plural(preview.diamondsBalance, DIAMOND_FORMS)}
-                    {preview.maxSpendableDiamonds > 0 &&
-                      ` (макс. ${preview.maxDiamondsDiscountLabel} для этого заказа)`}
+                    {canSpendDiamonds ? (
+                      <>
+                        Можно списать: {preview.maxSpendableDiamonds.toLocaleString('ru-RU')}{' '}
+                        {plural(preview.maxSpendableDiamonds, DIAMOND_FORMS)} (до {preview.maxDiamondsDiscountLabel})
+                        {preview.maxSpendableDiamonds < preview.diamondsBalance &&
+                          ` из ${preview.diamondsBalance.toLocaleString('ru-RU')} на балансе`}
+                      </>
+                    ) : (
+                      <>
+                        На балансе {preview.diamondsBalance.toLocaleString('ru-RU')}{' '}
+                        {plural(preview.diamondsBalance, DIAMOND_FORMS)}, но списать их к этому заказу пока нельзя —
+                        начисленные Алмазики становятся доступны после периода ожидания
+                      </>
+                    )}
                     {useDiamonds && preview.diamondsDiscount > 0 && (
                       <span className="block text-accent">
                         Скидка: {preview.diamondsDiscountLabel} (будет списано{' '}
