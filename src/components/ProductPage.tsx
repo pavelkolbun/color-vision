@@ -27,6 +27,7 @@ import {
 import { CategoryProductSlider } from './CategoryProductSlider';
 import { ProductImage } from './ProductImage';
 import { ProductReviews } from './ProductReviews';
+import { formatPrice } from '../lib/format';
 
 export const ProductPage: React.FC = () => {
   const {
@@ -373,10 +374,10 @@ export const ProductPage: React.FC = () => {
             <div className="space-y-3 rounded-3xl border border-purple-200/80 bg-purple-50/70 p-5 shadow-xs">
               <div className="flex items-baseline justify-between">
                 <div className="flex items-baseline gap-3">
-                  <span className="price text-3xl tracking-tight sm:text-4xl">{product.price.toLocaleString()} ₽</span>
+                  <span className="price text-3xl tracking-tight sm:text-4xl">{formatPrice(product.price)}</span>
                   {product.oldPrice != null && (
                     <span className="font-mono text-base text-slate-400 line-through sm:text-lg">
-                      {product.oldPrice.toLocaleString()} ₽
+                      {formatPrice(product.oldPrice)}
                     </span>
                   )}
                 </div>
@@ -443,7 +444,7 @@ export const ProductPage: React.FC = () => {
                     className="flex h-btn flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 active:scale-95"
                   >
                     <ShoppingBag className="h-4 w-4" />
-                    <span>Добавить в корзину • {(product.price * quantity).toLocaleString()} ₽</span>
+                    <span>Добавить в корзину • {formatPrice(product.price * quantity)}</span>
                   </button>
                 ) : (
                   <button

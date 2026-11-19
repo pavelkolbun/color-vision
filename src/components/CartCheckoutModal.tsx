@@ -7,6 +7,7 @@ import { LoadErrorBox, toLoadError } from './LoadErrorBox';
 import { useRouter } from 'next/navigation';
 import { CHECKOUT_PATH } from '../lib/routes';
 import { X, ShoppingBag, Trash2, ArrowRight } from 'lucide-react';
+import { formatPrice } from '../lib/format';
 
 export const CartCheckoutModal: React.FC = () => {
   const {
@@ -144,9 +145,7 @@ export const CartCheckoutModal: React.FC = () => {
                         {!item.inStock && (
                           <div className="mt-0.5 text-[11px] font-semibold text-rose-500">Нет в наличии</div>
                         )}
-                        <div className="mt-1 price text-xs sm:text-sm">
-                          {(item.price * item.quantity).toLocaleString()} ₽
-                        </div>
+                        <div className="mt-1 price text-xs sm:text-sm">{formatPrice(item.price * item.quantity)}</div>
                       </div>
 
                       {/* Quantity buttons */}
@@ -187,7 +186,7 @@ export const CartCheckoutModal: React.FC = () => {
                   <div className="space-y-1.5 text-xs text-slate-600">
                     <div className="flex justify-between border-t border-slate-100 pt-2 text-base font-black text-slate-900 sm:text-lg">
                       <span>Итого:</span>
-                      <span className="price">{cartTotalPrice.toLocaleString()} ₽</span>
+                      <span className="price">{formatPrice(cartTotalPrice)}</span>
                     </div>
                     <p className="text-[11px] text-slate-500">
                       Доставка, скидки и списание Алмазиков рассчитываются при оформлении заказа.

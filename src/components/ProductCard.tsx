@@ -5,6 +5,7 @@ import { useApp } from '../context/AppContext';
 import { Product } from '../types';
 import { ProductImage } from './ProductImage';
 import { Star, Heart, Bookmark, ShoppingBag, BellRing } from 'lucide-react';
+import { formatPrice } from '../lib/format';
 
 export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
   const {
@@ -144,10 +145,10 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
           {/* Нет в наличии — цену не показываем: купить по ней всё равно нельзя (состояние товара по ТЗ 2.3). */}
           {product.inStock ? (
             <div className="flex min-w-0 flex-col">
-              <span className="price text-base sm:text-lg">{product.price.toLocaleString()} ₽</span>
+              <span className="price text-base sm:text-lg">{formatPrice(product.price)}</span>
               {product.oldPrice && (
                 <span className="font-mono text-xs text-slate-400 line-through sm:text-sm">
-                  {product.oldPrice.toLocaleString()} ₽
+                  {formatPrice(product.oldPrice)}
                 </span>
               )}
             </div>

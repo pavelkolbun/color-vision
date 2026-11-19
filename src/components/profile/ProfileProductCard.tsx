@@ -3,6 +3,7 @@
 import React from 'react';
 import { ImageOff, Trash2 } from 'lucide-react';
 import type { Product } from '../../types';
+import { formatPrice } from '../../lib/format';
 
 /**
  * Карточка товара в списках профиля (Избранное, Вишлист, Лист ожидания).
@@ -41,7 +42,7 @@ export const ProfileProductCard: React.FC<{
     </div>
     <button onClick={onOpen} className="mt-2 cursor-pointer px-1 text-left">
       {onAddToCart ? (
-        p.price > 0 && <div className="price text-sm">{p.price.toLocaleString()} ₽</div>
+        p.price > 0 && <div className="price text-sm">{formatPrice(p.price)}</div>
       ) : (
         <div className="text-sm font-semibold text-rose-500">Нет в наличии</div>
       )}

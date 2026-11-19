@@ -24,6 +24,7 @@ import { TimeSelect } from './TimeSelect';
 const TIME_STEP = 15;
 import { PhoneInput, EMPTY_PHONE, formatPhone, toApiPhone } from './PhoneInput';
 import { GiftGreetingModal, type GiftGreeting } from './GiftGreetingModal';
+import { formatPrice } from '../lib/format';
 
 export const GiftCardsView: React.FC = () => {
   const { showToast } = useApp();
@@ -79,7 +80,7 @@ export const GiftCardsView: React.FC = () => {
       });
       setIsSuccess(true);
       confetti({ particleCount: 70, spread: 80, origin: { y: 0.6 } });
-      showToast(`Подарочная карта на ${selectedAmount.toLocaleString()} ₽ успешно оформлена!`);
+      showToast(`Подарочная карта на ${formatPrice(selectedAmount)} успешно оформлена!`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Не удалось оформить карту. Попробуйте ещё раз.');
     } finally {
@@ -152,7 +153,7 @@ export const GiftCardsView: React.FC = () => {
                       : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                   }`}
                 >
-                  {amt.toLocaleString()} ₽
+                  {formatPrice(amt)}
                 </button>
               ))}
             </div>
@@ -317,7 +318,7 @@ export const GiftCardsView: React.FC = () => {
           <div className="flex items-center justify-between border-t border-slate-200 pt-2">
             <div>
               <div className="text-[11px] text-slate-500">Сумма к оплате:</div>
-              <div className="price text-xl">{selectedAmount.toLocaleString()} ₽</div>
+              <div className="price text-xl">{formatPrice(selectedAmount)}</div>
             </div>
 
             <button
@@ -340,9 +341,8 @@ export const GiftCardsView: React.FC = () => {
           <div className="space-y-1.5">
             <h3 className="font-display text-2xl font-black text-slate-900">Карта успешно оформлена!</h3>
             <p className="mx-auto max-w-sm text-xs leading-relaxed text-slate-600">
-              Электронный сертификат на{' '}
-              <span className="font-bold text-purple-700">{selectedAmount.toLocaleString()} ₽</span> с персональным
-              кодом {sendMode === 'now' ? 'отправлен' : 'будет отправлен'}{' '}
+              Электронный сертификат на <span className="font-bold text-purple-700">{formatPrice(selectedAmount)}</span>{' '}
+              с персональным кодом {sendMode === 'now' ? 'отправлен' : 'будет отправлен'}{' '}
               {delivery === 'phone' ? 'по SMS на номер' : 'на'}{' '}
               <span className="font-mono font-medium text-slate-900">
                 {delivery === 'phone' ? formatPhone(recipientPhone) : recipientEmail}

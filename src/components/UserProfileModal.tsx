@@ -38,6 +38,7 @@ import {
   ImageOff,
 } from 'lucide-react';
 import { DiamondIcon } from './DiamondIcon';
+import { formatNumber } from '../lib/format';
 
 const orderDate = (o: OrderPreview) => (o.createdAt ? formatLongDate(new Date(o.createdAt)) : '');
 
@@ -210,10 +211,10 @@ export const UserProfileModal: React.FC = () => {
                 </h1>
                 <div
                   className="flex items-baseline gap-1.5 font-display text-lg leading-tight font-black text-purple-700"
-                  aria-label={`Алмазики: ${currentUser.bonusPoints.toLocaleString()}`}
+                  aria-label={`Алмазики: ${formatNumber(currentUser.bonusPoints)}`}
                 >
                   <DiamondIcon className="h-4 w-4 self-center" />
-                  <span>{currentUser.bonusPoints.toLocaleString()}</span>
+                  <span>{formatNumber(currentUser.bonusPoints)}</span>
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
@@ -423,7 +424,7 @@ export const UserProfileModal: React.FC = () => {
                 <div className="mt-3 space-y-2">
                   <div className="font-mono text-2xl font-black text-purple-700">
                     <span className="flex items-center gap-1.5">
-                      {currentUser.bonusPoints.toLocaleString()} <DiamondIcon className="h-5 w-5" />
+                      {formatNumber(currentUser.bonusPoints)} <DiamondIcon className="h-5 w-5" />
                     </span>
                   </div>
                   <div className="text-xs text-slate-600">1 алмазик = 1 ₽ скидки.</div>

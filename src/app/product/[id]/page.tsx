@@ -1,17 +1,18 @@
 import type { Metadata } from 'next';
+import { fetchProduct } from '../../../api/catalog.server';
 import { ProductPage } from '../../../components/ProductPage';
-import { INITIAL_PRODUCTS } from '../../../data/mockData';
 
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const product = INITIAL_PRODUCTS.find((p) => p.id === id);
+  const product = await fetchProduct(id);
   if (!product) return { title: 'Товар' };
+  const description = product.description.slice(0, 200) || undefined;
   return {
     title: product.name,
-    description: product.description,
-    openGraph: { title: product.name, description: product.description, images: product.images.slice(0, 1) },
+    description,
+    openGraph: { title: product.name, description, images: product.images.slice(0, 1) },
   };
 }
 

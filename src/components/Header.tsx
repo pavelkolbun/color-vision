@@ -7,6 +7,7 @@ import { useApp } from '../context/AppContext';
 import { type CatalogUrlFilters, catalogPath } from '../lib/catalogFilters';
 import { notificationPathToSitePath } from '../lib/routes';
 import { SocialIcons } from './SocialIcons';
+import { formatNumber, formatPrice } from '../lib/format';
 import {
   Search,
   Heart,
@@ -409,7 +410,7 @@ export const Header: React.FC = () => {
                               {[p.size, p.subframe].filter(Boolean).map((v) => (
                                 <span key={v}>{v} •</span>
                               ))}
-                              <span className="price">{p.price.toLocaleString()} ₽</span>
+                              <span className="price">{formatPrice(p.price)}</span>
                             </div>
                           </div>
                         </div>
@@ -617,7 +618,7 @@ export const Header: React.FC = () => {
                     </div>
                     <div className="mt-0.5 font-mono text-[11px] text-slate-500">{currentUser?.phone}</div>
                     <div className="mt-1 font-mono text-[11px] font-bold text-purple-700">
-                      {currentUser?.bonusPoints.toLocaleString()} алмазиков
+                      {formatNumber(currentUser?.bonusPoints ?? 0)} алмазиков
                     </div>
                   </div>
 
