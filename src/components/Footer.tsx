@@ -7,6 +7,7 @@ import { useApp } from '../context/AppContext';
 import { catalogPath } from '../lib/catalogFilters';
 import { FOOTER_LEGAL_PAGES } from '../lib/legalPages';
 import { Sparkles, Phone, Mail, MapPin, Heart, ShieldCheck, Gift } from 'lucide-react';
+import { SUPPORT_LINKS } from '../lib/social';
 
 export const Footer: React.FC = () => {
   const { setActiveTab } = useApp();
@@ -143,7 +144,7 @@ export const Footer: React.FC = () => {
 
             <div className="pt-2">
               <a
-                href="https://t.me/"
+                href={SUPPORT_LINKS.telegram}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-purple-200 bg-purple-50 px-3 py-1.5 text-[11px] font-medium text-purple-700 transition-colors hover:bg-purple-100"

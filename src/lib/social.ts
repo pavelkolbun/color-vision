@@ -1,10 +1,17 @@
-export type SocialNetwork = 'telegram' | 'vk' | 'ok' | 'instagram' | 'youtube';
+export type SocialNetwork = 'vk' | 'telegram' | 'max' | 'youtube' | 'tiktok' | 'dzen';
 
-/** Ссылки на соцсети магазина. Пока заглушки — заменить на реальные аккаунты. */
+/** Официальные каналы магазина — показываются иконками в шапке. */
 export const SOCIAL_LINKS: { id: SocialNetwork; label: string; href: string }[] = [
-  { id: 'telegram', label: 'Telegram', href: 'https://t.me/' },
-  { id: 'vk', label: 'ВКонтакте', href: 'https://vk.com/' },
-  { id: 'ok', label: 'Одноклассники', href: 'https://ok.ru/' },
-  { id: 'instagram', label: 'Instagram', href: 'https://instagram.com/' },
-  { id: 'youtube', label: 'YouTube', href: 'https://youtube.com/' },
+  { id: 'vk', label: 'ВКонтакте', href: 'https://vk.com/club223538810' },
+  { id: 'telegram', label: 'Telegram-канал', href: 'https://t.me/cvlmozaika' },
+  { id: 'max', label: 'Мы в MAX', href: 'https://max.ru/id366600753878_biz' },
+  { id: 'youtube', label: 'YouTube', href: 'https://youtube.com/@cvl.natalya' },
+  { id: 'tiktok', label: 'TikTok', href: 'https://www.tiktok.com/@cvl.natalya' },
+  { id: 'dzen', label: 'Дзен', href: 'https://dzen.ru/id/66b76fb7230585671773a69e' },
 ];
+
+/** Чаты онлайн-поддержки. */
+export const SUPPORT_LINKS = {
+  telegram: 'https://t.me/cvl_chat',
+  max: 'https://max.ru/u/f9LHodD0cOJKMbUZ4Q4jWm0xCx00KalBO07-jEDHzJT9XNn7s9sJGrNU-JA',
+} as const;

@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { getFaq, type FaqCategory } from '../api/faq';
 import { ApiError } from '../api/http';
+import { SUPPORT_LINKS } from '../lib/social';
 import {
   HelpCircle,
   ChevronDown,
@@ -164,7 +165,7 @@ export const FAQSection: React.FC = () => {
             <span>Попробовать генератор</span>
           </button>
           <a
-            href="https://t.me/"
+            href={SUPPORT_LINKS.telegram}
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-5 py-2.5 text-xs font-bold text-slate-700 shadow-xs transition-all hover:bg-slate-50"
