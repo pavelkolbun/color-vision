@@ -26,7 +26,7 @@ export const LogoutConfirmModal: React.FC = () => {
       aria-describedby="logout-confirm-text"
       onClick={(e) => e.target === e.currentTarget && close()}
     >
-      <div className="relative w-full max-w-md space-y-4 rounded-3xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl sm:p-8">
+      <div className="relative my-auto w-full max-w-md space-y-4 rounded-3xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl sm:p-8">
         <button
           type="button"
           onClick={close}
