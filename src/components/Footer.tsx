@@ -2,16 +2,13 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useApp } from '../context/AppContext';
-import { catalogPath } from '../lib/catalogFilters';
 import { FOOTER_LEGAL_PAGES } from '../lib/legalPages';
-import { Sparkles, Phone, Mail, MapPin, Heart, ShieldCheck, Gift } from 'lucide-react';
+import { Phone, Mail, MapPin, Heart, ShieldCheck } from 'lucide-react';
 import { SUPPORT_LINKS } from '../lib/social';
 
 export const Footer: React.FC = () => {
   const { setActiveTab } = useApp();
-  const router = useRouter();
 
   return (
     <footer className="w-full border-t border-slate-200 bg-white text-xs text-slate-600">
@@ -59,10 +56,9 @@ export const Footer: React.FC = () => {
               <li>
                 <button
                   onClick={() => setActiveTab('mosaic_studio')}
-                  className="flex cursor-pointer items-center gap-1.5 font-semibold text-purple-600 transition-colors hover:text-purple-700"
+                  className="cursor-pointer transition-colors hover:text-purple-600"
                 >
-                  <Sparkles className="h-3.5 w-3.5 text-purple-600" />
-                  <span>Мозаика по фото</span>
+                  Мозаика по фото
                 </button>
               </li>
               <li>
@@ -75,19 +71,10 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <button
-                  onClick={() => router.push(catalogPath({ size: '40×50' }))}
+                  onClick={() => setActiveTab('gift_cards')}
                   className="cursor-pointer transition-colors hover:text-purple-600"
                 >
-                  Формат 40×50 Grand Deluxe
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => setActiveTab('gift_cards')}
-                  className="flex cursor-pointer items-center gap-1.5 font-semibold text-slate-700 transition-colors hover:text-purple-700"
-                >
-                  <Gift className="h-3.5 w-3.5 text-purple-600" />
-                  <span>Подарочные карты</span>
+                  Подарочные карты
                 </button>
               </li>
             </ul>
