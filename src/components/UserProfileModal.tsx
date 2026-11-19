@@ -76,6 +76,7 @@ export const UserProfileModal: React.FC = () => {
     isLoggedIn,
     setIsAuthModalOpen,
     updateUserProfile,
+    saveProfile,
     updateNotificationSettings,
     pendingNotificationSettings,
     deleteUserAccount,
@@ -105,6 +106,7 @@ export const UserProfileModal: React.FC = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(currentUser?.name || '');
   const [editEmail, setEditEmail] = useState(currentUser?.email || '');
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
 
   // Change phone state
   const [isChangingPhone, setIsChangingPhone] = useState(false);
@@ -146,10 +148,12 @@ export const UserProfileModal: React.FC = () => {
     );
   }
 
-  const handleSaveProfile = (e: React.FormEvent) => {
+  const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    updateUserProfile({ name: editName, email: editEmail });
-    setIsEditing(false);
+    setIsSavingProfile(true);
+    const ok = await saveProfile({ name: editName, email: editEmail });
+    setIsSavingProfile(false);
+    if (ok) setIsEditing(false);
   };
 
   const handleSendPhoneOtp = (e: React.FormEvent) => {
@@ -236,7 +240,13 @@ export const UserProfileModal: React.FC = () => {
           {/* Quick Loyalty Tier Pill & Actions */}
           <div className="flex items-center gap-3">
             <button
-              onClick={() => setIsEditing(!isEditing)}
+              onClick={() => {
+                if (!isEditing) {
+                  setEditName(currentUser.name || '');
+                  setEditEmail(currentUser.email || '');
+                }
+                setIsEditing(!isEditing);
+              }}
               className="h-btn cursor-pointer rounded-btn bg-slate-100 px-4 text-xs font-extrabold whitespace-nowrap text-slate-700 transition-colors hover:bg-slate-200 sm:text-sm"
             >
               {isEditing ? 'Отмена' : 'Редактировать профиль'}
@@ -272,6 +282,8 @@ export const UserProfileModal: React.FC = () => {
               <label className="mb-1 block text-[11px] text-slate-500">Email</label>
               <input
                 type="email"
+                maxLength={255}
+                placeholder="name@example.com"
                 value={editEmail}
                 onChange={(e) => setEditEmail(e.target.value)}
                 className="h-input w-full rounded-xl border border-input-border bg-white px-3 input-text text-slate-900 outline-none focus:border-purple-600"
@@ -280,9 +292,10 @@ export const UserProfileModal: React.FC = () => {
             <div className="flex items-end">
               <button
                 type="submit"
-                className="h-btn w-full cursor-pointer rounded-xl bg-purple-600 px-4 text-xs font-bold text-white shadow-xs transition-all hover:bg-purple-700"
+                disabled={!editName.trim() || isSavingProfile}
+                className="h-btn w-full cursor-pointer rounded-xl bg-purple-600 px-4 text-xs font-bold text-white transition-all hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400"
               >
-                Сохранить данные
+                {isSavingProfile ? 'Сохраняем…' : 'Сохранить данные'}
               </button>
             </div>
           </form>

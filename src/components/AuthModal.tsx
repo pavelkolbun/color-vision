@@ -3,12 +3,12 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import confetti from 'canvas-confetti';
-import { X, Phone, ArrowRight, AlertCircle, CheckCircle2, Lock, Gift, ArrowLeft, Sparkles } from 'lucide-react';
+import { X, Phone, ArrowRight, AlertCircle, CheckCircle2, Lock, Gift, ArrowLeft, Sparkles, Mail } from 'lucide-react';
 
 import { ApiError } from '../api/http';
 import { sendOtp, verifyOtp, completeRegistration } from '../api/auth';
 import { PhoneInput, EMPTY_PHONE, formatPhone, toApiPhone } from './PhoneInput';
-import { getMe, needsRegistration } from '../api/users';
+import { getMe, needsRegistration, updateProfile } from '../api/users';
 import { LEGAL_PAGES } from '../lib/legalPages';
 
 const SEND_ERROR = 'Не удалось отправить код. Проверьте соединение и повторите попытку позднее.';
@@ -30,6 +30,7 @@ export const AuthModal: React.FC = () => {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [birthDate, setBirthDate] = useState('');
+  const [email, setEmail] = useState('');
   const [detailsError, setDetailsError] = useState<string | null>(null);
 
   // Checkboxes per Section 2.1
@@ -120,7 +121,18 @@ export const AuthModal: React.FC = () => {
         fio: `${lastName.trim()} ${firstName.trim()}`,
         birthday: birthDate,
       });
-      loginUser(await getMe());
+      // В CompleteRegistrationRequest email нет — сохраняем его отдельным PATCH /v1/users/me.
+      // Регистрация к этому моменту уже прошла, поэтому ошибка email её не откатывает.
+      if (email.trim()) {
+        try {
+          loginUser(await updateProfile({ email }));
+        } catch (err) {
+          loginUser(await getMe());
+          showToast(errorText(err, 'email', 'Не удалось сохранить email — укажите его в профиле'), 'error');
+        }
+      } else {
+        loginUser(await getMe());
+      }
       confetti({ particleCount: 60, spread: 70, origin: { y: 0.5 } });
       handleClose();
     } catch (err) {
@@ -402,7 +414,7 @@ export const AuthModal: React.FC = () => {
                     <span>Номер {fullPhone} подтвержден</span>
                   </div>
                   <p className="text-[11px] text-slate-600">
-                    Для завершения создания личного кабинета заполните информацию ниже. Все поля являются обязательными.
+                    Для завершения создания личного кабинета заполните информацию ниже. Поля со звёздочкой обязательны.
                   </p>
                 </div>
 
@@ -468,6 +480,29 @@ export const AuthModal: React.FC = () => {
                   <span className="mt-1 block flex items-center gap-1 text-[11px] font-medium text-amber-700">
                     <Gift className="h-3.5 w-3.5 text-amber-500" />
                     <span>Дарим 1 000 бонусов в ваш день рождения на любую картину!</span>
+                  </span>
+                </div>
+
+                {/* Email (optional) */}
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-slate-700">Email</label>
+                  <div className="relative">
+                    <Mail className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="email"
+                      maxLength={255}
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        setDetailsError(null);
+                      }}
+                      placeholder="name@example.com"
+                      className="h-input w-full rounded-xl border border-input-border bg-white pr-4 pl-10 input-text text-slate-900 outline-none focus:border-purple-600"
+                    />
+                  </div>
+                  <span className="mt-1 block text-[11px] text-slate-500">
+                    Необязательно — для чеков и инструкций к мозаике
                   </span>
                 </div>
 

@@ -7,6 +7,7 @@ import { setUnauthorizedHandler } from '../api/http';
 import { logout as apiLogout } from '../api/auth';
 import {
   getMe,
+  updateProfile as apiUpdateProfile,
   updateNotificationSettings as apiUpdateNotificationSettings,
   type NotificationSettings,
 } from '../api/users';
@@ -110,6 +111,8 @@ interface AppContextType {
   isLogoutConfirmOpen: boolean;
   setIsLogoutConfirmOpen: (open: boolean) => void;
   updateUserProfile: (data: Partial<User>) => void;
+  /** Имя и email через PATCH /v1/users/me. Резолвится в true при успехе; ошибку показывает тостом. */
+  saveProfile: (data: { name?: string; email?: string }) => Promise<boolean>;
   /** Сохраняет на бэкенде; UI меняется сразу, при ошибке откатывается. */
   updateNotificationSettings: (patch: Partial<NotificationSettings>) => void;
   /** Поля настроек уведомлений, по которым идёт запрос, — их переключатели блокируются. */
@@ -527,6 +530,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast('Изменения сохранены');
   };
 
+  const saveProfile = async (data: { name?: string; email?: string }) => {
+    try {
+      const u = await apiUpdateProfile({ nickname: data.name?.trim(), email: data.email });
+      setCurrentUser((cur) => (cur ? { ...cur, name: u.name, email: u.email } : cur));
+      showToast('Изменения сохранены');
+      return true;
+    } catch (e) {
+      showToast(e?.message || 'Не удалось сохранить профиль', 'error');
+      return false;
+    }
+  };
+
   const [pendingNotificationSettings, setPendingNotificationSettings] = useState<(keyof NotificationSettings)[]>([]);
 
   const updateNotificationSettings = (patch: Partial<NotificationSettings>) => {
@@ -709,6 +724,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         isLogoutConfirmOpen,
         setIsLogoutConfirmOpen,
         updateUserProfile,
+        saveProfile,
         updateNotificationSettings,
         pendingNotificationSettings,
         refreshUser,

@@ -82,3 +82,15 @@ export async function updateNotificationSettings(patch: Partial<NotificationSett
   if (patch.consentMarketing !== undefined) body.marketing_notifications_consent_accepted = patch.consentMarketing;
   return toUser(await request<UserResource>('v1/users/me', { method: 'PATCH', body }));
 }
+
+/** Основные данные профиля через PATCH /v1/users/me (UpdateProfileRequest). Пустой email — null (сброс). */
+export const updateProfile = async (data: { nickname?: string; email?: string | null }) =>
+  toUser(
+    await request<UserResource>('v1/users/me', {
+      method: 'PATCH',
+      body: {
+        ...(data.nickname !== undefined && { nickname: data.nickname }),
+        ...(data.email !== undefined && { email: data.email?.trim() || null }),
+      },
+    }),
+  );
