@@ -40,6 +40,7 @@ export type AppTab =
   | 'orders'
   | 'gift_cards'
   | 'bonus_club'
+  | 'brands'
   | 'loyalty'
   | 'product';
 

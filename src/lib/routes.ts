@@ -15,6 +15,7 @@ const TAB_PATHS: Record<Exclude<AppTab, 'product'>, string> = {
   loyalty: '/profile/loyalty',
   gift_cards: '/gift-cards',
   bonus_club: '/bonus-club',
+  brands: '/brands',
 };
 
 export function productPath(productId: string) {
@@ -60,6 +61,7 @@ export function pathToTab(pathname: string): AppTab {
   if (pathname.startsWith('/faq')) return 'faq';
   if (pathname.startsWith('/gift-cards')) return 'gift_cards';
   if (pathname.startsWith('/bonus-club')) return 'bonus_club';
+  if (pathname.startsWith('/brands')) return 'brands';
   return 'home';
 }
 

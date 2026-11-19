@@ -6,13 +6,14 @@ import { useApp } from '../context/AppContext';
 import { ProductCard } from './ProductCard';
 import { useCatalogSearch } from '../hooks/useCatalogSearch';
 import { useCatalogFilters } from '../hooks/useCatalogFilters';
+import { CATEGORY_LABELS, SELECTION_LABELS } from '../lib/catalogFilters';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 
 /** Полный каталог /catalog: выдача, поиск и фильтры. Фильтры — в query-строке (см. lib/catalogFilters). */
 export const CatalogListView: React.FC = () => {
   const { searchQuery, setSearchQuery } = useApp();
   const { filters, setFilters, resetFilters } = useCatalogFilters();
-  const { q, size, subframe, brand, collection, minColors, inStockOnly } = filters;
+  const { q, size, subframe, brand, collection, minColors, inStockOnly, selection, category } = filters;
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
 
   // Поле поиска — в шапке (общий searchQuery), источник истины для выдачи — ?q=.
@@ -38,10 +39,15 @@ export const CatalogListView: React.FC = () => {
     brand !== 'all' ||
     collection !== 'all' ||
     minColors > 0 ||
-    inStockOnly;
+    inStockOnly ||
+    selection !== 'all' ||
+    category !== 'all';
 
   // Поиск и фильтры считает бэкенд; на клиенте только сортировка — в API её нет.
-  const search = useCatalogSearch({ search: q, size, subframe, brand, collection, minColors, inStockOnly }, true);
+  const search = useCatalogSearch(
+    { search: q, size, subframe, brand, collection, minColors, inStockOnly, selection, category },
+    true,
+  );
 
   // Порядок — как отдал бэкенд: сортировки в API нет, на клиенте не пересортировываем.
   const products = search.items;
@@ -57,7 +63,15 @@ export const CatalogListView: React.FC = () => {
     (collection !== 'all' ? 1 : 0) +
     (minColors > 0 ? 1 : 0) +
     (inStockOnly ? 1 : 0) +
+    (selection !== 'all' ? 1 : 0) +
+    (category !== 'all' ? 1 : 0) +
     (q ? 1 : 0);
+
+  // Подборка из меню «Каталог» задаёт заголовок раздела; снимается чипом под заголовком.
+  const presetChips = [
+    selection !== 'all' && { label: SELECTION_LABELS[selection], clear: () => setFilters({ selection: 'all' }) },
+    category !== 'all' && { label: CATEGORY_LABELS[category], clear: () => setFilters({ category: 'all' }) },
+  ].filter(Boolean) as { label: string; clear: () => void }[];
 
   const resetAll = () => {
     setSearchQuery('');
@@ -75,12 +89,22 @@ export const CatalogListView: React.FC = () => {
             </div>
           )}
           <h2 className="font-display text-2xl font-black text-slate-900 sm:text-3xl">
-            {search.isPending
-              ? 'Ищем наборы…'
-              : isFilteringActive
-                ? `Найдено наборов (${products.length})`
-                : 'Каталог'}
+            {search.isPending ? 'Ищем наборы…' : isFilteringActive ? `Найдено наборов (${products.length})` : 'Каталог'}
           </h2>
+          {presetChips.length > 0 && (
+            <div className="flex flex-wrap gap-2 pt-2">
+              {presetChips.map((c) => (
+                <button
+                  key={c.label}
+                  onClick={c.clear}
+                  className="flex cursor-pointer items-center gap-1.5 rounded-full bg-purple-100 px-3 py-1 text-xs font-bold text-purple-700 transition-colors hover:bg-purple-200"
+                >
+                  {c.label}
+                  <X className="h-3 w-3" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Controls Bar: Filters Toggle, Active Badges */}

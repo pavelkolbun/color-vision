@@ -4,9 +4,8 @@ import { useSearchSuggestions } from '../hooks/useCatalogSearch';
 import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '../context/AppContext';
-import { catalogPath } from '../lib/catalogFilters';
+import { type CatalogUrlFilters, catalogPath } from '../lib/catalogFilters';
 import { notificationPathToSitePath } from '../lib/routes';
-import type { MosaicSize } from '../types';
 import { SocialIcons } from './SocialIcons';
 import {
   Search,
@@ -15,12 +14,12 @@ import {
   ShoppingBag,
   User as UserIcon,
   Bell,
-  Sparkles,
-  Smartphone,
   ChevronDown,
   X,
   MapPin,
   Gift,
+  Sparkles,
+  Smartphone,
   Grid,
   ArrowRight,
   LogOut,
@@ -32,6 +31,16 @@ const formatNotificationDate = (iso: string | null) =>
   iso
     ? new Date(iso).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
     : '';
+
+const MenuRow: React.FC<{ label: string; onClick: () => void }> = ({ label, onClick }) => (
+  <button
+    onClick={onClick}
+    className="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-1.5 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
+  >
+    <span>{label}</span>
+    <ArrowRight className="h-3 w-3 text-slate-400" />
+  </button>
+);
 
 export const Header: React.FC = () => {
   const {
@@ -117,8 +126,8 @@ export const Header: React.FC = () => {
   const searchResults = suggestions.items;
 
   // Каждый пункт меню — ссылка на /catalog с нужными фильтрами; без аргументов — весь каталог.
-  const handleSelectCategory = (collection?: string, size?: MosaicSize) => {
-    router.push(catalogPath({ collection, size }));
+  const goToCatalog = (filters: Partial<CatalogUrlFilters> = {}) => {
+    router.push(catalogPath(filters));
     setIsCategoriesDropdownOpen(false);
   };
 
@@ -219,13 +228,13 @@ export const Header: React.FC = () => {
             />
           </button>
 
-          {/* Categories Mega Dropdown Menu */}
+          {/* Categories Mega Dropdown Menu — состав как на экране категорий мобильного приложения */}
           {isCategoriesDropdownOpen && (
-            <div className="animate-in fade-in slide-in-from-top-2 absolute top-full left-0 z-50 mt-2 w-72 space-y-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-2xl duration-150 sm:w-80 sm:p-5 md:w-96">
+            <div className="animate-in fade-in slide-in-from-top-2 absolute top-full left-0 z-50 mt-2 max-h-[80vh] w-72 space-y-4 overflow-y-auto rounded-3xl border border-slate-200 bg-white p-4 shadow-2xl duration-150 sm:w-80 sm:p-5 md:w-96">
               {/* Highlight special links: Все категории, Мозаика по фото & AR Оживи! & Подарочные карты */}
               <div className="space-y-2 border-b border-slate-100 pb-3">
                 <button
-                  onClick={() => handleSelectCategory()}
+                  onClick={() => goToCatalog()}
                   className="group flex w-full cursor-pointer items-center justify-between rounded-2xl border border-purple-200 bg-gradient-to-r from-purple-100/90 via-purple-50 to-white p-2.5 text-left shadow-xs transition-all hover:from-purple-200/80"
                 >
                   <div className="flex items-center gap-3">
@@ -303,7 +312,7 @@ export const Header: React.FC = () => {
                     </div>
                     <div>
                       <div className="text-xs font-black text-slate-900 transition-colors group-hover:text-amber-700">
-                        Подарочные карты
+                        Подарочная карта
                       </div>
                       <div className="text-[10px] text-slate-500">Электронные и пластиковые сертификаты</div>
                     </div>
@@ -314,58 +323,20 @@ export const Header: React.FC = () => {
                 </button>
               </div>
 
-              {/* Collections */}
               <div className="space-y-1">
-                <div className="px-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-                  Коллекции картин
-                </div>
-                {[
-                  { name: 'DIY Портреты (по фото)', col: 'DIY Портреты' },
-                  { name: 'Премиум 40×50 (48 оттенков)', col: 'Премиум' },
-                  { name: 'Шедевры искусства', col: 'Искусство' },
-                  { name: 'Животные и природа', col: 'Животные' },
-                  { name: 'Классика и пейзажи', col: 'Классика' },
-                ].map((c) => (
-                  <button
-                    key={c.col}
-                    onClick={() => handleSelectCategory(c.col)}
-                    className="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-1.5 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
-                  >
-                    <span>{c.name}</span>
-                    <ArrowRight className="h-3 w-3 text-slate-400" />
-                  </button>
-                ))}
-              </div>
-
-              {/* Sizes */}
-              <div className="space-y-1 border-t border-slate-100 pt-2">
-                <div className="px-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-                  По размеру картины
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    onClick={() => handleSelectCategory(undefined, '30×40')}
-                    className="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 p-2 text-center text-xs font-bold text-slate-800 transition-colors hover:border-purple-200 hover:bg-purple-50 hover:text-purple-700"
-                  >
-                    30 × 40 см
-                  </button>
-                  <button
-                    onClick={() => handleSelectCategory(undefined, '40×50')}
-                    className="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 p-2 text-center text-xs font-bold text-slate-800 transition-colors hover:border-purple-200 hover:bg-purple-50 hover:text-purple-700"
-                  >
-                    40 × 50 см
-                  </button>
-                </div>
-              </div>
-
-              {/* View all products button */}
-              <div className="pt-2">
-                <button
-                  onClick={() => handleSelectCategory()}
-                  className="block h-btn w-full cursor-pointer rounded-xl bg-slate-100 text-center text-xs font-bold text-slate-800 transition-colors hover:bg-purple-50 hover:text-purple-700"
-                >
-                  Все картины каталога
-                </button>
+                <MenuRow label="Новинки" onClick={() => goToCatalog({ selection: 'new' })} />
+                <MenuRow label="Бестселлеры" onClick={() => goToCatalog({ selection: 'bestseller' })} />
+                <MenuRow label="Акции" onClick={() => goToCatalog({ selection: 'sale' })} />
+                <MenuRow label="На подрамнике" onClick={() => goToCatalog({ subframe: 'На подрамнике' })} />
+                <MenuRow label="Без подрамника" onClick={() => goToCatalog({ subframe: 'Без подрамника' })} />
+                <MenuRow label="Картины по номерам" onClick={() => goToCatalog({ category: 'paint_by_numbers' })} />
+                <MenuRow
+                  label="Бренды"
+                  onClick={() => {
+                    setActiveTab('brands');
+                    setIsCategoriesDropdownOpen(false);
+                  }}
+                />
               </div>
             </div>
           )}

@@ -6,6 +6,7 @@ import {
   getCatalogFilters,
   getProducts,
 } from '../api/catalog';
+import type { CatalogCategory, CatalogSelection } from '../lib/catalogFilters';
 import type { MosaicSize, Product, SubframeOption } from '../types';
 import { useDebouncedValue } from './useDebouncedValue';
 
@@ -17,6 +18,8 @@ export interface CatalogFilters {
   collection: string;
   minColors: number;
   inStockOnly: boolean;
+  selection: CatalogSelection | 'all';
+  category: CatalogCategory | 'all';
 }
 
 export type SearchStatus = 'idle' | 'loading' | 'ready' | 'error';
@@ -59,6 +62,10 @@ function toQuery(f: CatalogFilters, o: CatalogFilterOptions): Omit<CatalogQuery,
   }
   // «Все товары» — параметр не шлём: is_in_stock=0 значило бы «только отсутствующие».
   if (f.inStockOnly) q.isInStock = true;
+  if (f.selection === 'new') q.isNew = true;
+  if (f.selection === 'bestseller') q.isBestseller = true;
+  if (f.selection === 'sale') q.isOnSale = true;
+  if (f.category !== 'all') q.category = f.category;
   if (f.subframe !== 'all') q.frameTypes = [f.subframe === 'На подрамнике' ? 'framed' : 'unframed'];
   // API фильтрует по точным значениям colors_counts[], а UI — «от N»: раскрываем в список из справочника.
   if (f.minColors > 0) {
@@ -79,7 +86,7 @@ export function useCatalogSearch(filters: CatalogFilters, enabled: boolean) {
   const [retryKey, setRetryKey] = useState(0);
   const requestId = useRef(0);
 
-  const { size, subframe, brand, collection, minColors, inStockOnly } = filters;
+  const { size, subframe, brand, collection, minColors, inStockOnly, selection, category } = filters;
   useEffect(() => {
     if (!enabled) return;
     const id = ++requestId.current;
@@ -90,7 +97,10 @@ export function useCatalogSearch(filters: CatalogFilters, enabled: boolean) {
       .then((o) => {
         if (isStale()) return;
         setOptions(o);
-        const q = toQuery({ search, size, subframe, brand, collection, minColors, inStockOnly }, o);
+        const q = toQuery(
+          { search, size, subframe, brand, collection, minColors, inStockOnly, selection, category },
+          o,
+        );
         return q ? getAllProducts(q) : [];
       })
       .then((res) => {
@@ -103,7 +113,7 @@ export function useCatalogSearch(filters: CatalogFilters, enabled: boolean) {
         setError(e?.message ?? 'Не удалось выполнить поиск.');
         setStatus('error');
       });
-  }, [enabled, search, size, subframe, brand, collection, minColors, inStockOnly, retryKey]);
+  }, [enabled, search, size, subframe, brand, collection, minColors, inStockOnly, selection, category, retryKey]);
 
   return {
     items,
