@@ -350,7 +350,9 @@ export const UserProfileModal: React.FC = () => {
             }`}
           >
             {tab.icon && (
-              <span className={`flex shrink-0 ${activeProfileTab === tab.id ? '' : 'text-icon-muted'}`}>{tab.icon}</span>
+              <span className={`flex shrink-0 ${activeProfileTab === tab.id ? '' : 'text-icon-muted'}`}>
+                {tab.icon}
+              </span>
             )}
             <span>{tab.label}</span>
           </button>
