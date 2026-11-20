@@ -473,7 +473,7 @@ export const UserProfileModal: React.FC = () => {
       {/* ================= TAB: ORDERS ================= */}
       {activeProfileTab === 'orders' && (
         <div className="space-y-4">
-          <h2 className="text-base font-bold text-slate-900">История заказов</h2>
+          <h2 className="text-base font-bold text-slate-900">Мои заказы</h2>
           {orders.length === 0 && myOrders.loading ? (
             <div className="flex justify-center rounded-3xl border border-slate-200 bg-white p-10">
               <Loader2 className="h-6 w-6 animate-spin text-purple-600" />
@@ -607,7 +607,7 @@ export const UserProfileModal: React.FC = () => {
       {activeProfileTab === 'favorites' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-slate-900">Избранные картины</h2>
+            <h2 className="text-base font-bold text-slate-900">Избранное</h2>
             <span className="font-mono text-xs text-slate-500">{favoriteProducts.length} товаров</span>
           </div>
 
@@ -641,7 +641,7 @@ export const UserProfileModal: React.FC = () => {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-slate-900">Список желаний (Вишлист)</h2>
+              <h2 className="text-base font-bold text-slate-900">Вишлист</h2>
               <p className="text-xs text-slate-500">Сформируйте список подарков и отправьте ссылку друзьям</p>
             </div>
             <button
