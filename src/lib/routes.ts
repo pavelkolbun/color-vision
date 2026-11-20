@@ -31,6 +31,10 @@ export function checkoutResultPath(paymentId?: string) {
   return paymentId ? `/checkout/result?payment_id=${encodeURIComponent(paymentId)}` : '/checkout/result';
 }
 
+// Подарочные карты: /gift-cards — разводящая страница, дальше покупка и активация.
+export const GIFT_CARDS_BUY_PATH = '/gift-cards/buy';
+export const GIFT_CARDS_ACTIVATE_PATH = '/gift-cards/activate';
+
 export function newsPath(newsId: string | number) {
   return `/news/${encodeURIComponent(String(newsId))}`;
 }

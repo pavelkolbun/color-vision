@@ -66,3 +66,49 @@ export async function purchaseGiftCard(p: GiftCardPurchase): Promise<Payment> {
   });
   return toPayment(res);
 }
+
+/** Длина кода карты по контракту (ActivateGiftCardRequest.code: minLength = maxLength = 7). */
+export const GIFT_CARD_CODE_LENGTH = 7;
+export const GIFT_CARD_CVC_LENGTH = 3;
+
+export interface IssuedGiftCard {
+  id: number;
+  code: string;
+  /** Номинал и остаток — в рублях */
+  amount: number;
+  balance: number;
+  imageUrl: string | null;
+  senderName: string | null;
+  recipientName: string | null;
+  message: string | null;
+}
+
+interface IssuedGiftCardResource {
+  id: number;
+  code: string;
+  amount: number | string;
+  balance: number | string;
+  image_url: string | null;
+  has_congratulation: boolean;
+  sender_name: string | null;
+  recipient_name: string | null;
+  message: string | null;
+}
+
+/** Активировать карту по коду и CVC (POST /v1/users/me/gift-cards/activate). Баланс уходит на счёт пользователя. */
+export async function activateGiftCard(code: string, cvv: string): Promise<IssuedGiftCard> {
+  const r = await request<IssuedGiftCardResource>('v1/users/me/gift-cards/activate', {
+    method: 'POST',
+    body: { code, cvv },
+  });
+  return {
+    id: r.id,
+    code: r.code,
+    amount: num(r.amount) / 100,
+    balance: num(r.balance) / 100,
+    imageUrl: r.image_url || null,
+    ...(r.has_congratulation
+      ? { senderName: r.sender_name, recipientName: r.recipient_name, message: r.message }
+      : { senderName: null, recipientName: null, message: null }),
+  };
+}

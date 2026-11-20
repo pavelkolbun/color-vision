@@ -2,22 +2,28 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useApp } from '../context/AppContext';
-import { Gift, Loader2, AlertCircle, Plus, Pencil, Info, Smartphone, Mail, Zap, CalendarClock } from 'lucide-react';
-import { ApiError } from '../api/http';
-import { getGiftCardNominals, purchaseGiftCard, type GiftCardDelivery, type GiftCardNominal } from '../api/giftCards';
-import { goToPayment, newIdempotencyKey } from './checkout/payment';
-import { LoadErrorBox, toLoadError, type LoadError } from './LoadErrorBox';
-import { fromLocalInputs, formatLongDate, nextTimeSlot, toDateInputValue } from '../lib/dateTime';
-import { DatePicker } from './DatePicker';
-import { TimeSelect } from './TimeSelect';
+import { useApp } from '../../context/AppContext';
+import { Loader2, AlertCircle, Plus, Pencil, Info, Smartphone, Mail, Zap, CalendarClock } from 'lucide-react';
+import { ApiError } from '../../api/http';
+import {
+  getGiftCardNominals,
+  purchaseGiftCard,
+  type GiftCardDelivery,
+  type GiftCardNominal,
+} from '../../api/giftCards';
+import { goToPayment, newIdempotencyKey } from '../checkout/payment';
+import { LoadErrorBox, toLoadError, type LoadError } from '../LoadErrorBox';
+import { fromLocalInputs, formatLongDate, nextTimeSlot, toDateInputValue } from '../../lib/dateTime';
+import { DatePicker } from '../DatePicker';
+import { TimeSelect } from '../TimeSelect';
 
 const TIME_STEP = 15;
-import { PhoneInput, EMPTY_PHONE, toApiPhone } from './PhoneInput';
-import { GiftGreetingModal, type GiftGreeting } from './GiftGreetingModal';
-import { formatPrice } from '../lib/format';
+import { PhoneInput, EMPTY_PHONE, toApiPhone } from '../PhoneInput';
+import { GiftGreetingModal, type GiftGreeting } from '../GiftGreetingModal';
+import { formatPrice } from '../../lib/format';
+import { GiftCardsBackLink } from './GiftCardsBackLink';
 
-export const GiftCardsView: React.FC = () => {
+export const GiftCardPurchaseView: React.FC = () => {
   const { isLoggedIn, setIsAuthModalOpen } = useApp();
   const router = useRouter();
 
@@ -134,12 +140,10 @@ export const GiftCardsView: React.FC = () => {
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-8 pb-20 sm:px-6">
       <form onSubmit={handlePurchase} className="space-y-6">
+        <GiftCardsBackLink />
+
         {/* Header */}
         <div className="space-y-1">
-          <div className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-purple-600 uppercase">
-            <Gift className="h-4 w-4" />
-            <span>Электронный подарочный сертификат</span>
-          </div>
           <h1 className="font-display text-xl font-black text-slate-900 sm:text-2xl">
             Подарочная карта Color Vision of Life
           </h1>
