@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Filter, SlidersHorizontal, X, RotateCcw, Check, Layers } from 'lucide-react';
+import { X, RotateCcw, Check, Layers } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { ProductCard } from './ProductCard';
 import { useCatalogSearch } from '../hooks/useCatalogSearch';
@@ -115,7 +115,6 @@ export const CatalogListView: React.FC = () => {
               onClick={() => setIsMobileFiltersOpen(true)}
               className="flex h-btn cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-800 shadow-xs md:hidden"
             >
-              <Filter className="h-4 w-4 text-purple-600" />
               <span>Фильтры {activeFiltersCount > 0 && `(${activeFiltersCount})`}</span>
             </button>
 
@@ -186,9 +185,8 @@ export const CatalogListView: React.FC = () => {
           {/* Desktop Filter Sidebar */}
           <aside className="hidden w-64 flex-shrink-0 space-y-6 md:block">
             <div className="space-y-5 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center justify-between">
                 <span className="flex items-center gap-2 text-xs font-bold tracking-wider text-slate-900 uppercase">
-                  <SlidersHorizontal className="h-4 w-4 text-purple-600" />
                   Фильтры
                 </span>
                 {activeFiltersCount > 0 && (
@@ -203,7 +201,7 @@ export const CatalogListView: React.FC = () => {
 
               {/* Collections */}
               <div className="space-y-2">
-                <label className="text-xs font-bold text-slate-700">Коллекция</label>
+                <label className="block pb-1.5 text-xs font-bold text-slate-700">Коллекция</label>
                 <div className="space-y-1">
                   <button
                     onClick={() => setFilters({ collection: 'all' })}
@@ -234,8 +232,8 @@ export const CatalogListView: React.FC = () => {
               </div>
 
               {/* Subframe */}
-              <div className="space-y-2 border-t border-slate-100 pt-2">
-                <label className="text-xs font-bold text-slate-700">Подрамник</label>
+              <div className="space-y-2">
+                <label className="block pb-1.5 text-xs font-bold text-slate-700">Подрамник</label>
                 <div className="space-y-1">
                   {(['all', 'На подрамнике', 'Без подрамника'] as const).map((sf) => (
                     <button
@@ -255,8 +253,8 @@ export const CatalogListView: React.FC = () => {
               </div>
 
               {/* Brands */}
-              <div className="space-y-2 border-t border-slate-100 pt-2">
-                <label className="text-xs font-bold text-slate-700">Бренд</label>
+              <div className="space-y-2">
+                <label className="block pb-1.5 text-xs font-bold text-slate-700">Бренд</label>
                 <div className="space-y-1">
                   <button
                     onClick={() => setFilters({ brand: 'all' })}
@@ -287,8 +285,8 @@ export const CatalogListView: React.FC = () => {
               </div>
 
               {/* Colors Slider */}
-              <div className="space-y-2 border-t border-slate-100 pt-2">
-                <div className="flex items-center justify-between">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between pb-1.5">
                   <label className="text-xs font-bold text-slate-700">Количество цветов</label>
                   <span className="font-mono text-xs font-bold text-purple-700">от {minColors}</span>
                 </div>
@@ -358,11 +356,8 @@ export const CatalogListView: React.FC = () => {
           aria-modal="true"
         >
           <div className="h-full w-full max-w-xs scroll-contained space-y-6 bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                <Filter className="h-4 w-4 text-purple-600" />
-                Фильтры
-              </h3>
+            <div className="flex items-center justify-between">
+              <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">Фильтры</h3>
               <button
                 onClick={() => setIsMobileFiltersOpen(false)}
                 className="cursor-pointer rounded-lg p-1 text-slate-400 hover:text-slate-700"
@@ -373,7 +368,7 @@ export const CatalogListView: React.FC = () => {
 
             {/* Sizes */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-700">Размер картины</label>
+              <label className="block pb-1.5 text-xs font-bold text-slate-700">Размер картины</label>
               <div className="grid grid-cols-3 gap-1.5">
                 {(['all', '30×40', '40×50'] as const).map((s) => (
                   <button
@@ -393,7 +388,7 @@ export const CatalogListView: React.FC = () => {
 
             {/* Наличие */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-700">Наличие</label>
+              <label className="block pb-1.5 text-xs font-bold text-slate-700">Наличие</label>
               <div className="grid grid-cols-2 gap-1.5">
                 {([false, true] as const).map((only) => (
                   <button
@@ -414,7 +409,7 @@ export const CatalogListView: React.FC = () => {
 
             {/* Subframe */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-700">Наличие подрамника</label>
+              <label className="block pb-1.5 text-xs font-bold text-slate-700">Наличие подрамника</label>
               <div className="space-y-1">
                 {(['all', 'На подрамнике', 'Без подрамника'] as const).map((sf) => (
                   <button
