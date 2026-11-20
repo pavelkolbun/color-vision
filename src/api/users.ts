@@ -107,3 +107,14 @@ export const verifyDeletionCode = (operationId: string, code: string) =>
     method: 'POST',
     body: { operation_id: operationId, code },
   });
+
+/** Отправить OTP на новый номер (POST /v1/users/me/phone/send). phone — в формате +79991234567. */
+export const sendPhoneChangeCode = (phone: string) =>
+  request<OtpChallenge>('v1/users/me/phone/send', { method: 'POST', body: { phone } });
+
+/** Подтвердить новый номер (204). Профиль после этого перечитывается через getMe. */
+export const verifyPhoneChangeCode = (params: { phone: string; operationId: string; code: string }) =>
+  request<unknown>('v1/users/me/phone/verify', {
+    method: 'POST',
+    body: { phone: params.phone, operation_id: params.operationId, code: params.code },
+  });

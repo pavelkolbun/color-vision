@@ -3,19 +3,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { ApiError } from '../../api/http';
-import type { OtpChallenge } from '../../api/auth';
 import { sendDeletionCode, verifyDeletionCode } from '../../api/users';
+import { formatTimer, useOtpResend } from '../../hooks/useOtpResend';
 
 const SEND_ERROR = 'Не удалось отправить код. Попробуйте позже.';
-
-const resendSeconds = (ch: OtpChallenge) => {
-  const fromServer = ch.resend_available_at
-    ? Math.ceil((Date.parse(ch.resend_available_at) - Date.now()) / 1000)
-    : ch.retry_after_seconds;
-  return Math.max(0, fromServer || 60);
-};
-
-const formatTimer = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 
 interface Props {
   bonusPoints: number;
@@ -28,7 +19,7 @@ interface Props {
 export const DeleteAccountDialog = ({ bonusPoints, onClose, onDeleted }: Props) => {
   const [operationId, setOperationId] = useState<string | null>(null);
   const [code, setCode] = useState('');
-  const [resendIn, setResendIn] = useState(0);
+  const { resendIn, start: startResend } = useOtpResend();
   const [error, setError] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
@@ -39,7 +30,7 @@ export const DeleteAccountDialog = ({ bonusPoints, onClose, onDeleted }: Props) 
     try {
       const ch = await sendDeletionCode();
       setOperationId(ch.operation_id);
-      setResendIn(resendSeconds(ch));
+      startResend(ch);
       setCode('');
     } catch (e) {
       // 429/422 несут осмысленный текст сервера (лимит отправок и т.п.); сеть/5xx — общий текст.
@@ -57,12 +48,6 @@ export const DeleteAccountDialog = ({ bonusPoints, onClose, onDeleted }: Props) 
     sentOnOpen.current = true;
     requestCode();
   }, []);
-
-  useEffect(() => {
-    if (resendIn <= 0) return;
-    const t = setTimeout(() => setResendIn((s) => s - 1), 1000);
-    return () => clearTimeout(t);
-  }, [resendIn]);
 
   const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -14,6 +14,7 @@ import { LoyaltySection } from './profile/LoyaltySection';
 import { ProfileProductCard } from './profile/ProfileProductCard';
 import { DeliveriesSection } from './profile/DeliveriesSection';
 import { DeleteAccountDialog } from './profile/DeleteAccountDialog';
+import { ChangePhoneDialog } from './profile/ChangePhoneDialog';
 import { PayOrderButton } from './checkout/PayOrderButton';
 import { useProductList } from '../hooks/useProductList';
 import { getFavorites } from '../api/favorites';
@@ -80,7 +81,7 @@ export const UserProfileModal: React.FC = () => {
     currentUser,
     isLoggedIn,
     setIsAuthModalOpen,
-    updateUserProfile,
+    refreshUser,
     saveProfile,
     updateNotificationSettings,
     pendingNotificationSettings,
@@ -115,9 +116,6 @@ export const UserProfileModal: React.FC = () => {
 
   // Change phone state
   const [isChangingPhone, setIsChangingPhone] = useState(false);
-  const [newPhone, setNewPhone] = useState('');
-  const [phoneOtp, setPhoneOtp] = useState('');
-  const [phoneOtpSent, setPhoneOtpSent] = useState(false);
 
   // Delete account confirmation
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -158,26 +156,6 @@ export const UserProfileModal: React.FC = () => {
     const ok = await saveProfile({ name: editName, email: editEmail });
     setIsSavingProfile(false);
     if (ok) setIsEditing(false);
-  };
-
-  const handleSendPhoneOtp = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newPhone.trim()) return;
-    setPhoneOtpSent(true);
-    showToast('Код подтверждения отправлен на новый номер (тест: 12345)');
-  };
-
-  const handleConfirmNewPhone = () => {
-    if (phoneOtp.length !== 5 && phoneOtp !== '12345') {
-      showToast('Неверный код подтверждения (используйте 12345)', 'error');
-      return;
-    }
-    updateUserProfile({ phone: newPhone });
-    setIsChangingPhone(false);
-    setPhoneOtpSent(false);
-    setPhoneOtp('');
-    setNewPhone('');
-    showToast('Номер телефона успешно изменен!');
   };
 
   const handleCopyWishlistLink = () => {
@@ -909,69 +887,15 @@ export const UserProfileModal: React.FC = () => {
         </div>
       )}
 
-      {/* Change Phone Modal */}
       {isChangingPhone && (
-        <div
-          className="animate-in fade-in fixed inset-0 z-60 flex scroll-contained justify-center bg-black/60 p-4 backdrop-blur-xs duration-150"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="my-auto w-full max-w-md space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-              <h3 className="text-base font-bold text-slate-900">Смена номера телефона</h3>
-              <button
-                onClick={() => setIsChangingPhone(false)}
-                className="cursor-pointer text-slate-400 hover:text-slate-700"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            {!phoneOtpSent ? (
-              <form onSubmit={handleSendPhoneOtp} className="space-y-4">
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Новый номер телефона</label>
-                  <input
-                    type="tel"
-                    required
-                    value={newPhone}
-                    onChange={(e) => setNewPhone(e.target.value)}
-                    placeholder="+7 (999) 000-00-00"
-                    className="h-input w-full rounded-xl border border-input-border bg-white px-3.5 input-text text-slate-900 outline-none focus:border-purple-600"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="h-btn w-full cursor-pointer rounded-xl bg-purple-600 text-xs font-bold text-white shadow-xs hover:bg-purple-700"
-                >
-                  Отправить код подтверждения (OTP)
-                </button>
-              </form>
-            ) : (
-              <div className="space-y-4">
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">
-                    Введите 5-значный код из SMS
-                  </label>
-                  <input
-                    type="text"
-                    maxLength={5}
-                    value={phoneOtp}
-                    onChange={(e) => setPhoneOtp(e.target.value)}
-                    placeholder="12345"
-                    className="h-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-center font-mono text-lg font-bold tracking-[0.3em] text-slate-900 outline-none focus:border-purple-600"
-                  />
-                </div>
-                <button
-                  onClick={handleConfirmNewPhone}
-                  className="h-btn w-full cursor-pointer rounded-xl bg-purple-600 text-xs font-bold text-white shadow-xs hover:bg-purple-700"
-                >
-                  Подтвердить смену номера
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
+        <ChangePhoneDialog
+          onClose={() => setIsChangingPhone(false)}
+          onChanged={() => {
+            setIsChangingPhone(false);
+            refreshUser();
+            showToast('Номер телефона успешно изменен!');
+          }}
+        />
       )}
 
       {isDeleteModalOpen && (
