@@ -13,6 +13,7 @@ import { LoadErrorBox } from './LoadErrorBox';
 import { LoyaltySection } from './profile/LoyaltySection';
 import { ProfileProductCard } from './profile/ProfileProductCard';
 import { DeliveriesSection } from './profile/DeliveriesSection';
+import { DeleteAccountDialog } from './profile/DeleteAccountDialog';
 import { PayOrderButton } from './checkout/PayOrderButton';
 import { useProductList } from '../hooks/useProductList';
 import { getFavorites } from '../api/favorites';
@@ -27,7 +28,6 @@ import {
   Trash2,
   Calendar,
   Settings,
-  AlertTriangle,
   X,
   LogOut,
   Lock,
@@ -121,7 +121,6 @@ export const UserProfileModal: React.FC = () => {
 
   // Delete account confirmation
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [deleteOtp, setDeleteOtp] = useState('');
 
   // Share Wishlist modal
   const [isShareWishlistOpen, setIsShareWishlistOpen] = useState(false);
@@ -179,15 +178,6 @@ export const UserProfileModal: React.FC = () => {
     setPhoneOtp('');
     setNewPhone('');
     showToast('Номер телефона успешно изменен!');
-  };
-
-  const handleDeleteAccountConfirm = () => {
-    if (deleteOtp.length !== 5 && deleteOtp !== '12345') {
-      showToast('Введите верный OTP код (12345) для подтверждения удаления', 'error');
-      return;
-    }
-    deleteUserAccount();
-    setIsDeleteModalOpen(false);
   };
 
   const handleCopyWishlistLink = () => {
@@ -984,54 +974,15 @@ export const UserProfileModal: React.FC = () => {
         </div>
       )}
 
-      {/* Delete Account Safety Confirmation Modal */}
       {isDeleteModalOpen && (
-        <div
-          className="animate-in fade-in fixed inset-0 z-60 flex scroll-contained justify-center bg-black/60 p-4 backdrop-blur-xs duration-150"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="my-auto w-full max-w-md space-y-4 rounded-3xl border border-rose-300 bg-white p-6 shadow-2xl">
-            <div className="flex items-center gap-3 text-rose-600">
-              <AlertTriangle className="h-6 w-6 flex-shrink-0" />
-              <h3 className="text-base font-bold text-slate-900">Удаление учетной записи</h3>
-            </div>
-
-            <p className="text-xs leading-relaxed text-slate-600">
-              Внимание! Удаление учетной записи приведет к безвозвратной утрате накопленных бонусных баллов (
-              {currentUser.bonusPoints} алмазиков), истории генераций, избранного и списков желаний.
-            </p>
-
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Для подтверждения введите код из SMS (тест: 12345):
-              </label>
-              <input
-                type="text"
-                maxLength={5}
-                value={deleteOtp}
-                onChange={(e) => setDeleteOtp(e.target.value)}
-                placeholder="12345"
-                className="h-input w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-center font-mono font-bold tracking-[0.3em] text-slate-900 outline-none focus:border-rose-500"
-              />
-            </div>
-
-            <div className="flex gap-2 pt-2">
-              <button
-                onClick={() => setIsDeleteModalOpen(false)}
-                className="h-btn flex-1 cursor-pointer rounded-xl bg-slate-100 text-xs font-bold text-slate-700"
-              >
-                Отмена
-              </button>
-              <button
-                onClick={handleDeleteAccountConfirm}
-                className="h-btn flex-1 cursor-pointer rounded-xl bg-rose-600 text-xs font-bold text-white hover:bg-rose-700"
-              >
-                Удалить навсегда
-              </button>
-            </div>
-          </div>
-        </div>
+        <DeleteAccountDialog
+          bonusPoints={currentUser.bonusPoints}
+          onClose={() => setIsDeleteModalOpen(false)}
+          onDeleted={() => {
+            setIsDeleteModalOpen(false);
+            deleteUserAccount();
+          }}
+        />
       )}
     </div>
   );

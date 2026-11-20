@@ -564,10 +564,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       .finally(() => setPendingNotificationSettings((p) => p.filter((k) => !keys.includes(k))));
   };
 
+  // Вызывается после успешного POST /users/me/deletion/verify: cookie сессии BFF уже удалил.
   const deleteUserAccount = () => {
     setCurrentUser(null);
     setAuthStatus('guest');
     setGuestCart([]);
+    setIsCartOpenRaw(false);
+    router.push('/');
     showToast('Учетная запись успешно удалена', 'info');
   };
 

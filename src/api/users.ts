@@ -2,6 +2,7 @@
 import type { User } from '../types';
 import { flag } from '../lib/apiValues';
 import { request } from './http';
+import type { OtpChallenge } from './auth';
 
 interface UserResource {
   id: string;
@@ -96,3 +97,13 @@ export const updateProfile = async (data: { nickname?: string; email?: string | 
       },
     }),
   );
+
+/** Отправить OTP на текущий номер для подтверждения удаления аккаунта (POST /v1/users/me/deletion/send). */
+export const sendDeletionCode = () => request<OtpChallenge>('v1/users/me/deletion/send', { method: 'POST', body: {} });
+
+/** Подтвердить удаление (204). BFF удаляет cookie сессии на успешном ответе. */
+export const verifyDeletionCode = (operationId: string, code: string) =>
+  request<unknown>('v1/users/me/deletion/verify', {
+    method: 'POST',
+    body: { operation_id: operationId, code },
+  });

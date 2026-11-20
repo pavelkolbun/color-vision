@@ -2,7 +2,7 @@
 // Браузер ходит только на свой origin (/api/backend/*), а этот хендлер:
 //  - подставляет Authorization: Bearer из httpOnly-cookie (токен в JS не попадает);
 //  - на успешном /auth/phone/verify забирает access_token в cookie и вырезает его из ответа;
-//  - на /auth/phone/logout и на любом 401 от бэкенда удаляет cookie.
+//  - на /auth/phone/logout, успешном /users/me/deletion/verify и на любом 401 от бэкенда удаляет cookie.
 import { cookies } from 'next/headers';
 import type { NextRequest } from 'next/server';
 
@@ -48,7 +48,8 @@ async function handle(request: NextRequest, { params }: Ctx) {
   }
 
   const isLogout = apiPath === 'v1/auth/phone/logout';
-  if (upstream.status === 401 || isLogout) jar.delete(TOKEN_COOKIE);
+  const isDeleted = apiPath === 'v1/users/me/deletion/verify' && upstream.ok;
+  if (upstream.status === 401 || isLogout || isDeleted) jar.delete(TOKEN_COOKIE);
 
   if (apiPath === 'v1/auth/phone/verify' && upstream.ok) {
     const data = await upstream.json();
