@@ -290,6 +290,7 @@ export const INITIAL_USER: User = {
   usedCodes: ['39482014'],
   successfulGenerations: 2,
   bonusPoints: 1450,
+  coins: 3,
   loyaltyTier: 'Gold',
   referralCode: 'CVL-ALEXA7',
   invitedBy: '+7 (903) 111-22-33',

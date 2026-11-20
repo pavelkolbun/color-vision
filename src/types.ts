@@ -65,6 +65,8 @@ export interface User {
   usedCodes: string[];
   successfulGenerations: number;
   bonusPoints: number;
+  /** Именные монетки — отдельная от алмазиков валюта; начисляет и списывает модератор. */
+  coins: number;
   loyaltyTier: 'Silver' | 'Gold' | 'Platinum';
   referralCode: string;
   invitedBy?: string;

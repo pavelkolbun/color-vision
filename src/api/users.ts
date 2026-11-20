@@ -18,6 +18,7 @@ interface UserResource {
   review_publication_consent_accepted: string;
   referral_code: string;
   diamonds_balance: string;
+  coins_balance: string;
   loyalty_level: { id: string; name: string; accrual_percent: string } | null;
   last_activity_at: string | null;
   created_at: string | null;
@@ -51,6 +52,7 @@ function toUser(r: UserResource): User {
     usedCodes: [],
     successfulGenerations: 0,
     bonusPoints: Number(r.diamonds_balance) || 0,
+    coins: Number(r.coins_balance) || 0,
     loyaltyTier: tier === 'Gold' || tier === 'Platinum' ? tier : 'Silver',
     referralCode: r.referral_code,
     invitedCount: 0,

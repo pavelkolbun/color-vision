@@ -1,7 +1,11 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertCircle, Clock, Copy, Gem, History, Loader2, Share2, UserPlus } from 'lucide-react';
+import { AlertCircle, Clock, Copy, Gem, Gift, History, Loader2, MessageCircle, Share2, UserPlus } from 'lucide-react';
+import { CoinIcon } from '../CoinIcon';
+import { CoinRequestModal } from './CoinRequestModal';
+import { COINS_FOR_GIFT } from '../../api/coins';
+import { SUPPORT_LINKS } from '../../lib/social';
 import { DiamondIcon } from '../DiamondIcon';
 import { useApp } from '../../context/AppContext';
 import {
@@ -157,6 +161,112 @@ const ReferralCard: React.FC<{ referral: ReferralSummary }> = ({ referral }) => 
   );
 };
 
+/** Именные монетки: баланс, условия (пока захардкожены), заявка и обмен через поддержку. */
+const CoinsCard: React.FC = () => {
+  const { currentUser, refreshUser } = useApp();
+  const [requestOpen, setRequestOpen] = useState(false);
+  // Монетки начисляет модератор — при открытии раздела берём свежий coins_balance из профиля.
+  useEffect(refreshUser, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const coins = currentUser?.coins ?? 0;
+  const progress = Math.min(coins, COINS_FOR_GIFT);
+
+  return (
+    <div className="rounded-3xl border border-slate-200/90 bg-white p-6">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[2fr_3fr]">
+        <div className="space-y-5">
+          <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+            <CoinIcon className="h-5 w-5" />
+            Именные монетки
+          </h2>
+          <div>
+            <div className="flex items-center gap-2 font-display text-5xl font-black text-slate-900">
+              {fmt(coins)}
+              <CoinIcon className="h-10 w-10" />
+            </div>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
+              <div
+                className="h-full rounded-full bg-accent"
+                style={{ width: `${(progress / COINS_FOR_GIFT) * 100}%` }}
+              />
+            </div>
+            <div className="mt-2 text-sm text-slate-600">
+              {coins >= COINS_FOR_GIFT
+                ? 'Монеток хватает на подарочную картину!'
+                : `${progress} из ${COINS_FOR_GIFT} — до подарочной картины`}
+            </div>
+          </div>
+
+          <button
+            onClick={() => setRequestOpen(true)}
+            className="h-btn w-full cursor-pointer rounded-btn bg-purple-700 text-sm font-bold text-white transition-colors hover:bg-purple-800"
+          >
+            Получить монетку
+          </button>
+
+          <div className="rounded-2xl bg-purple-50 p-4">
+            <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <Gift className="h-4 w-4 text-purple-700" />
+              Обменять {COINS_FOR_GIFT} монеток на картину
+            </div>
+            <p className="mt-1 text-sm text-slate-600">
+              Напишите в поддержку — менеджер поможет выбрать картину и спишет монетки.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <a
+                href={SUPPORT_LINKS.telegram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-btn items-center gap-1.5 rounded-xl border border-purple-200 bg-white px-3.5 text-xs font-bold text-purple-700 transition-colors hover:bg-purple-100"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                Telegram
+              </a>
+              <a
+                href={SUPPORT_LINKS.max}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-btn items-center gap-1.5 rounded-xl border border-purple-200 bg-white px-3.5 text-xs font-bold text-purple-700 transition-colors hover:bg-purple-100"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                MAX
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-4 text-sm leading-relaxed text-slate-700">
+          <h3 className="font-bold text-slate-900">Условия для получения монетки</h3>
+          <p>
+            За каждую купленную и собранную картину на подрамнике бренда CVL даётся одна именная монетка. Соберите{' '}
+            {COINS_FOR_GIFT} монеток и получите любую нашу картину бесплатно.
+          </p>
+          <div className="rounded-r-xl border-l-4 border-purple-600 bg-slate-50 py-2 pr-3 pl-4">
+            <div className="font-bold text-slate-900">Важно</div>
+            Картины принимаются всех размеров, кроме 20×20 и 30×30, с датой доставки от 1 ноября 2024 года.
+          </div>
+          <div>
+            <div className="font-bold text-slate-900">Что нужно сделать</div>
+            <p className="mt-1">Нажмите «Получить монетку» и отправьте:</p>
+            <ol className="mt-1 list-decimal space-y-0.5 pl-5">
+              <li>фамилию и имя;</li>
+              <li>номер телефона;</li>
+              <li>снимок экрана с датой доставки алмазной мозаики или картины по номерам;</li>
+              <li>фотографии выложенной картины и обратной стороны холста.</li>
+            </ol>
+          </div>
+          <ul className="list-disc space-y-0.5 pl-5">
+            <li>Участвовать можно неограниченное количество раз.</li>
+            <li>Если половина и более собранных картин — 40×50, в подарок вы получите картину такого же размера.</li>
+            <li>Покупки могут быть как на нашем сайте, так и на Wildberries, Ozon и Яндекс Маркете.</li>
+          </ul>
+        </div>
+      </div>
+
+      <CoinRequestModal open={requestOpen} onClose={() => setRequestOpen(false)} />
+    </div>
+  );
+};
+
 const TransactionsList: React.FC = () => {
   const [items, setItems] = useState<LoyaltyTransaction[]>([]);
   const [page, setPage] = useState(0);
@@ -275,6 +385,8 @@ export const LoyaltySection: React.FC = () => {
           <Skeleton className="h-80" />
         )}
       </div>
+
+      <CoinsCard />
 
       <TransactionsList />
     </div>

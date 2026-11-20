@@ -38,6 +38,7 @@ import {
   ImageOff,
 } from 'lucide-react';
 import { DiamondIcon } from './DiamondIcon';
+import { CoinIcon } from './CoinIcon';
 import { formatNumber } from '../lib/format';
 
 const orderDate = (o: OrderPreview) => (o.createdAt ? formatLongDate(new Date(o.createdAt)) : '');
@@ -205,16 +206,27 @@ export const UserProfileModal: React.FC = () => {
         <div className="relative z-10 flex flex-col justify-between gap-6 md:flex-row md:items-center">
           <div className="flex items-center gap-4">
             <div className="space-y-1">
-              <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3">
+              <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-6">
                 <h1 className="font-display text-xl leading-tight font-black text-slate-900 sm:text-2xl">
                   {currentUser.name || 'Пользователь CVL'}
                 </h1>
-                <div
-                  className="flex items-baseline gap-1.5 font-display text-lg leading-tight font-black text-purple-700"
-                  aria-label={`Алмазики: ${formatNumber(currentUser.bonusPoints)}`}
-                >
-                  <DiamondIcon className="h-4 w-4 self-center" />
-                  <span>{formatNumber(currentUser.bonusPoints)}</span>
+                {/* Балансы всегда в строку: монетки слева, алмазики справа, между ними — разделитель. */}
+                <div className="flex items-center gap-3 font-display text-lg leading-tight font-black">
+                  <div
+                    className="flex items-center gap-1.5 text-amber-600"
+                    aria-label={`Монетки: ${formatNumber(currentUser.coins ?? 0)}`}
+                  >
+                    <CoinIcon className="h-4 w-4" />
+                    <span>{formatNumber(currentUser.coins ?? 0)}</span>
+                  </div>
+                  <span className="h-5 w-px bg-slate-300" aria-hidden="true" />
+                  <div
+                    className="flex items-center gap-1.5 text-purple-700"
+                    aria-label={`Алмазики: ${formatNumber(currentUser.bonusPoints)}`}
+                  >
+                    <DiamondIcon className="h-4 w-4" />
+                    <span>{formatNumber(currentUser.bonusPoints)}</span>
+                  </div>
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">

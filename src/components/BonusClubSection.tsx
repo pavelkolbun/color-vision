@@ -3,6 +3,8 @@
 import React from 'react';
 import { ArrowRight, Clock, ShoppingBag, UserPlus, Users } from 'lucide-react';
 import { DiamondIcon } from './DiamondIcon';
+import { CoinIcon } from './CoinIcon';
+import { COINS_FOR_GIFT } from '../api/coins';
 import { useApp } from '../context/AppContext';
 
 const fmt = (n: number) => n.toLocaleString('ru-RU');
@@ -24,6 +26,27 @@ const PERKS = [
     icon: Users,
     title: 'Бонусы за друзей',
     text: 'Получайте алмазики с покупок друзей, которые пришли по вашей ссылке.',
+  },
+  {
+    icon: CoinIcon,
+    title: `${COINS_FOR_GIFT} монеток = картина в подарок`,
+    text: 'За каждую собранную картину CVL на подрамнике — именная монетка. Даже если купили на маркетплейсе.',
+  },
+];
+
+// Монетки — отдельная валюта: начисляет модератор по заявке, обмен на картину — через поддержку.
+const COIN_STEPS = [
+  {
+    title: 'Купите и соберите картину',
+    text: 'Подойдёт картина CVL на подрамнике с нашего сайта, Wildberries, Ozon или Яндекс Маркета.',
+  },
+  {
+    title: 'Отправьте заявку',
+    text: 'В профиле, в разделе «Бонусная программа»: скриншот с датой доставки и фото картины с обеих сторон.',
+  },
+  {
+    title: `Обменяйте ${COINS_FOR_GIFT} монеток`,
+    text: 'Напишите в поддержку — менеджер поможет выбрать любую нашу картину бесплатно.',
   },
 ];
 
@@ -53,7 +76,7 @@ export const BonusClubSection: React.FC<Props> = ({ variant = 'page' }) => {
       onClick={toProfile}
       className="flex h-btn cursor-pointer items-center justify-center gap-2 rounded-btn bg-white px-6 text-sm font-bold text-purple-700 transition-colors hover:bg-purple-50"
     >
-      <span>Мои алмазики</span>
+      <span>Мои бонусы</span>
       <ArrowRight className="h-4 w-4" />
     </button>
   ) : (
@@ -62,7 +85,7 @@ export const BonusClubSection: React.FC<Props> = ({ variant = 'page' }) => {
       className="flex h-btn cursor-pointer items-center justify-center gap-2 rounded-btn bg-accent px-6 text-sm font-bold text-white transition-opacity hover:opacity-90"
     >
       <UserPlus className="h-4 w-4" />
-      <span>Войти и копить алмазики</span>
+      <span>Войти и копить бонусы</span>
     </button>
   );
 
@@ -74,15 +97,26 @@ export const BonusClubSection: React.FC<Props> = ({ variant = 'page' }) => {
           <DiamondIcon className="pointer-events-none absolute -top-3 -right-3 h-31 w-31 rotate-12 lg:-top-6 lg:-right-6 lg:h-44 lg:w-44" />
           <div className="relative max-w-2xl space-y-4">
             <div className="text-xs font-bold tracking-wider text-purple-200 uppercase">Бонусная программа</div>
-            <HeadingTag className="font-display text-2xl leading-tight font-black sm:text-4xl">Алмазики</HeadingTag>
+            <HeadingTag className="font-display text-2xl leading-tight font-black sm:text-4xl">
+              Алмазики и монетки
+            </HeadingTag>
             <p className="text-sm leading-relaxed text-purple-100 sm:text-base">
-              Покупайте мозаику, приглашайте друзей и получайте алмазики. 1 алмазик = 1 ₽ скидки на следующие заказы.
+              Покупайте мозаику, приглашайте друзей и получайте алмазики — 1 алмазик = 1 ₽ скидки. Собирайте картины,
+              копите именные монетки и обменивайте {COINS_FOR_GIFT} монеток на картину в подарок.
             </p>
 
             {isLoggedIn && currentUser && (
-              <div className="inline-flex items-center gap-2 rounded-2xl bg-white/10 px-4 py-3 text-sm">
-                Ваш баланс: <b className="font-display">{fmt(currentUser.bonusPoints)}</b>
-                <DiamondIcon className="h-5 w-5" />
+              <div className="inline-flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 text-sm">
+                Ваш баланс:
+                <span className="flex items-center gap-1.5" aria-label={`Монетки: ${fmt(currentUser.coins ?? 0)}`}>
+                  <b className="font-display">{fmt(currentUser.coins ?? 0)}</b>
+                  <CoinIcon className="h-5 w-5" />
+                </span>
+                <span className="h-5 w-px bg-white/30" aria-hidden="true" />
+                <span className="flex items-center gap-1.5" aria-label={`Алмазики: ${fmt(currentUser.bonusPoints)}`}>
+                  <b className="font-display">{fmt(currentUser.bonusPoints)}</b>
+                  <DiamondIcon className="h-5 w-5" />
+                </span>
               </div>
             )}
 
@@ -91,7 +125,7 @@ export const BonusClubSection: React.FC<Props> = ({ variant = 'page' }) => {
         </div>
 
         {/* Perks */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PERKS.map(({ icon: Icon, title, text }) => (
             <div key={title} className="space-y-2 rounded-3xl border border-slate-200/90 bg-white p-5">
               <Icon className="h-6 w-6 text-purple-600" />
@@ -129,6 +163,45 @@ export const BonusClubSection: React.FC<Props> = ({ variant = 'page' }) => {
               >
                 <UserPlus className="h-4 w-4" />
                 <span>{isLoggedIn ? 'Пригласить друзей' : 'Войти, чтобы получить ссылку'}</span>
+              </button>
+            </div>
+
+            {/* Coins */}
+            <div className="space-y-4 rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8">
+              <div className="flex items-center gap-2">
+                <CoinIcon className="h-5 w-5" />
+                <h2 className="font-display text-xl font-black text-slate-900">Именные монетки</h2>
+              </div>
+              <p className="text-sm leading-relaxed text-slate-600">
+                За каждую купленную и собранную картину на подрамнике бренда CVL — одна именная монетка. Соберите{' '}
+                {COINS_FOR_GIFT} монеток и получите любую нашу картину бесплатно. Участвовать можно сколько угодно раз.
+              </p>
+              <ol className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                {COIN_STEPS.map((step, i) => (
+                  <li key={step.title} className="flex gap-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-purple-100 font-mono text-sm font-black text-purple-700">
+                      {i + 1}
+                    </span>
+                    <div className="space-y-1">
+                      <h3 className="text-sm font-bold text-slate-900">{step.title}</h3>
+                      <p className="text-xs leading-relaxed text-slate-600">{step.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <ul className="list-disc space-y-1 pl-5 text-xs leading-relaxed text-slate-600">
+                <li>Принимаются картины всех размеров, кроме 20×20 и 30×30, с датой доставки от 1 ноября 2024 года.</li>
+                <li>
+                  Если половина и более собранных картин — 40×50, в подарок вы получите картину такого же размера.
+                </li>
+              </ul>
+
+              <button
+                onClick={isLoggedIn ? toProfile : () => setIsAuthModalOpen(true)}
+                className="flex h-btn cursor-pointer items-center gap-2 rounded-btn bg-purple-700 px-5 text-sm font-bold text-white transition-colors hover:bg-purple-800"
+              >
+                <CoinIcon className="h-4 w-4" />
+                <span>{isLoggedIn ? 'Получить монетку' : 'Войти, чтобы получить монетку'}</span>
               </button>
             </div>
 
