@@ -205,9 +205,9 @@ export const Header: React.FC = () => {
           title="Color Vision of Life - Главная"
         >
           <img
-            src="/assets/logo.png"
+            src="/assets/logo/logo.svg"
             alt="Color Vision of Life"
-            className="h-10 w-auto object-contain transition-transform group-hover:scale-105 sm:h-12"
+            className="h-10 w-auto object-contain sm:h-12"
           />
         </button>
 

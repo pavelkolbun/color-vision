@@ -17,7 +17,7 @@ export const Footer: React.FC = () => {
           {/* Col 1: Brand */}
           <div className="space-y-4 lg:col-span-2">
             <div className="flex items-center gap-3">
-              <img src="/assets/logo.png" alt="Color Vision of Life" className="h-10 w-auto object-contain" />
+              <img src="/assets/logo/logo.svg" alt="Color Vision of Life" className="h-10 w-auto object-contain" />
             </div>
 
             <p className="max-w-sm text-xs leading-relaxed text-slate-600">

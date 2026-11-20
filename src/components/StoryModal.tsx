@@ -56,9 +56,9 @@ export const StoryModal: React.FC = () => {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <img
-                src="/assets/logo.png"
+                src="/assets/logo/logo-on-dark.svg"
                 alt="Color Vision of Life"
-                className="h-6 w-auto object-contain brightness-0 invert"
+                className="h-6 w-auto object-contain"
               />
             </div>
             <button
