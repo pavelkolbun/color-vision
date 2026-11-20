@@ -105,8 +105,8 @@ export const CartCheckoutModal: React.FC = () => {
               </div>
             ) : cart.length === 0 ? (
               <div className="space-y-4 py-16 text-center">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-2xl text-slate-400">
-                  🛒
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                  <ShoppingBag className="h-7 w-7" />
                 </div>
                 <h3 className="text-base font-bold text-slate-900">В корзине пока пусто</h3>
                 <p className="mx-auto max-w-xs text-xs text-slate-500">

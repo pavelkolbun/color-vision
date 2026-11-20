@@ -99,8 +99,8 @@ export const CatalogView: React.FC = () => {
                   <span>Выбрать карту</span>
                 </button>
               </div>
-              <div className="absolute right-4 bottom-2 text-7xl opacity-20 transition-transform select-none group-hover:scale-110">
-                🎁
+              <div className="absolute right-4 bottom-2 text-amber-500 opacity-20 transition-transform select-none group-hover:scale-110">
+                <Gift className="h-20 w-20" strokeWidth={1.5} />
               </div>
             </div>
 
@@ -128,8 +128,8 @@ export const CatalogView: React.FC = () => {
                   <span>Запустить AR</span>
                 </button>
               </div>
-              <div className="absolute right-4 bottom-2 text-7xl opacity-20 transition-transform select-none group-hover:scale-110">
-                📱
+              <div className="absolute right-4 bottom-2 text-sky-500 opacity-20 transition-transform select-none group-hover:scale-110">
+                <Smartphone className="h-20 w-20" strokeWidth={1.5} />
               </div>
             </div>
           </div>
