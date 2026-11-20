@@ -19,12 +19,9 @@ import { getFavorites } from '../api/favorites';
 import { getWishlist } from '../api/wishlist';
 import { getWaitlist } from '../api/waitlist';
 import {
-  User as UserIcon,
-  Shield,
   Heart,
   Bookmark,
   ShoppingBag,
-  Truck,
   Bell,
   Share2,
   Trash2,
@@ -36,7 +33,13 @@ import {
   Lock,
   Loader2,
   ImageOff,
+  House,
+  Headset,
+  CircleUserRound,
 } from 'lucide-react';
+import { SupportSection } from './profile/SupportSection';
+import { AppIcon } from './AppIcon';
+import { ContactsSection } from './profile/ContactsSection';
 import { DiamondIcon } from './DiamondIcon';
 import { CoinIcon } from './CoinIcon';
 import { formatNumber } from '../lib/format';
@@ -316,28 +319,39 @@ export const UserProfileModal: React.FC = () => {
       </div>
 
       {/* Profile Section Tabs */}
-      <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-2">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
         {[
-          { id: 'overview', label: 'Главная', icon: <UserIcon className="h-4 w-4" /> },
-          { id: 'orders', label: `Мои заказы (${ordersCount})`, icon: <ShoppingBag className="h-4 w-4" /> },
-          { id: 'deliveries', label: 'Доставки', icon: <Truck className="h-4 w-4" /> },
-          { id: 'favorites', label: `Избранное (${favorites.length})`, icon: <Heart className="h-4 w-4" /> },
-          { id: 'wishlist', label: `Вишлист (${wishlist.length})`, icon: <Bookmark className="h-4 w-4" /> },
-          { id: 'waitlist', label: `Лист ожидания (${waitlist.length})`, icon: <Bell className="h-4 w-4" /> },
-          { id: 'loyalty', label: 'Бонусная программа', icon: null },
-          { id: 'settings', label: 'Уведомления и безопасность', icon: <Settings className="h-4 w-4" /> },
-          { id: 'legal', label: 'Документы и согласия', icon: <Shield className="h-4 w-4" /> },
+          { id: 'overview', label: 'Главная', icon: <House className="h-4 w-4" fill="currentColor" /> },
+          { id: 'orders', label: `Мои заказы (${ordersCount})`, icon: <AppIcon name="box" /> },
+          { id: 'wishlist', label: `Вишлист (${wishlist.length})`, icon: <AppIcon name="star" /> },
+          { id: 'deliveries', label: 'Доставка и возврат', icon: <AppIcon name="box" /> },
+          { id: 'loyalty', label: 'Бонусная программа', icon: <AppIcon name="coin" /> },
+          {
+            id: 'favorites',
+            label: `Избранное (${favorites.length})`,
+            icon: <Heart className="h-4 w-4" fill="currentColor" />,
+          },
+          {
+            id: 'waitlist',
+            label: `Лист ожидания (${waitlist.length})`,
+            icon: <Bell className="h-4 w-4" fill="currentColor" />,
+          },
+          { id: 'support', label: 'Связаться с поддержкой', icon: <AppIcon name="headphones-customer-support" /> },
+          { id: 'contacts', label: 'Контакты', icon: <AppIcon name="user" /> },
+          { id: 'settings', label: 'Настройки', icon: <AppIcon name="settings" /> },
         ].map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveProfileTab(tab.id as ProfileSection)}
-            className={`flex h-btn cursor-pointer items-center gap-2 rounded-2xl border px-4 text-xs font-bold whitespace-nowrap transition-all ${
+            className={`flex min-h-btn min-w-0 cursor-pointer items-center gap-2 rounded-2xl border px-3 py-2 text-left text-xs leading-tight font-bold transition-all ${
               activeProfileTab === tab.id
-                ? 'border-purple-600 bg-purple-600 text-white shadow-sm'
+                ? 'border-purple-600 bg-purple-600 text-white'
                 : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900'
             }`}
           >
-            {tab.icon}
+            {tab.icon && (
+              <span className={`flex shrink-0 ${activeProfileTab === tab.id ? '' : 'text-icon-muted'}`}>{tab.icon}</span>
+            )}
             <span>{tab.label}</span>
           </button>
         ))}
@@ -701,6 +715,9 @@ export const UserProfileModal: React.FC = () => {
       {/* ================= TAB: LOYALTY & REFERRALS ================= */}
       {activeProfileTab === 'loyalty' && <LoyaltySection />}
 
+      {activeProfileTab === 'support' && <SupportSection />}
+      {activeProfileTab === 'contacts' && <ContactsSection />}
+
       {/* ================= TAB: SETTINGS & NOTIFICATIONS ================= */}
       {activeProfileTab === 'settings' && (
         <div className="max-w-2xl space-y-6 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm sm:p-8">
@@ -784,8 +801,8 @@ export const UserProfileModal: React.FC = () => {
         </div>
       )}
 
-      {/* ================= TAB: LEGAL DOCUMENTS ================= */}
-      {activeProfileTab === 'legal' && (
+      {/* Настройки, продолжение: документы и согласия (в приложении — один раздел) */}
+      {activeProfileTab === 'settings' && (
         <div className="max-w-3xl space-y-6 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm sm:p-8">
           <div className="space-y-1">
             <h2 className="text-base font-bold text-slate-900">Правовая информация и согласия</h2>

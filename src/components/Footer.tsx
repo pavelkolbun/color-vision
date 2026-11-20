@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useApp } from '../context/AppContext';
 import { FOOTER_LEGAL_PAGES } from '../lib/legalPages';
 import { Phone, Mail, MapPin, Heart, ShieldCheck } from 'lucide-react';
-import { SUPPORT_LINKS } from '../lib/social';
+import { CONTACTS, SUPPORT_LINKS } from '../lib/social';
 
 export const Footer: React.FC = () => {
   const { setActiveTab } = useApp();
@@ -117,15 +117,15 @@ export const Footer: React.FC = () => {
             <ul className="space-y-2 text-[11px]">
               <li className="flex items-center gap-2 font-semibold text-slate-900">
                 <Phone className="h-3.5 w-3.5 text-purple-600" />
-                <span className="font-mono">8 (800) 555-35-35</span>
+                <span className="font-mono">{CONTACTS.phone}</span>
               </li>
               <li className="flex items-center gap-2">
                 <Mail className="h-3.5 w-3.5 text-slate-400" />
-                <span>care@colorvisionoflife.com</span>
+                <span>{CONTACTS.email}</span>
               </li>
               <li className="flex items-center gap-2">
                 <MapPin className="h-3.5 w-3.5 text-slate-400" />
-                <span>Москва • Минск • СПб</span>
+                <span>{CONTACTS.cities}</span>
               </li>
             </ul>
 

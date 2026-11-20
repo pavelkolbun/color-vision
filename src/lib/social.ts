@@ -10,6 +10,13 @@ export const SOCIAL_LINKS: { id: SocialNetwork; label: string; href: string }[] 
   { id: 'dzen', label: 'Дзен', href: 'https://dzen.ru/id/66b76fb7230585671773a69e' },
 ];
 
+/** Контакты магазина — футер и раздел «Контакты» в профиле. */
+export const CONTACTS = {
+  phone: '8 (800) 555-35-35',
+  email: 'care@colorvisionoflife.com',
+  cities: 'Москва • Минск • СПб',
+} as const;
+
 /** Чаты онлайн-поддержки. */
 export const SUPPORT_LINKS = {
   telegram: 'https://t.me/cvl_chat',

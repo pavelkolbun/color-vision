@@ -75,14 +75,18 @@ export function pathToProductId(pathname: string): string | null {
 export const PROFILE_SECTIONS = [
   'overview',
   'orders',
-  'deliveries',
-  'favorites',
   'wishlist',
-  'waitlist',
+  'deliveries',
   'loyalty',
+  'favorites',
+  'waitlist',
+  'support',
+  'contacts',
   'settings',
-  'legal',
 ] as const;
+
+// Старые адреса разделов, которые слились с другими: «Документы и согласия» теперь внутри «Настроек».
+const PROFILE_SECTION_ALIASES: Record<string, ProfileSection> = { legal: 'settings' };
 export type ProfileSection = (typeof PROFILE_SECTIONS)[number];
 
 export function profileSectionPath(section: ProfileSection): string {
@@ -91,5 +95,6 @@ export function profileSectionPath(section: ProfileSection): string {
 
 export function pathToProfileSection(pathname: string): ProfileSection {
   const s = pathname.match(/^\/profile\/([^/]+)/)?.[1];
+  if (s && PROFILE_SECTION_ALIASES[s]) return PROFILE_SECTION_ALIASES[s];
   return (PROFILE_SECTIONS as readonly string[]).includes(s ?? '') ? (s as ProfileSection) : 'overview';
 }
