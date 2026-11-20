@@ -467,7 +467,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     load: () => getFavorites().then(toIds),
     add: addFavorite,
     remove: removeFavorite,
-    onAdded: () => showToast('Добавлено в избранное ❤️'),
+    onAdded: () => showToast('Добавлено в избранное'),
     onRemoved: () => showToast('Удалено из избранного', 'info'),
     onError: listError('Не удалось обновить избранное'),
   });
@@ -476,7 +476,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     load: () => getWishlist().then(toIds),
     add: addToWishlist,
     remove: removeFromWishlist,
-    onAdded: () => showToast('Добавлено в вишлист ✨'),
+    onAdded: () => showToast('Добавлено в вишлист'),
     onRemoved: () => showToast('Удалено из вишлиста', 'info'),
     onError: listError('Не удалось обновить вишлист'),
   });
@@ -485,7 +485,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     load: () => getWaitlist().then(toIds),
     add: addToWaitlist,
     remove: removeFromWaitlist,
-    onAdded: () => showToast('Вы добавлены в лист ожидания! Мы уведомим вас о поступлении 🔔'),
+    onAdded: () => showToast('Вы добавлены в лист ожидания! Мы уведомим вас о поступлении'),
     onRemoved: () => showToast('Удалено из листа ожидания', 'info'),
     onError: listError('Не удалось обновить лист ожидания'),
   });
