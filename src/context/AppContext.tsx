@@ -111,7 +111,6 @@ interface AppContextType {
   logoutUser: () => void;
   isLogoutConfirmOpen: boolean;
   setIsLogoutConfirmOpen: (open: boolean) => void;
-  updateUserProfile: (data: Partial<User>) => void;
   /** Имя и email через PATCH /v1/users/me. Резолвится в true при успехе; ошибку показывает тостом. */
   saveProfile: (data: { name?: string; email?: string }) => Promise<boolean>;
   /** Сохраняет на бэкенде; UI меняется сразу, при ошибке откатывается. */
@@ -524,13 +523,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast('Вы вышли из учетной записи', 'info');
   };
 
-  const updateUserProfile = (data: Partial<User>) => {
-    if (!currentUser) return;
-    const updated = { ...currentUser, ...data };
-    setCurrentUser(updated);
-    showToast('Изменения сохранены');
-  };
-
   const saveProfile = async (data: { name?: string; email?: string }) => {
     try {
       const u = await apiUpdateProfile({ nickname: data.name?.trim(), email: data.email });
@@ -727,7 +719,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         logoutUser,
         isLogoutConfirmOpen,
         setIsLogoutConfirmOpen,
-        updateUserProfile,
         saveProfile,
         updateNotificationSettings,
         pendingNotificationSettings,
