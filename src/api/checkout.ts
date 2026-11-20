@@ -11,7 +11,7 @@ import { num } from '../lib/apiValues';
 import { request } from './http';
 
 /** Оплата на вебе — только картой: переход на форму провайдера по confirmation_url. */
-const PAYMENT_METHOD = 'card';
+export const PAYMENT_METHOD = 'card';
 
 export type PaymentStatus = 'pending' | 'succeeded' | 'canceled' | 'refunded';
 
@@ -99,7 +99,7 @@ export interface Payment {
   confirmationUrl: string;
 }
 
-interface PaymentResource {
+export interface PaymentResource {
   id: string | number;
   order_id: string | number;
   status: string;
@@ -160,7 +160,7 @@ function toPreview(r: CheckoutPreviewResource): CheckoutPreview {
   };
 }
 
-function toPayment(r: PaymentResource): Payment {
+export function toPayment(r: PaymentResource): Payment {
   return {
     id: String(r.id),
     orderId: String(r.order_id),

@@ -1,28 +1,68 @@
-// Покупка подарочной карты. В контракте API (doc/api.json) эндпоинта пока нет —
-// это мок; при появлении эндпоинта заменить тело функции на запрос.
+// Подарочные карты: GET /v1/gift-cards — номиналы (публичный);
+// POST /v1/users/me/gift-cards/purchase — покупка, ответ — платёж (как у checkout), дальше форма провайдера.
+// Суммы в API — в копейках.
+import { num } from '../lib/apiValues';
+import { formatPrice } from '../lib/format';
+import { request } from './http';
+import { PAYMENT_METHOD, toPayment, type Payment, type PaymentResource } from './checkout';
 
-export const GIFT_CARD_DENOMINATIONS = [1000, 2000, 3000, 5000];
-
-/** Минимальный номинал для промо-текстов («от 1 000 ₽»), чтобы не расходиться с формой. */
-export const GIFT_CARD_MIN_AMOUNT_LABEL = `${Math.min(...GIFT_CARD_DENOMINATIONS).toLocaleString('ru-RU')} ₽`;
+/** Минимальный номинал для промо-текстов («от 1 000 ₽»). Статичный: промо рендерятся без запроса к API. */
+export const GIFT_CARD_MIN_AMOUNT_LABEL = formatPrice(1000);
 
 export type GiftCardDelivery = 'phone' | 'email';
 
-export interface GiftCardPurchase {
+export interface GiftCardNominal {
+  id: number;
+  /** Номинал в рублях */
   amount: number;
+  imageUrl: string | null;
+}
+
+interface GiftCardResource {
+  id: number;
+  amount: number | string;
+  formatted_amount: string | null;
+  currency: string;
+  image_url: string | null;
+}
+
+export async function getGiftCardNominals(): Promise<GiftCardNominal[]> {
+  const res = await request<GiftCardResource[]>('v1/gift-cards');
+  return res
+    .map((r) => ({ id: r.id, amount: num(r.amount) / 100, imageUrl: r.image_url || null }))
+    .sort((a, b) => a.amount - b.amount);
+}
+
+export interface GiftCardPurchase {
+  idempotencyKey: string;
+  giftCardId: number;
   delivery: GiftCardDelivery;
-  /** Телефон или email получателя — в зависимости от delivery. */
+  /** Телефон (+79991234567) или email получателя — в зависимости от delivery. */
   recipientContact: string;
-  /** Время отправки в UTC (ISO 8601); null — сразу после покупки. */
+  /** Время отправки в UTC (ISO 8601); null — сразу после оплаты. */
   sendAt: string | null;
   recipientName: string;
   greetingMessage: string;
   senderName: string;
 }
 
-export async function purchaseGiftCard(_order: GiftCardPurchase): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, 800));
-  if (typeof navigator !== 'undefined' && !navigator.onLine) {
-    throw new Error('Нет подключения к интернету. Проверьте сеть и попробуйте ещё раз.');
-  }
+const orNull = (s: string) => s.trim() || null;
+
+export async function purchaseGiftCard(p: GiftCardPurchase): Promise<Payment> {
+  const res = await request<PaymentResource>('v1/users/me/gift-cards/purchase', {
+    method: 'POST',
+    body: {
+      idempotency_key: p.idempotencyKey,
+      gift_card_id: p.giftCardId,
+      payment_method: PAYMENT_METHOD,
+      delivery_channel: p.delivery === 'phone' ? 'sms' : 'email',
+      recipient_phone: p.delivery === 'phone' ? p.recipientContact : null,
+      recipient_email: p.delivery === 'email' ? p.recipientContact.trim() : null,
+      deliver_at: p.sendAt,
+      sender_name: orNull(p.senderName),
+      recipient_name: orNull(p.recipientName),
+      message: orNull(p.greetingMessage),
+    },
+  });
+  return toPayment(res);
 }
