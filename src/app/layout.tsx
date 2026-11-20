@@ -39,7 +39,6 @@ const description =
 export const metadata: Metadata = {
   title: { default: title, template: '%s — Color Vision of Life' },
   description,
-  icons: { icon: '/assets/logo.png' },
   openGraph: { title, description, type: 'website' },
   twitter: { card: 'summary_large_image' },
 };
