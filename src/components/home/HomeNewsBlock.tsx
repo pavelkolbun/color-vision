@@ -63,7 +63,7 @@ export const HomeNewsBlock: React.FC = () => {
               <div className="flex flex-1 flex-col space-y-2 p-5">
                 {item.published_at && (
                   <span className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                    <Calendar className="h-3.5 w-3.5 text-purple-600" />
+                    <Calendar className="h-3.5 w-3.5" />
                     {formatNewsDate(item.published_at)}
                   </span>
                 )}

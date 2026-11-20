@@ -80,7 +80,7 @@ export const NewsArticlePage: React.FC<Props> = ({ id, initialArticle }) => {
           <header className="space-y-2">
             {article.published_at && (
               <time dateTime={article.published_at} className="flex items-center gap-1.5 text-xs text-slate-400">
-                <Calendar className="h-3.5 w-3.5 text-purple-600" />
+                <Calendar className="h-3.5 w-3.5" />
                 {formatNewsDate(article.published_at)}
               </time>
             )}
