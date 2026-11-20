@@ -1,11 +1,10 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertCircle, Clock, Copy, Gem, Gift, History, Loader2, MessageCircle, Share2, UserPlus } from 'lucide-react';
+import { AlertCircle, Clock, Copy, Gem, History, Loader2, Share2, UserPlus } from 'lucide-react';
 import { CoinIcon } from '../CoinIcon';
 import { CoinRequestModal } from './CoinRequestModal';
 import { COINS_FOR_GIFT } from '../../api/coins';
-import { SUPPORT_LINKS } from '../../lib/social';
 import { DiamondIcon } from '../DiamondIcon';
 import { useApp } from '../../context/AppContext';
 import {
@@ -202,36 +201,6 @@ const CoinsCard: React.FC = () => {
           >
             Получить монетку
           </button>
-
-          <div className="rounded-2xl bg-purple-50 p-4">
-            <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-              <Gift className="h-4 w-4 text-purple-700" />
-              Обменять {COINS_FOR_GIFT} монеток на картину
-            </div>
-            <p className="mt-1 text-sm text-slate-600">
-              Напишите в поддержку — менеджер поможет выбрать картину и спишет монетки.
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <a
-                href={SUPPORT_LINKS.telegram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex h-btn items-center gap-1.5 rounded-xl border border-purple-200 bg-white px-3.5 text-xs font-bold text-purple-700 transition-colors hover:bg-purple-100"
-              >
-                <MessageCircle className="h-3.5 w-3.5" />
-                Telegram
-              </a>
-              <a
-                href={SUPPORT_LINKS.max}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex h-btn items-center gap-1.5 rounded-xl border border-purple-200 bg-white px-3.5 text-xs font-bold text-purple-700 transition-colors hover:bg-purple-100"
-              >
-                <MessageCircle className="h-3.5 w-3.5" />
-                MAX
-              </a>
-            </div>
-          </div>
         </div>
 
         <div className="space-y-4 text-sm leading-relaxed text-slate-700">
