@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { CircleAlert, CircleCheck, Info } from 'lucide-react';
 import { usePersistentState } from '../hooks/usePersistentState';
 import { setUnauthorizedHandler } from '../api/http';
 import { logout as apiLogout } from '../api/auth';
@@ -761,11 +762,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                   : 'border-purple-200 bg-white/95 text-slate-900 shadow-purple-500/10'
             }`}
           >
-            <div
-              className={`h-2 w-2 rounded-full ${
-                toast.type === 'error' ? 'bg-rose-500' : toast.type === 'info' ? 'bg-sky-500' : 'bg-purple-600'
-              }`}
-            />
+            {toast.type === 'error' ? (
+              <CircleAlert aria-hidden className="h-5 w-5 shrink-0 text-rose-500" />
+            ) : toast.type === 'info' ? (
+              <Info aria-hidden className="h-5 w-5 shrink-0 text-sky-500" />
+            ) : (
+              <CircleCheck aria-hidden className="h-5 w-5 shrink-0 text-purple-600" />
+            )}
             <span>{toast.message}</span>
           </div>
         ))}
