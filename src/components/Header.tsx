@@ -7,11 +7,12 @@ import { useApp } from '../context/AppContext';
 import { type CatalogUrlFilters, catalogPath } from '../lib/catalogFilters';
 import { notificationPathToSitePath } from '../lib/routes';
 import { SocialIcons } from './SocialIcons';
+import { AppIcon } from './AppIcon';
 import { formatNumber, formatPrice } from '../lib/format';
 import {
   Search,
   Heart,
-  Bookmark,
+  House,
   ShoppingBag,
   User as UserIcon,
   Bell,
@@ -630,7 +631,7 @@ export const Header: React.FC = () => {
                       }}
                       className="flex h-btn w-full cursor-pointer items-center gap-2 rounded-xl px-3 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
                     >
-                      <UserIcon className="h-4 w-4 text-purple-600" />
+                      <House className="h-4 w-4 text-icon-muted" fill="currentColor" />
                       <span>Личный кабинет</span>
                     </button>
 
@@ -641,7 +642,9 @@ export const Header: React.FC = () => {
                       }}
                       className="flex h-btn w-full cursor-pointer items-center gap-2 rounded-xl px-3 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
                     >
-                      <ShoppingBag className="h-4 w-4 text-sky-600" />
+                      <span className="flex text-icon-muted">
+                        <AppIcon name="box" />
+                      </span>
                       <span>Мои заказы</span>
                     </button>
 
@@ -652,7 +655,7 @@ export const Header: React.FC = () => {
                       }}
                       className="flex h-btn w-full cursor-pointer items-center gap-2 rounded-xl px-3 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
                     >
-                      <Heart className="h-4 w-4 text-rose-500" />
+                      <Heart className="h-4 w-4 text-icon-muted" fill="currentColor" />
                       <span>Избранное ({favorites.length})</span>
                     </button>
 
@@ -663,7 +666,9 @@ export const Header: React.FC = () => {
                       }}
                       className="flex h-btn w-full cursor-pointer items-center gap-2 rounded-xl px-3 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-purple-50 hover:text-purple-700"
                     >
-                      <Bookmark className="h-4 w-4 text-purple-600" />
+                      <span className="flex text-icon-muted">
+                        <AppIcon name="star" />
+                      </span>
                       <span>Вишлист ({wishlist.length})</span>
                     </button>
                   </div>
