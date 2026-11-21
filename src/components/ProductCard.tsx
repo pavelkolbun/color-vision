@@ -18,7 +18,7 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
     <div className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-purple-300 hover:bg-white hover:shadow-xl">
       {/* Top Image Container */}
       <div
-        className="relative aspect-[4/3] w-full flex-shrink-0 cursor-pointer overflow-hidden bg-slate-100"
+        className="relative aspect-[3/4] w-full flex-shrink-0 cursor-pointer overflow-hidden bg-slate-100"
         onClick={() => openProductPage(product)}
       >
         <ProductImage

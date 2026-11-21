@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { CHECKOUT_PATH } from '../lib/routes';
 import { useApp } from '../context/AppContext';
@@ -21,6 +21,7 @@ import {
   Share2,
   Copy,
   Layers,
+  ChevronLeft,
   ChevronRight,
   Maximize2,
   Minus,
@@ -29,6 +30,7 @@ import {
 import { WishlistGiftIcon } from './WishlistGiftIcon';
 import { CategoryProductSlider } from './CategoryProductSlider';
 import { ProductImage } from './ProductImage';
+import { ImageLightbox } from './ImageLightbox';
 import { ProductReviews } from './ProductReviews';
 import { formatPrice } from '../lib/format';
 
@@ -55,7 +57,9 @@ export const ProductPage: React.FC = () => {
 
   const router = useRouter();
   const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const [isZoomed, setIsZoomed] = useState(false);
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const closeLightbox = useCallback(() => setIsLightboxOpen(false), []);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
 
   // Accordions open/close state
   const [openSections, setOpenSections] = useState<{ [key: string]: boolean }>({
@@ -77,7 +81,7 @@ export const ProductPage: React.FC = () => {
   if (!product && productStatus === 'loading') {
     return (
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-2" aria-busy="true">
-        <div className="aspect-square animate-pulse rounded-3xl bg-slate-200/70" />
+        <div className="aspect-[3/4] animate-pulse rounded-3xl bg-slate-200/70" />
         <div className="space-y-4">
           <div className="h-8 w-3/4 animate-pulse rounded-lg bg-slate-200/70" />
           <div className="h-4 w-1/3 animate-pulse rounded bg-slate-200/70" />
@@ -219,19 +223,55 @@ export const ProductPage: React.FC = () => {
 
       {/* Main Product Hero Grid */}
       <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-10">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-          {/* ================= LEFT: GALLERY & IMAGES (7 cols) ================= */}
-          <div className="space-y-4 lg:col-span-7">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[440px_minmax(0,1fr)] lg:gap-10">
+          {/* ================= LEFT: GALLERY & IMAGES (440px) ================= */}
+          <div className="space-y-4">
             {/* Main Showcase Image */}
-            <div className="group relative aspect-[4/3] overflow-hidden rounded-3xl border border-slate-200/90 bg-slate-100 shadow-sm">
+            <div
+              onTouchStart={(e) => {
+                swipeStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+              }}
+              onTouchEnd={(e) => {
+                const start = swipeStart.current;
+                swipeStart.current = null;
+                const count = product.images.length;
+                if (!start || count < 2) return;
+                const dx = e.changedTouches[0].clientX - start.x;
+                const dy = e.changedTouches[0].clientY - start.y;
+                // Только горизонтальный жест: вертикальный оставляем прокрутке страницы.
+                if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+                setActiveImageIndex((i) => (i + (dx < 0 ? 1 : -1) + count) % count);
+              }}
+              className="group relative mx-auto aspect-[3/4] w-[calc(70%-37.5px)] touch-pan-y overflow-hidden rounded-3xl border border-slate-200/90 bg-slate-100 shadow-sm lg:w-full"
+            >
               <ProductImage
                 src={product.images[activeImageIndex] || product.images[0]}
                 alt={product.name}
-                className={`h-full w-full object-cover transition-transform duration-500 ${
-                  isZoomed ? 'scale-125 cursor-zoom-out' : 'cursor-zoom-in group-hover:scale-105'
-                }`}
-                onClick={() => setIsZoomed(!isZoomed)}
+                className="h-full w-full cursor-zoom-in object-cover transition-transform duration-500 group-hover:scale-105"
+                onClick={() => setIsLightboxOpen(true)}
               />
+
+              {/* Slider Arrows */}
+              {product.images.length > 1 && (
+                <>
+                  <button
+                    onClick={() => setActiveImageIndex((i) => (i - 1 + product.images.length) % product.images.length)}
+                    className="absolute top-1/2 left-3 z-10 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-700 backdrop-blur-md transition-colors hover:bg-white"
+                    aria-label="Предыдущее фото"
+                    title="Предыдущее фото"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <button
+                    onClick={() => setActiveImageIndex((i) => (i + 1) % product.images.length)}
+                    className="absolute top-1/2 right-3 z-10 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-700 backdrop-blur-md transition-colors hover:bg-white"
+                    aria-label="Следующее фото"
+                    title="Следующее фото"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                </>
+              )}
 
               {/* Badges Overlay */}
               <div className="pointer-events-none absolute top-4 left-4 z-10 flex flex-col gap-1.5">
@@ -274,7 +314,8 @@ export const ProductPage: React.FC = () => {
                   <Share2 className="h-4 w-4" />
                 </button>
                 <button
-                  onClick={() => setIsZoomed(!isZoomed)}
+                  onClick={() => setIsLightboxOpen(true)}
+                  aria-label="Открыть фото на весь экран"
                   className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-700 shadow-sm backdrop-blur-md transition-colors hover:bg-white"
                   title="Увеличить"
                 >
@@ -299,6 +340,16 @@ export const ProductPage: React.FC = () => {
               )}
             </div>
 
+            {isLightboxOpen && (
+              <ImageLightbox
+                images={product.images}
+                initialIndex={activeImageIndex}
+                alt={product.name}
+                onClose={closeLightbox}
+                onIndexChange={setActiveImageIndex}
+              />
+            )}
+
             {/* Thumbnail Row */}
             {product.images.length > 1 && (
               <div className="no-scrollbar flex items-center gap-3 overflow-x-auto py-1">
@@ -306,7 +357,7 @@ export const ProductPage: React.FC = () => {
                   <button
                     key={idx}
                     onClick={() => setActiveImageIndex(idx)}
-                    className={`h-20 w-20 flex-shrink-0 cursor-pointer overflow-hidden rounded-2xl border-2 transition-all sm:h-24 sm:w-24 ${
+                    className={`h-20 w-15 flex-shrink-0 cursor-pointer overflow-hidden rounded-2xl border-2 transition-all sm:h-24 sm:w-18 ${
                       activeImageIndex === idx
                         ? 'scale-102 border-purple-600 shadow-md shadow-purple-500/20'
                         : 'border-slate-200 opacity-80 hover:border-slate-300 hover:opacity-100'
@@ -319,7 +370,7 @@ export const ProductPage: React.FC = () => {
             )}
 
             {/* Quick Guarantees Grid under gallery */}
-            <div className="grid grid-cols-1 gap-3 pt-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 pt-4 sm:grid-cols-3 lg:grid-cols-1">
               <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs">
                 <Truck className="h-5 w-5 flex-shrink-0 text-purple-600" />
                 <div className="text-[11px] leading-snug">
@@ -347,7 +398,7 @@ export const ProductPage: React.FC = () => {
           </div>
 
           {/* ================= RIGHT: PRODUCT DETAILS & BUY (5 cols) ================= */}
-          <div className="space-y-6 lg:col-span-5">
+          <div className="space-y-6">
             {/* Top Brand & Title */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs text-slate-500">
