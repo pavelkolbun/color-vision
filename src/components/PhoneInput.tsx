@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { polyfillCountryFlagEmojis } from 'country-flag-emoji-polyfill';
 import { getPhoneCountries, type PhoneCountry } from '../api/auth';
 
@@ -74,21 +75,30 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
 
   return (
     <div className="flex gap-2">
-      <select
-        value={country.iso_code}
-        onChange={(e) => {
-          const c = countries.find((x) => x.iso_code === e.target.value) ?? country;
-          onChange({ ...value, countryIso: c.iso_code, phoneCode: c.phone_code });
-        }}
-        aria-label="Код страны"
-        className="h-input cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 font-phone-code text-xs text-slate-900 outline-none"
-      >
-        {countries.map((c) => (
-          <option key={c.iso_code} value={c.iso_code}>
-            {flagEmoji(c.iso_code)} {c.phone_code}
-          </option>
-        ))}
-      </select>
+      {/* Нативный select прозрачен и лежит поверх своей подписи: список стран остаётся системным
+          (удобно на мобильных, доступно), а флаг, код и шеврон можно стилизовать отдельно. */}
+      <div className="relative flex h-input items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 pr-3 pl-4 font-phone-code text-base text-slate-900 focus-within:border-purple-600">
+        <span aria-hidden className="text-2xl leading-none">
+          {flagEmoji(country.iso_code)}
+        </span>
+        <span aria-hidden>{country.phone_code}</span>
+        <ChevronDown aria-hidden className="h-5 w-5 text-slate-500" />
+        <select
+          value={country.iso_code}
+          onChange={(e) => {
+            const c = countries.find((x) => x.iso_code === e.target.value) ?? country;
+            onChange({ ...value, countryIso: c.iso_code, phoneCode: c.phone_code });
+          }}
+          aria-label="Код страны"
+          className="absolute inset-0 cursor-pointer appearance-none opacity-0"
+        >
+          {countries.map((c) => (
+            <option key={c.iso_code} value={c.iso_code}>
+              {flagEmoji(c.iso_code)} {c.phone_code}
+            </option>
+          ))}
+        </select>
+      </div>
 
       <input
         type="tel"
