@@ -589,9 +589,14 @@ export const Header: React.FC = () => {
             }}
             className="relative cursor-pointer rounded-full p-2.5 text-slate-700 transition-colors hover:bg-slate-100 hover:text-purple-700"
             title="Избранное"
-            aria-label="Избранное"
+            aria-label={isLoggedIn && favorites.length > 0 ? `Избранное: ${favorites.length}` : 'Избранное'}
           >
             <Heart className="h-5 w-5" />
+            {isLoggedIn && favorites.length > 0 && (
+              <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-purple-600 px-1 text-[10px] font-black text-white shadow-xs">
+                {favorites.length > 99 ? '99+' : favorites.length}
+              </span>
+            )}
           </button>
 
           {/* User Profile / Phone OTP Login Drawer Trigger (Icon only without text) */}
