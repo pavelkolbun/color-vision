@@ -7,8 +7,6 @@ import {
   ArrowLeft,
   Star,
   Heart,
-  Bookmark,
-  ShoppingBag,
   BellRing,
   Check,
   ChevronDown,
@@ -24,6 +22,7 @@ import {
   ChevronRight,
   Maximize2,
 } from 'lucide-react';
+import { WishlistGiftIcon } from './WishlistGiftIcon';
 import { CategoryProductSlider } from './CategoryProductSlider';
 import { ProductImage } from './ProductImage';
 import { ProductReviews } from './ProductReviews';
@@ -243,8 +242,21 @@ export const ProductPage: React.FC = () => {
                 ))}
               </div>
 
-              {/* Action Overlays: Zoom & Share */}
-              <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+              {/* Favorite */}
+              <button
+                onClick={() => toggleFavorite(product.id)}
+                className={`absolute top-4 right-4 z-10 flex h-10 w-10 cursor-pointer items-center justify-center transition-all active:scale-90 ${
+                  favorite ? 'text-purple-600 hover:text-purple-700' : 'text-white hover:text-white/80'
+                }`}
+                title={favorite ? 'Удалить из избранного' : 'В избранное'}
+                aria-label={favorite ? 'Удалить из избранного' : 'В избранное'}
+                aria-pressed={favorite}
+              >
+                <Heart className={`h-7 w-7 ${favorite ? 'fill-current' : ''}`} />
+              </button>
+
+              {/* Action Overlays: Share & Zoom */}
+              <div className="absolute right-4 bottom-4 z-10 flex items-center gap-2">
                 <button
                   onClick={handleShareProduct}
                   className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-700 shadow-sm backdrop-blur-md transition-colors hover:bg-white"
@@ -441,10 +453,9 @@ export const ProductPage: React.FC = () => {
                 {product.inStock ? (
                   <button
                     onClick={handleAddToCart}
-                    className="flex h-btn flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 active:scale-95"
+                    className="flex h-btn flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 text-sm font-extrabold tracking-wide text-white transition-all hover:bg-purple-700 active:scale-95"
                   >
-                    <ShoppingBag className="h-4 w-4" />
-                    <span>Добавить в корзину • {formatPrice(product.price * quantity)}</span>
+                    <span>В корзину</span>
                   </button>
                 ) : (
                   <button
@@ -460,29 +471,19 @@ export const ProductPage: React.FC = () => {
                   </button>
                 )}
 
-                {/* Favorite & Wishlist buttons */}
-                <button
-                  onClick={() => toggleFavorite(product.id)}
-                  className={`flex h-13 w-13 flex-shrink-0 cursor-pointer items-center justify-center rounded-2xl border transition-all ${
-                    favorite
-                      ? 'border-rose-500 bg-rose-500 text-white shadow-md'
-                      : 'border-slate-200 bg-white text-slate-600 shadow-xs hover:bg-slate-50'
-                  }`}
-                  title="В избранное"
-                >
-                  <Heart className={`h-5 w-5 ${favorite ? 'fill-current' : ''}`} />
-                </button>
-
+                {/* Wishlist button */}
                 <button
                   onClick={() => toggleWishlist(product.id)}
-                  className={`flex h-13 w-13 flex-shrink-0 cursor-pointer items-center justify-center rounded-2xl border transition-all ${
+                  className={`flex h-13 w-13 flex-shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors ${
                     wishlisted
-                      ? 'border-purple-600 bg-purple-600 text-white shadow-md'
-                      : 'border-slate-200 bg-white text-slate-600 shadow-xs hover:bg-slate-50'
+                      ? 'bg-purple-600 text-white hover:bg-purple-700'
+                      : 'bg-purple-50 text-purple-700 hover:bg-purple-100'
                   }`}
-                  title="В вишлист"
+                  title={wishlisted ? 'Удалить из вишлиста' : 'В вишлист'}
+                  aria-label={wishlisted ? 'Удалить из вишлиста' : 'В вишлист'}
+                  aria-pressed={wishlisted}
                 >
-                  <Bookmark className={`h-5 w-5 ${wishlisted ? 'fill-current' : ''}`} />
+                  <WishlistGiftIcon className="h-6 w-6" />
                 </button>
               </div>
 

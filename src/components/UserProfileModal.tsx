@@ -95,6 +95,8 @@ export const UserProfileModal: React.FC = () => {
     toggleFavorite,
     toggleWishlist,
     toggleWaitlist,
+    isWaitlisted,
+    setActiveTab,
     showToast,
   } = useApp();
 
@@ -582,10 +584,20 @@ export const UserProfileModal: React.FC = () => {
           {favoritesData.status !== 'ready' ? (
             <ListState state={favoritesData} />
           ) : favoriteProducts.length === 0 ? (
-            <div className="space-y-3 rounded-3xl border border-slate-200 bg-white p-12 text-center shadow-xs">
-              <Heart className="mx-auto h-10 w-10 text-slate-300" />
-              <div className="text-sm font-bold text-slate-900">В избранном пока нет товаров</div>
-              <p className="text-xs text-slate-500">Сохраняйте понравившиеся наборы, нажимая на сердечко.</p>
+            <div className="flex flex-col items-center rounded-3xl border border-slate-200 bg-white px-6 py-14 text-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-50">
+                <Heart className="h-8 w-8 text-rose-500" />
+              </div>
+              <div className="mt-4 text-base font-bold text-slate-900">В избранном пока пусто</div>
+              <p className="mt-1.5 max-w-xs text-sm text-slate-500">
+                Нажимайте на сердечко в карточке набора, чтобы сохранить понравившиеся и вернуться к ним позже.
+              </p>
+              <button
+                onClick={() => setActiveTab('catalog')}
+                className="mt-6 h-btn cursor-pointer rounded-xl bg-purple-600 px-6 text-sm font-bold text-white hover:bg-purple-700"
+              >
+                Перейти в каталог
+              </button>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 lg:grid-cols-4">
@@ -596,7 +608,9 @@ export const UserProfileModal: React.FC = () => {
                   onOpen={() => openProductPage(p)}
                   onAddToCart={() => addToCart(p)}
                   onRemove={() => toggleFavorite(p.id)}
+                  waitlist={{ active: isWaitlisted(p.id), onToggle: () => toggleWaitlist(p.id) }}
                   removeLabel="Удалить из избранного"
+                  removeIcon="favorite"
                 />
               ))}
             </div>
@@ -638,6 +652,7 @@ export const UserProfileModal: React.FC = () => {
                   onOpen={() => openProductPage(p)}
                   onAddToCart={() => addToCart(p)}
                   onRemove={() => toggleWishlist(p.id)}
+                  waitlist={{ active: isWaitlisted(p.id), onToggle: () => toggleWaitlist(p.id) }}
                   removeLabel="Удалить из вишлиста"
                 />
               ))}

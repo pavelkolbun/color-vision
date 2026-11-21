@@ -4,24 +4,14 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Product } from '../types';
 import { ProductImage } from './ProductImage';
-import { Star, Heart, Bookmark, ShoppingBag, BellRing } from 'lucide-react';
+import { Star, Heart, ShoppingBag, BellRing } from 'lucide-react';
 import { formatPrice } from '../lib/format';
 
 export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
-  const {
-    openProductPage,
-    addToCart,
-    toggleFavorite,
-    isFavorite,
-    toggleWishlist,
-    isWishlisted,
-    toggleWaitlist,
-    isWaitlisted,
-  } = useApp();
+  const { openProductPage, addToCart, toggleFavorite, isFavorite, toggleWaitlist, isWaitlisted } = useApp();
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const favorite = isFavorite(product.id);
-  const wishlisted = isWishlisted(product.id);
   const waitlisted = isWaitlisted(product.id);
 
   return (
@@ -58,35 +48,18 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
           ))}
         </div>
 
-        {/* Action icons: Favorite & Wishlist */}
+        {/* Action icon: Favorite */}
         <div className="absolute top-2.5 right-2.5 z-10 flex flex-col gap-1.5">
           <button
             onClick={(e) => {
               e.stopPropagation();
               toggleFavorite(product.id);
             }}
-            className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full shadow-sm backdrop-blur-md transition-all active:scale-85 ${
-              favorite
-                ? 'bg-rose-500 text-white shadow-md'
-                : 'bg-white/90 text-slate-600 hover:bg-white hover:text-rose-500'
-            }`}
-            title="В избранное"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center text-purple-600 transition-all hover:text-purple-700 active:scale-85"
+            title={favorite ? 'Удалить из избранного' : 'В избранное'}
+            aria-pressed={favorite}
           >
-            <Heart className={`h-4 w-4 ${favorite ? 'fill-current' : ''}`} />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleWishlist(product.id);
-            }}
-            className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full shadow-sm backdrop-blur-md transition-all active:scale-85 ${
-              wishlisted
-                ? 'bg-purple-600 text-white shadow-md'
-                : 'bg-white/90 text-slate-600 hover:bg-white hover:text-purple-600'
-            }`}
-            title="В вишлист"
-          >
-            <Bookmark className={`h-4 w-4 ${wishlisted ? 'fill-current' : ''}`} />
+            <Heart className={`h-6 w-6 ${favorite ? 'fill-current' : ''}`} />
           </button>
         </div>
 
