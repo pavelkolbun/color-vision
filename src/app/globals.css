@@ -5,6 +5,8 @@
   --font-sans: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-unbounded), var(--font-jakarta), sans-serif;
   --font-input: var(--font-roboto), system-ui, sans-serif;
+  /* Код страны с флагом: шрифт-полифилл флагов (Windows) первым, он покрывает только regional indicators. */
+  --font-phone-code: 'Twemoji Country Flags', var(--font-mono);
   --color-placeholder: rgba(192, 180, 200, 1);
   --color-input-border: rgba(192, 180, 200, 1);
   /* Неактивные иконки разделов — как в приложении. */

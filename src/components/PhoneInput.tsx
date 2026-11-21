@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { polyfillCountryFlagEmojis } from 'country-flag-emoji-polyfill';
 import { getPhoneCountries, type PhoneCountry } from '../api/auth';
 
 type Country = Pick<PhoneCountry, 'iso_code' | 'phone_code' | 'phone_mask_raw'>;
@@ -60,6 +61,8 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
   const [countries, setCountries] = useState<Country[]>(FALLBACK_COUNTRIES);
 
   useEffect(() => {
+    // Подключает шрифт с флагами, только если ОС не умеет рисовать флаги-эмодзи (Windows).
+    polyfillCountryFlagEmojis('Twemoji Country Flags', '/fonts/TwemojiCountryFlags.woff2');
     let alive = true;
     loadCountries().then((list) => alive && list.length && setCountries(list));
     return () => {
@@ -78,7 +81,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
           onChange({ ...value, countryIso: c.iso_code, phoneCode: c.phone_code });
         }}
         aria-label="Код страны"
-        className="h-input cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 font-mono text-xs text-slate-900 outline-none"
+        className="h-input cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 font-phone-code text-xs text-slate-900 outline-none"
       >
         {countries.map((c) => (
           <option key={c.iso_code} value={c.iso_code}>
