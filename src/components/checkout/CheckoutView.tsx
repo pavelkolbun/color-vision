@@ -534,13 +534,13 @@ export const CheckoutView: React.FC = () => {
                 className="mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer accent-purple-700"
               />
               <span className={touched && !consent ? 'text-rose-600' : ''}>
-                Я соглашаюсь с{' '}
+                Я ознакомлен(а) с{' '}
                 <Link href={LEGAL_PAGES.privacy.href} target="_blank" className="text-purple-700 hover:underline">
-                  политикой конфиденциальности
+                  политикой обработки персональных данных
                 </Link>{' '}
-                и{' '}
+                и даю{' '}
                 <Link href={LEGAL_PAGES.personalData.href} target="_blank" className="text-purple-700 hover:underline">
-                  обработкой персональных данных
+                  согласие на обработку персональных данных
                 </Link>
               </span>
             </label>

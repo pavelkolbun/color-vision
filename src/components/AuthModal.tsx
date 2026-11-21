@@ -275,7 +275,7 @@ export const AuthModal: React.FC = () => {
                     rel="noopener noreferrer"
                     className="text-slate-600 underline"
                   >
-                    Политики конфиденциальности
+                    Политики обработки персональных данных
                   </a>
                   .
                 </div>

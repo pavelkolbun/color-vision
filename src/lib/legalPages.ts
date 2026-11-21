@@ -14,7 +14,7 @@ export interface LegalPage {
 export const LEGAL_PAGES = {
   privacy: {
     href: '/privacy',
-    title: 'Политика конфиденциальности',
+    title: 'Политика обработки персональных данных',
     field: 'privacy_policy_url',
     inFooter: true,
   },
