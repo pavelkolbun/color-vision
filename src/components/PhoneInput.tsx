@@ -94,7 +94,8 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
         >
           {countries.map((c) => (
             <option key={c.iso_code} value={c.iso_code}>
-              {flagEmoji(c.iso_code)} {c.phone_code}
+              {/* Windows Chrome игнорирует padding у <option>, без пробелов флаг прилипает к краю списка. */}
+              {`\u00A0\u00A0${flagEmoji(c.iso_code)}\u00A0\u00A0${c.phone_code}`}
             </option>
           ))}
         </select>
