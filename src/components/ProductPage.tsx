@@ -29,6 +29,7 @@ import {
 import { WishlistGiftIcon } from './WishlistGiftIcon';
 import { CategoryProductSlider } from './CategoryProductSlider';
 import { ProductImage } from './ProductImage';
+import { ProductBadges } from './ProductBadges';
 import { ImageLightbox } from './ImageLightbox';
 import { ProductReviews } from './ProductReviews';
 import { formatPrice } from '../lib/format';
@@ -278,23 +279,11 @@ export const ProductPage: React.FC = () => {
                 </>
               )}
 
-              {/* Badges Overlay */}
-              <div className="pointer-events-none absolute top-4 left-4 z-10 flex flex-col gap-1.5">
-                {product.badges?.map((badge, idx) => (
-                  <span
-                    key={idx}
-                    className={`rounded-full px-3 py-1 text-[11px] font-black tracking-wider uppercase shadow-sm ${
-                      badge.includes('-')
-                        ? 'bg-rose-500 text-white'
-                        : badge === 'Хит продаж'
-                          ? 'bg-purple-600 text-white shadow-md shadow-purple-500/20'
-                          : 'border border-slate-200 bg-white/95 text-slate-800 backdrop-blur-md'
-                    }`}
-                  >
-                    {badge}
-                  </span>
-                ))}
-              </div>
+              <ProductBadges
+                badges={product.badges}
+                size="md"
+                className={product.arVideoUrl ? 'bottom-18' : 'bottom-0'}
+              />
 
               {/* Favorite */}
               <button

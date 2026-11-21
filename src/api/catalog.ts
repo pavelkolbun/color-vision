@@ -96,15 +96,17 @@ function toQueryString(q: CatalogQuery): string {
 
 const kopecksToRub = (v: unknown) => Math.round(num(v)) / 100;
 
+// Тип акции бэкенда → подпись бэйджа, как в мобильном приложении.
+const PROMOTION_LABELS: Record<string, string> = { sale: 'Распродажа', good_price: 'Хорошая цена' };
+
 // Адаптер к доменной модели Product, на которой построен UI.
 export function toProduct(r: ProductPreviewResource | ProductResource): Product {
   const full = 'images' in r ? r : null;
   const original = kopecksToRub(r.price);
   const price = r.selling_price != null ? kopecksToRub(r.selling_price) : original;
   const badges = [
-    flag(r.is_bestseller) && 'Хит продаж',
-    flag(r.is_new) && 'Новинка',
-    flag(r.is_on_sale) && (r.discount_percent ? `−${r.discount_percent}%` : 'Скидка'),
+    flag(r.is_on_sale) && num(r.discount_percent) > 0 && `-${Math.round(num(r.discount_percent))}%`,
+    flag(r.is_on_sale) && (PROMOTION_LABELS[r.promotion_type ?? ''] ?? (num(r.discount_percent) > 0 ? null : 'Скидка')),
   ].filter(Boolean) as string[];
   const images = full?.images?.length
     ? [...full.images].sort((a, b) => Number(b.is_primary) - Number(a.is_primary)).map((i) => i.url)

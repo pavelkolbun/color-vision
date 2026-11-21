@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Product } from '../types';
 import { ProductImage } from './ProductImage';
+import { ProductBadges } from './ProductBadges';
 import { Star, Heart, BellRing } from 'lucide-react';
 import { formatPrice } from '../lib/format';
 
@@ -28,25 +29,7 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
           loading="lazy"
         />
 
-        {/* Badges */}
-        <div className="pointer-events-none absolute top-2.5 left-2.5 z-10 flex flex-col items-start gap-1">
-          {product.badges?.map((badge) => (
-            <span
-              key={badge}
-              className={`rounded-full px-2.5 py-0.5 text-[10px] font-black tracking-wider uppercase ${
-                badge.includes('-')
-                  ? 'bg-rose-500 text-white shadow-sm'
-                  : badge === 'Хит продаж'
-                    ? 'bg-purple-600 text-white shadow-md shadow-purple-500/25'
-                    : badge === 'Нет в наличии'
-                      ? 'border border-slate-300 bg-slate-200 text-slate-700'
-                      : 'border border-slate-200 bg-white/95 text-slate-800 shadow-sm backdrop-blur-xs'
-              }`}
-            >
-              {badge}
-            </span>
-          ))}
-        </div>
+        <ProductBadges badges={product.badges} className="bottom-0" />
 
         {/* Action icon: Favorite */}
         <div className="absolute top-2.5 right-2.5 z-10 flex flex-col gap-1.5">
