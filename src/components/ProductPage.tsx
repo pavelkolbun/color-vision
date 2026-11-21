@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { CHECKOUT_PATH } from '../lib/routes';
 import { useApp } from '../context/AppContext';
 import { CART_MAX_QUANTITY } from '../api/cart';
 import {
@@ -51,6 +53,7 @@ export const ProductPage: React.FC = () => {
 
   const product = selectedProductModal;
 
+  const router = useRouter();
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
 
@@ -146,6 +149,13 @@ export const ProductPage: React.FC = () => {
 
   // Сколько штук уже в корзине: после добавления кнопка превращается в степпер, управляющий корзиной напрямую.
   const inCartQuantity = cart.find((i) => i.productId === product.id)?.quantity ?? 0;
+
+  // «Купить сейчас»: кладём товар в корзину (если его там нет) и сразу ведём на оформление.
+  // Оформляется вся корзина — отдельного заказа «в один клик» API не предусматривает.
+  const handleBuyNow = () => {
+    if (inCartQuantity === 0) addToCart(product);
+    router.push(CHECKOUT_PATH);
+  };
 
   const handleCopyArticle = () => {
     navigator.clipboard.writeText(product.article);
@@ -431,6 +441,15 @@ export const ProductPage: React.FC = () => {
             <div className="space-y-3 pt-2">
               <div className="flex items-center gap-3">
                 {/* Add to Cart Button */}
+                {product.inStock && (
+                  <button
+                    onClick={handleBuyNow}
+                    className="flex h-13 flex-1 cursor-pointer items-center justify-center rounded-full bg-accent px-4 text-sm font-extrabold tracking-wide text-white transition-colors hover:bg-accent/90"
+                  >
+                    Купить сейчас
+                  </button>
+                )}
+
                 {product.inStock && inCartQuantity > 0 ? (
                   <div className="flex h-13 flex-1 items-center justify-between rounded-full bg-purple-600 px-2 text-white">
                     <button
