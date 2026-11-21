@@ -39,6 +39,9 @@ function loadFilterOptions() {
 const findId = (refs: { id: number | string; label: string }[], name: string, norm = (s: string) => s.trim()) =>
   refs.find((r) => norm(r.label) === norm(name))?.id;
 
+// В справочнике бэкенда разделитель размера разный: «30х40» (кириллица), «50x70» (латиница); в UI — «30×40».
+const normSize = (s: string) => s.replace(/\s+/g, '').replace(/[xхXХ×*]/g, '×');
+
 /**
  * UI хранит фильтры по названиям, API ждёт id. Возвращает null, если выбранного значения нет
  * в справочнике бэкенда — выдача заведомо пустая, запрос не нужен.
@@ -46,7 +49,7 @@ const findId = (refs: { id: number | string; label: string }[], name: string, no
 function toQuery(f: CatalogFilters, o: CatalogFilterOptions): Omit<CatalogQuery, 'page' | 'limit'> | null {
   const q: Omit<CatalogQuery, 'page' | 'limit'> = { search: f.search.trim() || undefined };
   if (f.size !== 'all') {
-    const id = findId(o.picture_sizes, f.size);
+    const id = findId(o.picture_sizes, f.size, normSize);
     if (id == null) return null;
     q.pictureSizeIds = [Number(id)];
   }
