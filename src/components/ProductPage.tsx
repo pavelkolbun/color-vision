@@ -9,18 +9,17 @@ import {
   ArrowLeft,
   Star,
   Heart,
+  Layers,
   BellRing,
   Check,
   ChevronDown,
   ChevronUp,
-  Package,
   ShieldCheck,
   Truck,
   Sparkles,
   Play,
   Share2,
   Copy,
-  Layers,
   ChevronLeft,
   ChevronRight,
   Maximize2,
@@ -63,9 +62,6 @@ export const ProductPage: React.FC = () => {
 
   // Accordions open/close state
   const [openSections, setOpenSections] = useState<{ [key: string]: boolean }>({
-    contents: true,
-    specs: true,
-    brand: false,
     delivery: false,
   });
 
@@ -126,15 +122,14 @@ export const ProductPage: React.FC = () => {
     setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
   };
 
-  // Строки «Характеристик»: только заполненные значения, без нулей и пустых строк (ТЗ 2.3).
+  // Строки «Дополнительной информации»: только заполненные значения, без нулей и пустых строк (ТЗ 2.3).
+  // Основные характеристики (размер, цвета, комплектация) показываются рядом с фото; артикул — в шапке карточки.
   const dims = product.packageDimensions;
   const fmtNum = (n: number) => n.toLocaleString('ru-RU', { maximumFractionDigits: 2 });
   const specRows = (
     [
-      ['Артикул', product.article],
-      ['Размер картины', product.size && `${product.size} см`],
+      ['Бренд', product.brand],
       ['Размер выкладки', product.canvasSize],
-      ['Количество цветов', product.colorCount > 0 && `${product.colorCount}`],
       ['Подрамник', product.subframe],
       [
         'Габариты упаковки (Д × Ш × В)',
@@ -142,6 +137,14 @@ export const ProductPage: React.FC = () => {
       ],
       ['Вес с упаковкой', dims.weight > 0 && `${fmtNum(dims.weight)} кг`],
       ['Страна-производитель', product.country],
+    ] as [string, string | false | undefined][]
+  ).filter((r): r is [string, string] => !!r[1]);
+
+  const mainSpecRows = (
+    [
+      ['Размер', product.size && `${product.size} см`],
+      ['Количество цветов', product.colorCount > 0 && `${product.colorCount}`],
+      ['Комплектация', product.packageContents.join(', ')],
     ] as [string, string | false | undefined][]
   ).filter((r): r is [string, string] => !!r[1]);
 
@@ -470,22 +473,15 @@ export const ProductPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Характеристики товара: размер и подрамник фиксированы для конкретного товара, не выбираются */}
-            {(product.size || product.subframe) && (
-              <div className="grid grid-cols-2 gap-3">
-                {product.size && (
-                  <div className="rounded-2xl border border-slate-200 bg-white p-3">
-                    <div className="text-[11px] text-slate-500">Размер холста</div>
-                    <div className="mt-1 text-xs font-bold text-slate-900">{product.size} см</div>
-                  </div>
-                )}
-                {product.subframe && (
-                  <div className="rounded-2xl border border-slate-200 bg-white p-3">
-                    <div className="text-[11px] text-slate-500">Основа</div>
-                    <div className="mt-1 text-xs font-bold text-slate-900">{product.subframe}</div>
-                  </div>
-                )}
-              </div>
+            {/* Основные характеристики: всегда на виду, рядом с фото — список «подпись — значение», как в мобильном приложении.
+                Артикул и бренд уже в шапке — не дублируем. */}
+            {mainSpecRows.length > 0 && (
+              <section>
+                <h2 className="mb-2 text-xs font-bold tracking-wider text-slate-400 uppercase">
+                  Основные характеристики
+                </h2>
+                <SpecList rows={mainSpecRows} />
+              </section>
             )}
 
             {/* Purchase CTA Row */}
@@ -585,54 +581,16 @@ export const ProductPage: React.FC = () => {
             Подробная информация о наборе
           </h2>
 
-          {product.packageContents.length > 0 && (
-            <Accordion
-              icon={<Package className="h-5 w-5 text-purple-600" />}
-              title="Комплектация"
-              open={!!openSections.contents}
-              onToggle={() => toggleSection('contents')}
-            >
-              <ul className="grid grid-cols-1 gap-2.5 text-xs text-slate-700 sm:grid-cols-2 sm:text-sm">
-                {product.packageContents.map((item, idx) => (
-                  <li key={idx} className="flex items-center gap-2.5 rounded-xl bg-slate-50 p-2">
-                    <Check className="h-4 w-4 flex-shrink-0 text-purple-600" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </Accordion>
-          )}
-
           {specRows.length > 0 && (
-            <Accordion
-              icon={<Layers className="h-5 w-5 text-sky-600" />}
-              title="Дополнительная информация"
-              open={!!openSections.specs}
-              onToggle={() => toggleSection('specs')}
-            >
-              <table className="w-full divide-y divide-slate-100 text-xs sm:text-sm">
-                <tbody className="divide-y divide-slate-100">
-                  {specRows.map(([label, value]) => (
-                    <tr key={label}>
-                      <td className="py-2.5 text-slate-500">{label}</td>
-                      <td className="py-2.5 text-right font-bold text-slate-900">{value}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </Accordion>
-          )}
-
-          {product.brand && (
-            <Accordion
-              icon={<Sparkles className="h-5 w-5 text-purple-600" />}
-              title="Бренд"
-              open={!!openSections.brand}
-              onToggle={() => toggleSection('brand')}
-            >
-              {/* Описания бренда в API пока нет — показываем то, что есть, без выдуманного текста. */}
-              <p className="text-xs leading-relaxed font-bold text-slate-900 sm:text-sm">{product.brand}</p>
-            </Accordion>
+            <section className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
+              <h3 className="flex items-center gap-3 p-5 text-sm font-bold text-slate-900 sm:text-base">
+                <Layers className="h-5 w-5 text-sky-600" />
+                <span>Дополнительная информация</span>
+              </h3>
+              <div className="border-t border-slate-100 p-5">
+                <SpecList rows={specRows} />
+              </div>
+            </section>
           )}
 
           {/* Accordion 4: Доставка и оплата */}
@@ -685,25 +643,16 @@ export const ProductPage: React.FC = () => {
   );
 };
 
-const Accordion: React.FC<{
-  icon: React.ReactNode;
-  title: string;
-  open: boolean;
-  onToggle: () => void;
-  children: React.ReactNode;
-}> = ({ icon, title, open, onToggle, children }) => (
-  <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
-    <button
-      onClick={onToggle}
-      aria-expanded={open}
-      className="flex w-full cursor-pointer items-center justify-between p-5 text-left text-sm font-bold text-slate-900 hover:bg-slate-50 sm:text-base"
-    >
-      <div className="flex items-center gap-3">
-        {icon}
-        <span>{title}</span>
-      </div>
-      {open ? <ChevronUp className="h-5 w-5 text-slate-400" /> : <ChevronDown className="h-5 w-5 text-slate-400" />}
-    </button>
-    {open && <div className="border-t border-slate-100 p-5">{children}</div>}
-  </div>
-);
+/** Список характеристик «подпись — значение» в стиле мобильного приложения. */
+function SpecList({ rows }: { rows: [string, string][] }) {
+  return (
+    <dl className="space-y-2 text-sm">
+      {rows.map(([label, value]) => (
+        <div key={label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4">
+          <dt className="text-slate-500">{label}</dt>
+          <dd className="text-slate-900">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
