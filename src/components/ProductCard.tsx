@@ -55,7 +55,9 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
               e.stopPropagation();
               toggleFavorite(product.id);
             }}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center text-purple-600 transition-all hover:text-purple-700 active:scale-85"
+            className={`flex h-8 w-8 cursor-pointer items-center justify-center transition-all active:scale-85 ${
+              favorite ? 'text-purple-600 hover:text-purple-700' : 'text-white hover:text-white/80'
+            }`}
             title={favorite ? 'Удалить из избранного' : 'В избранное'}
             aria-pressed={favorite}
           >
