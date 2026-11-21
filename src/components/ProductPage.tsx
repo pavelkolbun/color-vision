@@ -4,7 +4,6 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { CHECKOUT_PATH } from '../lib/routes';
 import { useApp } from '../context/AppContext';
-import { CART_MAX_QUANTITY } from '../api/cart';
 import {
   ArrowLeft,
   Star,
@@ -25,6 +24,7 @@ import {
   Maximize2,
   Minus,
   Plus,
+  Loader2,
 } from 'lucide-react';
 import { WishlistGiftIcon } from './WishlistGiftIcon';
 import { CategoryProductSlider } from './CategoryProductSlider';
@@ -40,6 +40,8 @@ export const ProductPage: React.FC = () => {
     addToCart,
     cart,
     updateCartQuantity,
+    getMaxQuantity,
+    isQuantityPending,
     toggleFavorite,
     isFavorite,
     toggleWishlist,
@@ -512,11 +514,16 @@ export const ProductPage: React.FC = () => {
                     </div>
                     <button
                       onClick={() => updateCartQuantity(product.id, 1)}
-                      disabled={inCartQuantity >= CART_MAX_QUANTITY}
+                      disabled={inCartQuantity >= getMaxQuantity(product.id)}
                       className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-40"
                       aria-label="Увеличить количество"
+                      aria-busy={isQuantityPending(product.id)}
                     >
-                      <Plus className="h-5 w-5" strokeWidth={2.5} />
+                      {isQuantityPending(product.id) ? (
+                        <Loader2 className="h-5 w-5 animate-spin" strokeWidth={2.5} />
+                      ) : (
+                        <Plus className="h-5 w-5" strokeWidth={2.5} />
+                      )}
                     </button>
                   </div>
                 ) : product.inStock ? (

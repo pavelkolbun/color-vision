@@ -2,11 +2,10 @@
 
 import React, { useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
-import { CART_MAX_QUANTITY } from '../api/cart';
 import { LoadErrorBox, toLoadError } from './LoadErrorBox';
 import { useRouter } from 'next/navigation';
 import { CHECKOUT_PATH } from '../lib/routes';
-import { X, ShoppingBag, Trash2, ArrowRight } from 'lucide-react';
+import { X, ShoppingBag, Trash2, ArrowRight, Loader2 } from 'lucide-react';
 import { formatPrice } from '../lib/format';
 
 export const CartCheckoutModal: React.FC = () => {
@@ -19,6 +18,8 @@ export const CartCheckoutModal: React.FC = () => {
     reloadCart,
     removeFromCart,
     updateCartQuantity,
+    getMaxQuantity,
+    isQuantityPending,
     cartTotalCount,
     cartTotalPrice,
     isLoggedIn,
@@ -162,10 +163,12 @@ export const CartCheckoutModal: React.FC = () => {
                           </span>
                           <button
                             onClick={() => updateCartQuantity(item.productId, 1)}
-                            disabled={item.quantity >= CART_MAX_QUANTITY}
+                            disabled={item.quantity >= getMaxQuantity(item.productId)}
                             className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                            aria-label="Увеличить количество"
+                            aria-busy={isQuantityPending(item.productId)}
                           >
-                            +
+                            {isQuantityPending(item.productId) ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : '+'}
                           </button>
                         </div>
 
