@@ -16,7 +16,6 @@ const SEND_ERROR = 'Не удалось отправить код. Провер�
 export const AuthModal: React.FC = () => {
   const { isAuthModalOpen, setIsAuthModalOpen, loginUser, showToast } = useApp();
 
-  const [authMode, setAuthMode] = useState<'login' | 'register'>('register');
   const [step, setStep] = useState<'phone' | 'otp' | 'profile_details'>('phone');
   const [phone, setPhone] = useState(EMPTY_PHONE);
   const [otpCode, setOtpCode] = useState('');
@@ -180,19 +179,15 @@ export const AuthModal: React.FC = () => {
               </div>
               <div>
                 <h2 className="font-display text-base font-bold text-slate-900 sm:text-lg">
-                  {step === 'profile_details'
-                    ? 'Завершение регистрации'
-                    : authMode === 'register'
-                      ? 'Регистрация'
-                      : 'Вход в аккаунт'}
+                  {step === 'profile_details' ? 'Завершение регистрации' : 'Войти в приложение'}
                 </h2>
-                <div className="text-[11px] text-slate-500">
-                  {step === 'profile_details'
-                    ? 'Шаг 2 из 2: Заполните обязательные данные'
-                    : step === 'otp'
-                      ? `Код подтверждения на ${fullPhone}`
-                      : 'Быстрый вход по номеру телефона без паролей'}
-                </div>
+                {step !== 'phone' && (
+                  <div className="text-[11px] text-slate-500">
+                    {step === 'profile_details'
+                      ? 'Последний шаг: расскажите о себе'
+                      : `Код подтверждения на ${fullPhone}`}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -207,51 +202,6 @@ export const AuthModal: React.FC = () => {
 
           {/* Drawer Body (Scrollable) */}
           <div className="flex-1 scroll-contained space-y-6 p-5 sm:p-7">
-            {/* Mode Switcher Tabs */}
-            {step === 'phone' && (
-              <div className="grid grid-cols-2 rounded-2xl border border-slate-200 bg-slate-100 p-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthMode('login');
-                    setOtpError(null);
-                  }}
-                  className={`h-btn cursor-pointer rounded-xl text-xs font-bold transition-all ${
-                    authMode === 'login' ? 'bg-purple-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Вход
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthMode('register');
-                    setOtpError(null);
-                  }}
-                  className={`h-btn cursor-pointer rounded-xl text-xs font-bold transition-all ${
-                    authMode === 'register'
-                      ? 'bg-purple-600 text-white shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Регистрация
-                </button>
-              </div>
-            )}
-
-            {/* Loyalty bonus promo banner during registration */}
-            {authMode === 'register' && step !== 'profile_details' && (
-              <div className="flex items-center gap-3 rounded-2xl border border-purple-200 bg-gradient-to-r from-purple-50 via-indigo-50/60 to-white p-3.5 shadow-xs">
-                <Gift className="h-6 w-6 flex-shrink-0 text-purple-600" />
-                <div className="text-xs">
-                  <span className="block font-bold text-slate-900">+500 приветственных бонусов</span>
-                  <span className="text-[11px] text-slate-600">
-                    Начислим сразу после завершения регистрации на ваш баланс!
-                  </span>
-                </div>
-              </div>
-            )}
-
             {/* ================= STEP 1: PHONE INPUT ================= */}
             {step === 'phone' && (
               <form onSubmit={handleRequestOtp} className="space-y-4">
@@ -273,28 +223,36 @@ export const AuthModal: React.FC = () => {
                       className="mt-0.5 h-4 w-4 cursor-pointer rounded accent-purple-600"
                     />
                     <span className="leading-snug">
-                      Я даю{' '}
+                      Я даю согласие на{' '}
                       <a
                         href={LEGAL_PAGES.personalData.href}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="font-semibold text-purple-600 underline"
                       >
-                        согласие на обработку персональных данных
+                        обработку персональных данных
                       </a>
                       <span className="text-rose-500"> *</span>
                     </span>
                   </label>
 
-                  <label className="flex cursor-pointer items-start gap-2.5 text-slate-500">
+                  <label className="flex cursor-pointer items-start gap-2.5 text-slate-700">
                     <input
                       type="checkbox"
                       checked={consentMarketing}
                       onChange={(e) => setConsentMarketing(e.target.checked)}
                       className="mt-0.5 h-4 w-4 cursor-pointer rounded accent-purple-600"
                     />
-                    <span className="text-[11px] leading-snug">
-                      Согласен получать персональные скидки, подарки к дню рождения и анонсы коллекций
+                    <span className="leading-snug">
+                      Я согласен на получение{' '}
+                      <a
+                        href={LEGAL_PAGES.marketingConsent.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-purple-600 underline"
+                      >
+                         рекламных и маркетинговых сообщений
+                      </a>
                     </span>
                   </label>
                 </div>
@@ -334,7 +292,7 @@ export const AuthModal: React.FC = () => {
                   disabled={!phone.number.trim() || isSubmitting}
                   className="flex h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400"
                 >
-                  <span>{isSubmitting ? 'Отправляем…' : 'Получить код в SMS'}</span>
+                  <span>{isSubmitting ? 'Отправляем…' : 'Получить код'}</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </form>
@@ -400,7 +358,7 @@ export const AuthModal: React.FC = () => {
                   disabled={otpCode.length !== 5 || isSubmitting}
                   className="h-btn w-full cursor-pointer rounded-2xl bg-purple-600 px-6 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400"
                 >
-                  {authMode === 'register' ? 'Подтвердить и продолжить' : 'Подтвердить и войти'}
+                  Подтвердить
                 </button>
               </form>
             )}

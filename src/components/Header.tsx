@@ -204,11 +204,7 @@ export const Header: React.FC = () => {
           className="group flex flex-shrink-0 cursor-pointer items-center gap-2.5 text-left focus:outline-none"
           title="Color Vision of Life - Главная"
         >
-          <img
-            src="/assets/logo/logo.svg"
-            alt="Color Vision of Life"
-            className="h-10 w-auto object-contain sm:h-12"
-          />
+          <img src="/assets/logo/logo.svg" alt="Color Vision of Life" className="h-10 w-auto object-contain sm:h-12" />
         </button>
 
         {/* Catalog Dropdown Button */}
@@ -694,8 +690,8 @@ export const Header: React.FC = () => {
             <button
               onClick={() => setIsAuthModalOpen(true)}
               className="relative cursor-pointer rounded-full p-2.5 text-slate-700 transition-colors hover:bg-slate-100 hover:text-purple-700"
-              title="Вход / Регистрация"
-              aria-label="Вход / Регистрация"
+              title="Войти"
+              aria-label="Войти"
             >
               <UserIcon className="h-5 w-5" />
             </button>
