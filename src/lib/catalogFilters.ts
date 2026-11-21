@@ -25,8 +25,10 @@ export interface CatalogUrlFilters {
   size: MosaicSize | 'all';
   subframe: SubframeOption | 'all';
   brand: string;
-  collection: string;
-  minColors: number;
+  /** Названия коллекций; пусто — любые */
+  collections: string[];
+  /** Точные значения количества цветов; пусто — любое */
+  colors: number[];
   /** true — только товары в наличии; false — все товары */
   inStockOnly: boolean;
   selection: CatalogSelection | 'all';
@@ -38,8 +40,8 @@ export const DEFAULT_CATALOG_FILTERS: CatalogUrlFilters = {
   size: 'all',
   subframe: 'all',
   brand: 'all',
-  collection: 'all',
-  minColors: 0,
+  collections: [],
+  colors: [],
   inStockOnly: false,
   selection: 'all',
   category: 'all',
@@ -52,12 +54,12 @@ const FRAME_TO_URL: Record<SubframeOption, string> = { 'На подрамник�
 
 interface ReadableParams {
   get(name: string): string | null;
+  getAll(name: string): string[];
 }
 
 export function parseCatalogFilters(params: ReadableParams | null): CatalogUrlFilters {
   if (!params) return DEFAULT_CATALOG_FILTERS;
   const frame = params.get('frame');
-  const colors = Number(params.get('colors'));
   const selection = params.get('select');
   const category = params.get('category');
   return {
@@ -66,8 +68,24 @@ export function parseCatalogFilters(params: ReadableParams | null): CatalogUrlFi
     size: (params.get('size')?.trim() || 'all') as MosaicSize | 'all',
     subframe: frame === 'framed' ? 'На подрамнике' : frame === 'unframed' ? 'Без подрамника' : 'all',
     brand: params.get('brand')?.trim() || 'all',
-    collection: params.get('collection')?.trim() || 'all',
-    minColors: Number.isFinite(colors) && colors > 0 ? Math.floor(colors) : 0,
+    // Повторяющийся ?collection=A&collection=B: в названиях бывают запятые, через запятую не склеить.
+    collections: [
+      ...new Set(
+        params
+          .getAll('collection')
+          .map((c) => c.trim())
+          .filter(Boolean),
+      ),
+    ],
+    // ?colors=36,48 — без повторов и по возрастанию, чтобы один набор давал один URL.
+    colors: [
+      ...new Set(
+        (params.get('colors') ?? '')
+          .split(',')
+          .map(Number)
+          .filter((n) => Number.isInteger(n) && n > 0),
+      ),
+    ].sort((a, b) => a - b),
     inStockOnly: params.get('in_stock') === '1',
     selection: isSelection(selection) ? selection : 'all',
     category: isCategory(category) ? category : 'all',
@@ -81,8 +99,8 @@ export function catalogSearch(f: Partial<CatalogUrlFilters>): string {
   if (f.size && f.size !== 'all') p.set('size', f.size);
   if (f.subframe && f.subframe !== 'all') p.set('frame', FRAME_TO_URL[f.subframe]);
   if (f.brand && f.brand !== 'all') p.set('brand', f.brand);
-  if (f.collection && f.collection !== 'all') p.set('collection', f.collection);
-  if (f.minColors && f.minColors > 0) p.set('colors', String(f.minColors));
+  for (const c of new Set(f.collections ?? [])) p.append('collection', c);
+  if (f.colors?.length) p.set('colors', [...new Set(f.colors)].sort((a, b) => a - b).join(','));
   if (f.inStockOnly) p.set('in_stock', '1');
   if (f.selection && f.selection !== 'all') p.set('select', f.selection);
   if (f.category && f.category !== 'all') p.set('category', f.category);

@@ -15,8 +15,8 @@ export interface CatalogFilters {
   size: MosaicSize | 'all';
   subframe: SubframeOption | 'all';
   brand: string;
-  collection: string;
-  minColors: number;
+  collections: string[];
+  colors: number[];
   inStockOnly: boolean;
   selection: CatalogSelection | 'all';
   category: CatalogCategory | 'all';
@@ -58,10 +58,11 @@ function toQuery(f: CatalogFilters, o: CatalogFilterOptions): Omit<CatalogQuery,
     if (id == null) return null;
     q.brandIds = [Number(id)];
   }
-  if (f.collection !== 'all') {
-    const id = findId(o.collections, f.collection);
-    if (id == null) return null;
-    q.collectionIds = [Number(id)];
+  // Неизвестные справочнику названия отбрасываем; если не осталось ни одного — выдача пустая.
+  if (f.collections.length) {
+    const ids = f.collections.map((c) => findId(o.collections, c)).filter((id) => id != null);
+    if (!ids.length) return null;
+    q.collectionIds = ids.map(Number);
   }
   // «Все товары» — параметр не шлём: is_in_stock=0 значило бы «только отсутствующие».
   if (f.inStockOnly) q.isInStock = true;
@@ -70,9 +71,9 @@ function toQuery(f: CatalogFilters, o: CatalogFilterOptions): Omit<CatalogQuery,
   if (f.selection === 'sale') q.isOnSale = true;
   if (f.category !== 'all') q.category = f.category;
   if (f.subframe !== 'all') q.frameTypes = [f.subframe === 'На подрамнике' ? 'framed' : 'unframed'];
-  // API фильтрует по точным значениям colors_counts[], а UI — «от N»: раскрываем в список из справочника.
-  if (f.minColors > 0) {
-    const counts = o.colors_counts.filter((c) => c >= f.minColors);
+  // Значения не из справочника colors_counts отбрасываем; если не осталось ни одного — выдача пустая.
+  if (f.colors.length) {
+    const counts = f.colors.filter((c) => o.colors_counts.includes(c));
     if (!counts.length) return null;
     q.colorsCounts = counts;
   }
@@ -89,7 +90,10 @@ export function useCatalogSearch(filters: CatalogFilters, enabled: boolean) {
   const [retryKey, setRetryKey] = useState(0);
   const requestId = useRef(0);
 
-  const { size, subframe, brand, collection, minColors, inStockOnly, selection, category } = filters;
+  const { size, subframe, brand, collections, colors, inStockOnly, selection, category } = filters;
+  // Массивы в зависимостях эффекта сравнивались бы по ссылке — сравниваем по содержимому.
+  const collectionsKey = JSON.stringify(collections);
+  const colorsKey = colors.join(',');
   useEffect(() => {
     if (!enabled) return;
     const id = ++requestId.current;
@@ -100,10 +104,7 @@ export function useCatalogSearch(filters: CatalogFilters, enabled: boolean) {
       .then((o) => {
         if (isStale()) return;
         setOptions(o);
-        const q = toQuery(
-          { search, size, subframe, brand, collection, minColors, inStockOnly, selection, category },
-          o,
-        );
+        const q = toQuery({ search, size, subframe, brand, collections, colors, inStockOnly, selection, category }, o);
         return q ? getAllProducts(q) : [];
       })
       .then((res) => {
@@ -116,7 +117,7 @@ export function useCatalogSearch(filters: CatalogFilters, enabled: boolean) {
         setError(e?.message ?? 'Не удалось выполнить поиск.');
         setStatus('error');
       });
-  }, [enabled, search, size, subframe, brand, collection, minColors, inStockOnly, selection, category, retryKey]);
+  }, [enabled, search, size, subframe, brand, collectionsKey, colorsKey, inStockOnly, selection, category, retryKey]);
 
   return {
     items,

@@ -152,7 +152,7 @@ export const CatalogView: React.FC = () => {
           badge="КОЛЛЕКЦИЯ"
           badgeColor="bg-emerald-100 text-emerald-800 border border-emerald-200"
           products={artProducts}
-          onViewAll={() => router.push(catalogPath({ collection: 'Искусство' }))}
+          onViewAll={() => router.push(catalogPath({ collections: ['Искусство'] }))}
         />
 
         {/* News teaser */}

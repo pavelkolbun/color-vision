@@ -13,7 +13,7 @@ import { useDebouncedValue } from '../hooks/useDebouncedValue';
 export const CatalogListView: React.FC = () => {
   const { searchQuery, setSearchQuery } = useApp();
   const { filters, setFilters, resetFilters } = useCatalogFilters();
-  const { q, size, subframe, brand, collection, minColors, inStockOnly, selection, category } = filters;
+  const { q, size, subframe, brand, collections, colors, inStockOnly, selection, category } = filters;
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
 
   // Поле поиска — в шапке (общий searchQuery), источник истины для выдачи — ?q=.
@@ -37,15 +37,15 @@ export const CatalogListView: React.FC = () => {
     size !== 'all' ||
     subframe !== 'all' ||
     brand !== 'all' ||
-    collection !== 'all' ||
-    minColors > 0 ||
+    collections.length > 0 ||
+    colors.length > 0 ||
     inStockOnly ||
     selection !== 'all' ||
     category !== 'all';
 
   // Поиск и фильтры считает бэкенд; на клиенте только сортировка — в API её нет.
   const search = useCatalogSearch(
-    { search: q, size, subframe, brand, collection, minColors, inStockOnly, selection, category },
+    { search: q, size, subframe, brand, collections, colors, inStockOnly, selection, category },
     true,
   );
 
@@ -53,15 +53,15 @@ export const CatalogListView: React.FC = () => {
   const products = search.items;
 
   const brands = search.options?.brands.map((b) => b.label.trim()) ?? [];
-  const collections = search.options?.collections.map((c) => c.label.trim()) ?? [];
-  const maxColors = Math.max(64, ...(search.options?.colors_counts ?? []));
+  const collectionOptions = search.options?.collections.map((c) => c.label.trim()) ?? [];
+  const colorCounts = [...new Set(search.options?.colors_counts ?? [])].sort((a, b) => a - b);
 
   const activeFiltersCount =
     (size !== 'all' ? 1 : 0) +
     (subframe !== 'all' ? 1 : 0) +
     (brand !== 'all' ? 1 : 0) +
-    (collection !== 'all' ? 1 : 0) +
-    (minColors > 0 ? 1 : 0) +
+    (collections.length > 0 ? 1 : 0) +
+    (colors.length > 0 ? 1 : 0) +
     (inStockOnly ? 1 : 0) +
     (selection !== 'all' ? 1 : 0) +
     (category !== 'all' ? 1 : 0) +
@@ -203,31 +203,29 @@ export const CatalogListView: React.FC = () => {
               <div className="space-y-2">
                 <label className="block pb-1.5 text-xs font-bold text-slate-700">Коллекция</label>
                 <div className="space-y-1">
-                  <button
-                    onClick={() => setFilters({ collection: 'all' })}
-                    className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${
-                      collection === 'all'
-                        ? 'bg-purple-50 font-bold text-purple-700'
-                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                    }`}
-                  >
-                    <span>Все коллекции</span>
-                    {collection === 'all' && <Check className="h-3 w-3 text-purple-600" />}
-                  </button>
-                  {collections.map((col) => (
-                    <button
-                      key={col}
-                      onClick={() => setFilters({ collection: col })}
-                      className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${
-                        collection === col
-                          ? 'bg-purple-50 font-bold text-purple-700'
-                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                      }`}
-                    >
-                      <span>{col}</span>
-                      {collection === col && <Check className="h-3 w-3 text-purple-600" />}
-                    </button>
-                  ))}
+                  {collectionOptions.map((col) => {
+                    const checked = collections.includes(col);
+                    return (
+                      <label
+                        key={col}
+                        className={`flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs transition-colors hover:bg-slate-50 ${
+                          checked ? 'font-bold text-purple-700' : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() =>
+                            setFilters({
+                              collections: checked ? collections.filter((x) => x !== col) : [...collections, col],
+                            })
+                          }
+                          className="h-4 w-4 shrink-0 cursor-pointer accent-purple-600"
+                        />
+                        {col}
+                      </label>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -284,22 +282,35 @@ export const CatalogListView: React.FC = () => {
                 </div>
               </div>
 
-              {/* Colors Slider */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between pb-1.5">
-                  <label className="text-xs font-bold text-slate-700">Количество цветов</label>
-                  <span className="font-mono text-xs font-bold text-purple-700">от {minColors}</span>
+              {/* Colors: значения из справочника бэкенда */}
+              {colorCounts.length > 0 && (
+                <div className="space-y-2">
+                  <label className="block pb-1.5 text-xs font-bold text-slate-700">Количество цветов</label>
+                  <div className="grid grid-cols-2 gap-1">
+                    {colorCounts.map((c) => {
+                      const checked = colors.includes(c);
+                      return (
+                        <label
+                          key={c}
+                          className={`flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs transition-colors hover:bg-slate-50 ${
+                            checked ? 'font-bold text-purple-700' : 'text-slate-600 hover:text-slate-900'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() =>
+                              setFilters({ colors: checked ? colors.filter((x) => x !== c) : [...colors, c] })
+                            }
+                            className="h-4 w-4 cursor-pointer accent-purple-600"
+                          />
+                          {c}
+                        </label>
+                      );
+                    })}
+                  </div>
                 </div>
-                <input
-                  type="range"
-                  min="0"
-                  max={maxColors}
-                  step="4"
-                  value={minColors}
-                  onChange={(e) => setFilters({ minColors: Number(e.target.value) })}
-                  className="w-full cursor-pointer accent-purple-600"
-                />
-              </div>
+              )}
             </div>
           </aside>
 
