@@ -21,6 +21,8 @@ import {
   Layers,
   ChevronRight,
   Maximize2,
+  Minus,
+  Plus,
 } from 'lucide-react';
 import { WishlistGiftIcon } from './WishlistGiftIcon';
 import { CategoryProductSlider } from './CategoryProductSlider';
@@ -33,7 +35,8 @@ export const ProductPage: React.FC = () => {
     selectedProductModal,
     setActiveTab,
     addToCart,
-    setIsCartOpen,
+    cart,
+    updateCartQuantity,
     toggleFavorite,
     isFavorite,
     toggleWishlist,
@@ -49,7 +52,6 @@ export const ProductPage: React.FC = () => {
   const product = selectedProductModal;
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const [quantity, setQuantity] = useState(1);
   const [isZoomed, setIsZoomed] = useState(false);
 
   // Accordions open/close state
@@ -65,7 +67,6 @@ export const ProductPage: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (product) {
       setActiveImageIndex(0);
-      setQuantity(1);
     }
   }, [product?.id]);
 
@@ -143,10 +144,8 @@ export const ProductPage: React.FC = () => {
 
   const bonusEarned = Math.round(product.price * 0.1);
 
-  const handleAddToCart = () => {
-    addToCart(product, quantity);
-    setIsCartOpen(true);
-  };
+  // Сколько штук уже в корзине: после добавления кнопка превращается в степпер, управляющий корзиной напрямую.
+  const inCartQuantity = cart.find((i) => i.productId === product.id)?.quantity ?? 0;
 
   const handleCopyArticle = () => {
     navigator.clipboard.writeText(product.article);
@@ -431,31 +430,35 @@ export const ProductPage: React.FC = () => {
             {/* Purchase CTA Row */}
             <div className="space-y-3 pt-2">
               <div className="flex items-center gap-3">
-                {/* Quantity Stepper */}
-                <div className="flex items-center rounded-2xl border border-slate-200 bg-white p-1 shadow-xs">
-                  <button
-                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl font-bold text-slate-700 transition-colors hover:bg-slate-100"
-                  >
-                    -
-                  </button>
-                  <span className="w-10 text-center font-mono text-sm font-bold text-slate-900">{quantity}</span>
-                  <button
-                    onClick={() => setQuantity(Math.min(CART_MAX_QUANTITY, quantity + 1))}
-                    disabled={quantity >= CART_MAX_QUANTITY}
-                    className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl font-bold text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    +
-                  </button>
-                </div>
-
                 {/* Add to Cart Button */}
-                {product.inStock ? (
+                {product.inStock && inCartQuantity > 0 ? (
+                  <div className="flex h-13 flex-1 items-center justify-between rounded-full bg-purple-600 px-2 text-white">
+                    <button
+                      onClick={() => updateCartQuantity(product.id, -1)}
+                      className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-white/15"
+                      aria-label={inCartQuantity === 1 ? 'Удалить из корзины' : 'Уменьшить количество'}
+                    >
+                      <Minus className="h-5 w-5" strokeWidth={2.5} />
+                    </button>
+                    <div className="text-center leading-tight" aria-live="polite">
+                      <div className="text-base font-extrabold">{inCartQuantity}</div>
+                      <div className="text-xs font-medium">в корзине</div>
+                    </div>
+                    <button
+                      onClick={() => updateCartQuantity(product.id, 1)}
+                      disabled={inCartQuantity >= CART_MAX_QUANTITY}
+                      className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-40"
+                      aria-label="Увеличить количество"
+                    >
+                      <Plus className="h-5 w-5" strokeWidth={2.5} />
+                    </button>
+                  </div>
+                ) : product.inStock ? (
                   <button
-                    onClick={handleAddToCart}
-                    className="flex h-btn flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 text-sm font-extrabold tracking-wide text-white transition-all hover:bg-purple-700 active:scale-95"
+                    onClick={() => addToCart(product)}
+                    className="flex h-13 flex-1 cursor-pointer items-center justify-center rounded-full bg-purple-600 px-6 text-sm font-extrabold tracking-wide text-white transition-colors hover:bg-purple-700"
                   >
-                    <span>В корзину</span>
+                    В корзину
                   </button>
                 ) : (
                   <button

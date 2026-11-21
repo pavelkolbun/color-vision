@@ -4,11 +4,11 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Product } from '../types';
 import { ProductImage } from './ProductImage';
-import { Star, Heart, ShoppingBag, BellRing } from 'lucide-react';
+import { Star, Heart, BellRing } from 'lucide-react';
 import { formatPrice } from '../lib/format';
 
 export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
-  const { openProductPage, addToCart, toggleFavorite, isFavorite, toggleWaitlist, isWaitlisted } = useApp();
+  const { openProductPage, toggleFavorite, isFavorite, toggleWaitlist, isWaitlisted } = useApp();
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const favorite = isFavorite(product.id);
@@ -129,15 +129,7 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
             <span className="text-xs font-bold text-slate-500 sm:text-sm">Нет в наличии</span>
           )}
 
-          {product.inStock ? (
-            <button
-              onClick={() => addToCart(product)}
-              className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-purple-600 px-3 py-1.5 text-xs font-bold whitespace-nowrap text-white shadow-md shadow-purple-500/20 transition-all hover:bg-purple-700 active:scale-95 sm:px-3.5 sm:py-2"
-            >
-              <ShoppingBag className="h-3.5 w-3.5" />
-              <span>В корзину</span>
-            </button>
-          ) : (
+          {!product.inStock && (
             <button
               onClick={() => toggleWaitlist(product.id)}
               className={`flex cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold transition-all ${
