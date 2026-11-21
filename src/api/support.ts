@@ -1,5 +1,6 @@
 // Чат с поддержкой: /v1/users/me/support-chat. Realtime в API нет — новые сообщения забираются опросом.
 import { request } from './http';
+import { toAttachments, type Attachment } from '../lib/attachments';
 
 export const SUPPORT_MESSAGE_MAX_LENGTH = 2000;
 export const SUPPORT_MAX_ATTACHMENTS = 5;
@@ -27,11 +28,7 @@ interface SupportMessagesResponse {
   meta: { next_cursor: string | null };
 }
 
-export interface SupportAttachment {
-  url: string;
-  name: string;
-  isImage: boolean;
-}
+export type SupportAttachment = Attachment;
 
 /** Кто написал: user — текущий пользователь, bot — арт-бот, support — оператор. */
 export type SupportAuthor = 'user' | 'bot' | 'support';
@@ -61,31 +58,12 @@ function toAuthor(v: string): SupportAuthor {
   return 'support';
 }
 
-const IMAGE_EXT = /\.(jpe?g|png|gif|webp|heic|heif|avif|bmp)(\?|#|$)/i;
-
-function toAttachment(raw: unknown): SupportAttachment | null {
-  if (typeof raw === 'string') {
-    return {
-      url: raw,
-      name: decodeURIComponent(raw.split('/').pop()?.split('?')[0] || 'Файл'),
-      isImage: IMAGE_EXT.test(raw),
-    };
-  }
-  if (!raw || typeof raw !== 'object') return null;
-  const o = raw as Record<string, unknown>;
-  const url = [o.url, o.original_url, o.src, o.path].find((x) => typeof x === 'string') as string | undefined;
-  if (!url) return null;
-  const name = String(o.name ?? o.file_name ?? o.filename ?? url.split('/').pop() ?? 'Файл');
-  const mime = String(o.mime ?? o.mime_type ?? o.type ?? '');
-  return { url, name, isImage: mime.startsWith('image/') || IMAGE_EXT.test(name) || IMAGE_EXT.test(url) };
-}
-
 const toMessage = (r: SupportMessageResource): SupportMessage => ({
   id: String(r.id),
   author: toAuthor(r.author),
   name: r.name ?? '',
   body: r.body ?? '',
-  attachments: (r.attachments ?? []).map(toAttachment).filter(Boolean),
+  attachments: toAttachments(r.attachments),
   createdAt: r.created_at,
 });
 

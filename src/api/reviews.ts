@@ -1,5 +1,6 @@
 // Отзывы о товаре: /v1/products/{productId}/reviews (ТЗ 2.8).
 import { ApiError, request } from './http';
+import { toAttachments, type Attachment } from '../lib/attachments';
 
 /** Опубликованный отзыв (ReviewResource). rating по контракту — строка. */
 interface ReviewResource {
@@ -38,6 +39,7 @@ export interface ProductReview {
   authorName: string;
   rating: number;
   text: string;
+  photos: Attachment[];
   createdAt: string | null;
 }
 
@@ -48,6 +50,7 @@ export interface MyReview {
   /** Что сейчас видит пользователь в форме: черновик, если он есть, иначе текущая редакция. */
   rating: number;
   text: string;
+  photos: Attachment[];
   state: MyReviewState;
   /** Опубликована предыдущая редакция, а правка ждёт модерации (ТЗ 2.8). */
   hasPublishedVersion: boolean;
@@ -61,6 +64,10 @@ export interface ReviewsPage {
 }
 
 export const REVIEW_TEXT_MAX = 5000;
+/** maxItems из StoreReviewRequest.attachments. */
+export const REVIEW_PHOTOS_MAX = 6;
+/** Лимит размера в контракте не указан — ограничиваем на клиенте, чтобы не гонять заведомо тяжёлые файлы. */
+export const REVIEW_PHOTO_MAX_BYTES = 10 * 1024 * 1024;
 
 const toRating = (v: string | number | null | undefined) => {
   const n = Math.round(Number(v));
@@ -73,6 +80,7 @@ function toReview(r: ReviewResource): ProductReview {
     authorName: r.name?.trim() || 'Покупатель',
     rating: toRating(r.rating),
     text: r.text ?? '',
+    photos: toAttachments(r.attachments).filter((a) => a.isImage),
     createdAt: r.created_at,
   };
 }
@@ -93,6 +101,7 @@ function toMyReview(r: SubmittedReviewResource): MyReview {
     id: String(r.id),
     rating: toRating(hasDraft ? (r.draft_rating ?? r.rating) : r.rating),
     text: (hasDraft ? (r.draft_text ?? r.text) : r.text) ?? '',
+    photos: toAttachments(hasDraft ? (r.draft_attachments ?? r.attachments) : r.attachments).filter((a) => a.isImage),
     state: toState(r),
     hasPublishedVersion: r.published_at != null,
   };
@@ -127,29 +136,14 @@ export async function getMyReview(productId: string): Promise<MyReview | null> {
 export interface ReviewInput {
   rating: number;
   text: string;
+  photos: File[];
 }
 
-function toForm({ rating, text }: ReviewInput, method?: 'PATCH') {
+/** Отправить отзыв на модерацию. Имя бэкенд берёт из профиля. Изменить или удалить отзыв пользователь не может. */
+export async function createReview(productId: string, { rating, text, photos }: ReviewInput): Promise<MyReview> {
   const form = new FormData();
   form.append('rating', String(rating));
   form.append('text', text.trim());
-  // PHP не разбирает multipart в PATCH — Laravel принимает POST с _method (method spoofing).
-  if (method) form.append('_method', method);
-  return form;
-}
-
-/** Отправить отзыв на модерацию. Имя бэкенд берёт из профиля. */
-export async function createReview(productId: string, input: ReviewInput): Promise<MyReview> {
-  return unwrap(await request<Wrapped>(`v1/products/${productId}/reviews`, { method: 'POST', body: toForm(input) }));
-}
-
-/** Изменить свой отзыв — новая редакция снова уходит на модерацию. */
-export async function updateReview(productId: string, input: ReviewInput): Promise<MyReview> {
-  return unwrap(
-    await request<Wrapped>(`v1/products/${productId}/reviews/me`, { method: 'POST', body: toForm(input, 'PATCH') }),
-  );
-}
-
-export async function deleteReview(productId: string): Promise<void> {
-  await request(`v1/products/${productId}/reviews/me`, { method: 'DELETE' });
+  photos.slice(0, REVIEW_PHOTOS_MAX).forEach((f) => form.append('attachments[]', f));
+  return unwrap(await request<Wrapped>(`v1/products/${productId}/reviews`, { method: 'POST', body: form }));
 }

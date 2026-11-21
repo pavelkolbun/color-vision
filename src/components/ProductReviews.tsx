@@ -1,16 +1,16 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
-import { Loader2, MessageSquarePlus, Pencil, Star, Trash2 } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ImagePlus, Loader2, MessageSquarePlus, Star, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { ApiError } from '../api/http';
 import {
   createReview,
-  deleteReview,
   getMyReview,
   getProductReviews,
+  REVIEW_PHOTO_MAX_BYTES,
+  REVIEW_PHOTOS_MAX,
   REVIEW_TEXT_MAX,
-  updateReview,
   type MyReview,
   type ProductReview,
 } from '../api/reviews';
@@ -18,6 +18,7 @@ import { acceptReviewConsent } from '../api/users';
 import { formatLongDate } from '../lib/dateTime';
 import { LEGAL_PAGES } from '../lib/legalPages';
 import { LoadErrorBox, toLoadError, type LoadError } from './LoadErrorBox';
+import type { Attachment } from '../lib/attachments';
 import type { Product } from '../types';
 
 const Stars: React.FC<{ value: number; className?: string }> = ({ value, className = 'h-4 w-4' }) => (
@@ -27,6 +28,17 @@ const Stars: React.FC<{ value: number; className?: string }> = ({ value, classNa
     ))}
   </div>
 );
+
+const ReviewPhotos: React.FC<{ photos: Attachment[] }> = ({ photos }) =>
+  photos.length > 0 ? (
+    <div className="flex flex-wrap gap-2 pt-1">
+      {photos.map((p, i) => (
+        <a key={i} href={p.url} target="_blank" rel="noopener noreferrer" className="block">
+          <img src={p.url} alt={`Фото ${i + 1}`} className="h-20 w-20 rounded-xl object-cover" />
+        </a>
+      ))}
+    </div>
+  ) : null;
 
 const reviewDate = (iso: string | null) => (iso ? formatLongDate(new Date(iso)) : '');
 
@@ -55,7 +67,10 @@ export const ProductReviews: React.FC<{ product: Product }> = ({ product }) => {
   const [text, setText] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
-  const [deleting, setDeleting] = useState(false);
+  const [photos, setPhotos] = useState<File[]>([]);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const photoPreviews = useMemo(() => photos.map((f) => URL.createObjectURL(f)), [photos]);
+  useEffect(() => () => photoPreviews.forEach((u) => URL.revokeObjectURL(u)), [photoPreviews]);
   // Согласие хранится в профиле (review_publication_consent_accepted); без него бэкенд отклоняет отзыв.
   const hasConsent = !!currentUser?.consentReviews;
   const [consentChecked, setConsentChecked] = useState(false);
@@ -121,8 +136,9 @@ export const ProductReviews: React.FC<{ product: Product }> = ({ product }) => {
       setIsAuthModalOpen(true);
       return;
     }
-    setRating(myReview?.rating || 5);
-    setText(myReview?.text ?? '');
+    setRating(5);
+    setText('');
+    setPhotos([]);
     setFormError('');
     setConsentChecked(false);
     setIsModalOpen(true);
@@ -138,9 +154,7 @@ export const ProductReviews: React.FC<{ product: Product }> = ({ product }) => {
         await acceptReviewConsent();
         refreshUser();
       }
-      const input = { rating, text };
-      const saved = myReview ? await updateReview(productId, input) : await createReview(productId, input);
-      setMyReview(saved);
+      setMyReview(await createReview(productId, { rating, text, photos }));
       setIsModalOpen(false);
       showToast('Отзыв отправлен на модерацию и появится после проверки');
     } catch (err) {
@@ -150,20 +164,18 @@ export const ProductReviews: React.FC<{ product: Product }> = ({ product }) => {
     }
   };
 
-  const handleDelete = async () => {
-    if (!myReview || deleting) return;
-    setDeleting(true);
-    try {
-      await deleteReview(productId);
-      const wasPublished = myReview.hasPublishedVersion;
-      setMyReview(null);
-      showToast('Отзыв удалён', 'info');
-      if (wasPublished) loadFirstPage();
-    } catch (e) {
-      showToast(toLoadError(e).message, 'error');
-    } finally {
-      setDeleting(false);
-    }
+  const addPhotos = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const picked = Array.from(e.target.files ?? []);
+    e.target.value = '';
+    const images = picked.filter((f) => f.type.startsWith('image/'));
+    const fit = images.filter((f) => f.size <= REVIEW_PHOTO_MAX_BYTES);
+    const free = REVIEW_PHOTOS_MAX - photos.length;
+    if (images.length < picked.length) setFormError('Можно прикрепить только изображения');
+    else if (fit.length < images.length)
+      setFormError(`Фото больше ${REVIEW_PHOTO_MAX_BYTES / 1024 / 1024} МБ не прикреплены`);
+    else if (fit.length > free) setFormError(`Можно прикрепить не больше ${REVIEW_PHOTOS_MAX} фото`);
+    else setFormError('');
+    setPhotos((prev) => [...prev, ...fit].slice(0, REVIEW_PHOTOS_MAX));
   };
 
   const shownTotal = status === 'ready' ? total : product.reviewsCount;
@@ -178,7 +190,7 @@ export const ProductReviews: React.FC<{ product: Product }> = ({ product }) => {
           <p className="text-xs text-slate-500">Только реальные впечатления тех, кто собрал эту картину</p>
         </div>
 
-        {/* Один активный отзыв на товар (ТЗ 2.8): если он есть — правим его, а не создаём новый. */}
+        {/* Один активный отзыв на товар (ТЗ 2.8); изменить или удалить отправленный нельзя. */}
         {!myReview && (
           <button
             onClick={openForm}
@@ -216,33 +228,10 @@ export const ProductReviews: React.FC<{ product: Product }> = ({ product }) => {
             <Stars value={myReview.rating} className="h-3.5 w-3.5" />
           </div>
           <p className="text-xs leading-relaxed whitespace-pre-line text-slate-700">{myReview.text}</p>
-          {myReview.state === 'moderation' && myReview.hasPublishedVersion && (
-            <p className="text-[11px] text-slate-500">
-              Пока изменения на проверке, покупателям видна предыдущая одобренная версия.
-            </p>
-          )}
+          <ReviewPhotos photos={myReview.photos} />
           {myReview.state === 'rejected' && (
-            <p className="text-[11px] text-slate-500">
-              Отзыв не прошёл модерацию. Его можно исправить и отправить снова.
-            </p>
+            <p className="text-[11px] text-slate-500">Отзыв не прошёл модерацию и не будет опубликован.</p>
           )}
-          <div className="flex gap-2">
-            <button
-              onClick={openForm}
-              className="flex h-btn cursor-pointer items-center gap-1.5 rounded-xl border border-purple-200 bg-white px-4 text-xs font-bold text-purple-700 transition-colors hover:bg-purple-50"
-            >
-              <Pencil className="h-3.5 w-3.5" />
-              <span>Изменить</span>
-            </button>
-            <button
-              onClick={handleDelete}
-              disabled={deleting}
-              className="flex h-btn cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-600 transition-colors hover:bg-slate-50 disabled:opacity-60"
-            >
-              {deleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
-              <span>Удалить</span>
-            </button>
-          </div>
         </div>
       )}
 
@@ -292,6 +281,7 @@ export const ProductReviews: React.FC<{ product: Product }> = ({ product }) => {
                 <Stars value={rev.rating} className="h-3.5 w-3.5" />
               </div>
               <p className="pt-1 text-xs leading-relaxed whitespace-pre-line text-slate-700">{rev.text}</p>
+              <ReviewPhotos photos={rev.photos} />
             </div>
           ))}
 
@@ -316,9 +306,7 @@ export const ProductReviews: React.FC<{ product: Product }> = ({ product }) => {
         >
           <div className="my-auto w-full max-w-md space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-              <h3 className="text-base font-bold text-slate-900">
-                {myReview ? 'Изменить отзыв' : 'Оставить отзыв о картине'}
-              </h3>
+              <h3 className="text-base font-bold text-slate-900">Оставить отзыв о картине</h3>
               <button
                 onClick={() => setIsModalOpen(false)}
                 className="cursor-pointer text-slate-400 hover:text-slate-700"
@@ -362,6 +350,45 @@ export const ProductReviews: React.FC<{ product: Product }> = ({ product }) => {
                 <p className="mt-1 text-[10px] text-slate-400">Имя возьмём из вашего профиля.</p>
               </div>
 
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Фото <span className="font-normal text-slate-400">— до {REVIEW_PHOTOS_MAX}, необязательно</span>
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {photoPreviews.map((url, i) => (
+                    <div key={url} className="relative h-16 w-16">
+                      <img src={url} alt={`Фото ${i + 1}`} className="h-full w-full rounded-xl object-cover" />
+                      <button
+                        type="button"
+                        onClick={() => setPhotos((prev) => prev.filter((_, idx) => idx !== i))}
+                        aria-label="Убрать фото"
+                        className="absolute -top-1.5 -right-1.5 flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-slate-900 text-white hover:bg-slate-700"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ))}
+                  {photos.length < REVIEW_PHOTOS_MAX && (
+                    <button
+                      type="button"
+                      onClick={() => photoInputRef.current?.click()}
+                      aria-label="Добавить фото"
+                      className="flex h-16 w-16 cursor-pointer items-center justify-center rounded-xl border border-dashed border-slate-300 text-slate-400 transition-colors hover:border-purple-400 hover:text-purple-600"
+                    >
+                      <ImagePlus className="h-5 w-5" />
+                    </button>
+                  )}
+                </div>
+                <input
+                  ref={photoInputRef}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={addPhotos}
+                  className="hidden"
+                />
+              </div>
+
               {!hasConsent && (
                 <label className="flex cursor-pointer items-start gap-2 text-[11px] leading-snug text-slate-600">
                   <input
@@ -394,7 +421,7 @@ export const ProductReviews: React.FC<{ product: Product }> = ({ product }) => {
                 className="flex h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-purple-600 text-xs font-extrabold text-white transition-all hover:bg-purple-700 disabled:opacity-60"
               >
                 {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                <span>{myReview ? 'Отправить изменения' : 'Отправить отзыв'}</span>
+                <span>Отправить отзыв</span>
               </button>
             </form>
           </div>
