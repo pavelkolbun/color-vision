@@ -1,35 +1,59 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '../context/AppContext';
-import { X, ArrowRight } from 'lucide-react';
+import { STORIES } from '../data/stories';
+import { X, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export const StoryModal: React.FC = () => {
   const { activeStory, setActiveStory, setActiveTab } = useApp();
   const router = useRouter();
-  const [progress, setProgress] = useState(0);
 
+  const storyId = activeStory?.id;
+  // Прогресс привязан к id истории: при переключении сразу 0, без «хвоста» от предыдущей
+  const [timer, setTimer] = useState<{ id?: string; value: number }>({ value: 0 });
+  const progress = timer.id === storyId ? timer.value : 0;
+
+  // Таймер просмотра: заново для каждой истории
   useEffect(() => {
-    if (!activeStory) {
-      setProgress(0);
-      return;
-    }
+    if (!storyId) return;
 
-    setProgress(0);
     const interval = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setActiveStory(null);
-          return 100;
-        }
-        return prev + 2;
-      });
+      setTimer((prev) => ({ id: storyId, value: prev.id === storyId ? Math.min(prev.value + 2, 100) : 2 }));
     }, 100);
 
     return () => clearInterval(interval);
-  }, [activeStory, setActiveStory]);
+  }, [storyId]);
+
+  const index = STORIES.findIndex((s) => s.id === storyId);
+  const hasPrev = index > 0;
+
+  // Следующая история; после последней (или если история не из списка) — закрываем
+  const goNext = useCallback(() => {
+    setActiveStory((index >= 0 && STORIES[index + 1]) || null);
+  }, [index, setActiveStory]);
+
+  const goPrev = useCallback(() => {
+    if (index > 0) setActiveStory(STORIES[index - 1]);
+  }, [index, setActiveStory]);
+
+  // Таймер истёк — переходим дальше
+  useEffect(() => {
+    if (progress >= 100 && storyId) goNext();
+  }, [progress, storyId, goNext]);
+
+  // Стрелки клавиатуры и Esc
+  useEffect(() => {
+    if (!storyId) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') goNext();
+      else if (e.key === 'ArrowLeft') goPrev();
+      else if (e.key === 'Escape') setActiveStory(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [storyId, goNext, goPrev, setActiveStory]);
 
   if (!activeStory) return null;
 
@@ -45,6 +69,24 @@ export const StoryModal: React.FC = () => {
           <img src={activeStory.image} alt={activeStory.title} className="h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/60" />
         </div>
+
+        {/* Навигация по историям */}
+        {hasPrev && (
+          <button
+            onClick={goPrev}
+            aria-label="Предыдущая история"
+            className="absolute top-1/2 left-3 z-20 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-xs transition-colors hover:bg-black/70"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+        )}
+        <button
+          onClick={goNext}
+          aria-label={STORIES[index + 1] ? 'Следующая история' : 'Закрыть истории'}
+          className="absolute top-1/2 right-3 z-20 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-xs transition-colors hover:bg-black/70"
+        >
+          <ChevronRight className="h-5 w-5" />
+        </button>
 
         {/* Progress bar and header */}
         <div className="relative z-10 p-4">
