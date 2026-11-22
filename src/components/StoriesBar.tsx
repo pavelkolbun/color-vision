@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useApp } from '../context/AppContext';
+import { catalogPath } from '../lib/catalogFilters';
 import { Sparkles, Play, Gift, Award, Palette } from 'lucide-react';
 
 interface StoryItem {
@@ -13,6 +14,8 @@ interface StoryItem {
   text: string;
   actionText: string;
   actionTab: 'catalog' | 'mosaic_studio' | 'ar_live' | 'profile';
+  /** Точный URL перехода (например, каталог с фильтром); приоритетнее actionTab */
+  actionHref?: string;
 }
 
 const STORIES: StoryItem[] = [
@@ -55,6 +58,7 @@ const STORIES: StoryItem[] = [
     text: 'Максимальная детализация: 48 оттенков акриловых страз 5D с алмазной огранкой и подрамник из натуральной сибирской сосны.',
     actionText: 'В каталог 40×50',
     actionTab: 'catalog',
+    actionHref: catalogPath({ size: '40×50' }),
   },
   {
     id: 'story-5',

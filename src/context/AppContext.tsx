@@ -154,9 +154,10 @@ interface AppContextType {
     text: string;
     actionText?: string;
     actionTab?: AppTab;
+    actionHref?: string;
   } | null;
   setActiveStory: (
-    story: { id: string; title: string; image: string; text: string; actionText?: string; actionTab?: AppTab } | null,
+    story: { id: string; title: string; image: string; text: string; actionText?: string; actionTab?: AppTab; actionHref?: string } | null,
   ) => void;
 }
 
@@ -320,6 +321,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     text: string;
     actionText?: string;
     actionTab?: AppTab;
+    actionHref?: string;
   } | null>(null);
 
   // Toast helper

@@ -1,11 +1,13 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useApp } from '../context/AppContext';
 import { X, ArrowRight } from 'lucide-react';
 
 export const StoryModal: React.FC = () => {
   const { activeStory, setActiveStory, setActiveTab } = useApp();
+  const router = useRouter();
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
@@ -77,7 +79,9 @@ export const StoryModal: React.FC = () => {
 
           <button
             onClick={() => {
-              if (activeStory.actionTab) {
+              if (activeStory.actionHref) {
+                router.push(activeStory.actionHref);
+              } else if (activeStory.actionTab) {
                 setActiveTab(activeStory.actionTab);
               }
               setActiveStory(null);
