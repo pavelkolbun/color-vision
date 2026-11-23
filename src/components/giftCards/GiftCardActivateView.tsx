@@ -90,11 +90,11 @@ export const GiftCardActivateView: React.FC = () => {
               <span className="font-bold text-purple-700">{formatPrice(result.card.balance)}</span>. Оплатить ими можно
               при оформлении заказа.
             </p>
-            {(result.card.message || result.card.senderName) && (
+            {(result.card.recipientName || result.card.message || result.card.senderName) && (
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left text-sm text-slate-700">
-                {result.card.recipientName && <p className="font-bold">{result.card.recipientName},</p>}
-                {result.card.message && <p className="whitespace-pre-line">{result.card.message}</p>}
-                {result.card.senderName && <p className="mt-2 text-right text-slate-500">— {result.card.senderName}</p>}
+                {result.card.recipientName && <p className="text-center font-bold">{result.card.recipientName},</p>}
+                {result.card.message && <p className="text-center whitespace-pre-line">{result.card.message}</p>}
+                {result.card.senderName && <p className="mt-2 text-right text-slate-500">{result.card.senderName}</p>}
               </div>
             )}
           </div>

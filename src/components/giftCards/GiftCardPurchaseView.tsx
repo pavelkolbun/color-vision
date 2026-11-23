@@ -119,6 +119,8 @@ export const GiftCardPurchaseView: React.FC = () => {
     }
   };
 
+  const hasGreeting = Boolean(recipientName || greetingMessage || senderName);
+
   const handleGreetingSave = (g: GiftGreeting) => {
     setRecipientName(g.recipientName);
     setGreetingMessage(g.greetingMessage);
@@ -335,10 +337,11 @@ export const GiftCardPurchaseView: React.FC = () => {
 
         {/* Greeting */}
         <div className="space-y-2">
-          {(greetingMessage || senderName) && (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
-              {greetingMessage && <p className="whitespace-pre-line">{greetingMessage}</p>}
-              {senderName && <p className="mt-1 text-right text-slate-500">— {senderName}</p>}
+          {hasGreeting && (
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+              {recipientName && <p className="text-center font-bold">{recipientName},</p>}
+              {greetingMessage && <p className="text-center whitespace-pre-line">{greetingMessage}</p>}
+              {senderName && <p className="mt-1 text-right text-slate-500">{senderName}</p>}
             </div>
           )}
           <button
@@ -346,8 +349,8 @@ export const GiftCardPurchaseView: React.FC = () => {
             onClick={() => setIsGreetingOpen(true)}
             className="flex h-btn cursor-pointer items-center gap-2 rounded-btn bg-accent px-6 text-xs font-extrabold tracking-wide text-white shadow-xl shadow-accent/25 transition-all hover:brightness-95 sm:text-sm"
           >
-            {greetingMessage || senderName ? <Pencil className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-            <span>{greetingMessage || senderName ? 'Изменить поздравление' : 'Добавить поздравление'}</span>
+            {hasGreeting ? <Pencil className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+            <span>{hasGreeting ? 'Изменить поздравление' : 'Добавить поздравление'}</span>
           </button>
         </div>
 
