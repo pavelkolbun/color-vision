@@ -17,7 +17,6 @@ import { fromLocalInputs, formatLongDate, nextTimeSlot, toDateInputValue } from 
 import { DatePicker } from '../DatePicker';
 import { TimeSelect } from '../TimeSelect';
 
-const TIME_STEP = 15;
 import { PhoneInput, EMPTY_PHONE, toApiPhone } from '../PhoneInput';
 import { GiftGreetingModal, type GiftGreeting } from '../GiftGreetingModal';
 import { formatPrice } from '../../lib/format';
@@ -133,7 +132,7 @@ export const GiftCardPurchaseView: React.FC = () => {
   const schedule = (() => {
     if (sendMode !== 'scheduled') return null;
     const now = new Date();
-    const todayMinTime = nextTimeSlot(now, TIME_STEP);
+    const todayMinTime = nextTimeSlot(now, 1, 1);
     const todayValue = toDateInputValue(now);
     const minDate = todayMinTime ? now : new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
     return { todayValue, todayMinTime: todayMinTime ?? undefined, minDate };
@@ -313,21 +312,11 @@ export const GiftCardPurchaseView: React.FC = () => {
             </p>
           ) : (
             <div className="grid grid-cols-2 gap-3">
-              <DatePicker
-                value={sendDate}
-                onChange={(d) => {
-                  setSendDate(d);
-                  const min = d === schedule.todayValue ? schedule.todayMinTime : undefined;
-                  if (min && sendTime && sendTime < min) setSendTime('');
-                }}
-                min={schedule.minDate}
-                aria-label="Дата отправки"
-              />
+              <DatePicker value={sendDate} onChange={setSendDate} min={schedule.minDate} aria-label="Дата отправки" />
               <TimeSelect
                 value={sendTime}
                 onChange={setSendTime}
                 min={sendDate === schedule.todayValue ? schedule.todayMinTime : undefined}
-                stepMinutes={TIME_STEP}
                 required
                 aria-label="Время отправки"
               />
