@@ -61,7 +61,7 @@ export const STORIES: StoryItem[] = [
     id: 'story-5',
     title: 'Новые палитры',
     badge: 'STYLE',
-    image: 'https://images.unsplash.com/photo-1549887534-1541e9326642?w=600&q=80',
+    image: '/assets/stories/04.webp',
     icon: <Palette className="h-4 w-4 text-emerald-500" />,
     text: 'Попробуйте новые стили генерации: глубокий «Океан», теплый «Винтаж», насыщенный «Мультиколор» и классический «ЧБ».',
     actionText: 'Примерить стили',

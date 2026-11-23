@@ -131,7 +131,7 @@ export const GiftCardPurchaseView: React.FC = () => {
   const schedule = (() => {
     if (sendMode !== 'scheduled') return null;
     const now = new Date();
-    const todayMinTime = nextTimeSlot(now, TIME_STEP, TIME_STEP);
+    const todayMinTime = nextTimeSlot(now, TIME_STEP);
     const todayValue = toDateInputValue(now);
     const minDate = todayMinTime ? now : new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
     return { todayValue, todayMinTime: todayMinTime ?? undefined, minDate };
