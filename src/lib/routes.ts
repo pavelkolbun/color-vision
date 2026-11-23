@@ -35,6 +35,11 @@ export function checkoutResultPath(paymentId?: string) {
 export const GIFT_CARDS_BUY_PATH = '/gift-cards/buy';
 export const GIFT_CARDS_ACTIVATE_PATH = '/gift-cards/activate';
 
+/** Чужой вишлист по ссылке общего доступа. Вкладкой не является (pathToTab → home). */
+export function sharedWishlistPath(token: string) {
+  return `/wishlist/${encodeURIComponent(token)}`;
+}
+
 export function newsPath(newsId: string | number) {
   return `/news/${encodeURIComponent(String(newsId))}`;
 }

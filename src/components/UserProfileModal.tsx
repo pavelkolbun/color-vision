@@ -4,7 +4,13 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import Link from 'next/link';
 import { LEGAL_PAGES } from '../lib/legalPages';
-import { pathToProfileSection, productPath, profileSectionPath, type ProfileSection } from '../lib/routes';
+import {
+  pathToProfileSection,
+  productPath,
+  profileSectionPath,
+  sharedWishlistPath,
+  type ProfileSection,
+} from '../lib/routes';
 import { usePathname, useRouter } from 'next/navigation';
 import { formatLongDate } from '../lib/dateTime';
 import { useMyOrders } from '../hooks/useMyOrders';
@@ -18,7 +24,7 @@ import { ChangePhoneDialog } from './profile/ChangePhoneDialog';
 import { PayOrderButton } from './checkout/PayOrderButton';
 import { useProductList } from '../hooks/useProductList';
 import { getFavorites } from '../api/favorites';
-import { getWishlist } from '../api/wishlist';
+import { getWishlist, shareWishlist } from '../api/wishlist';
 import { getWaitlist } from '../api/waitlist';
 import {
   Heart,
@@ -31,7 +37,6 @@ import {
   Settings,
   X,
   LogOut,
-  Lock,
   Loader2,
   ImageOff,
   House,
@@ -40,6 +45,7 @@ import {
 } from 'lucide-react';
 import { SupportSection } from './profile/SupportSection';
 import { AppIcon } from './AppIcon';
+import { LoginPrompt } from './LoginPrompt';
 import { ContactsSection } from './profile/ContactsSection';
 import { DiamondIcon } from './DiamondIcon';
 import { CoinIcon } from './CoinIcon';
@@ -80,7 +86,6 @@ export const UserProfileModal: React.FC = () => {
   const {
     currentUser,
     isLoggedIn,
-    setIsAuthModalOpen,
     refreshUser,
     saveProfile,
     updateNotificationSettings,
@@ -124,6 +129,21 @@ export const UserProfileModal: React.FC = () => {
 
   // Share Wishlist modal
   const [isShareWishlistOpen, setIsShareWishlistOpen] = useState(false);
+  // Ссылка строится из токена бэкенда на текущем origin: url из ответа указывает на адрес, которого у сайта может не быть.
+  const [shareLink, setShareLink] = useState<{ status: 'loading' | 'ready' | 'error'; url?: string; error?: string }>({
+    status: 'loading',
+  });
+
+  const openShareWishlist = () => {
+    setIsShareWishlistOpen(true);
+    if (shareLink.status === 'ready') return;
+    setShareLink({ status: 'loading' });
+    shareWishlist()
+      .then((token) => setShareLink({ status: 'ready', url: window.location.origin + sharedWishlistPath(token) }))
+      .catch((e) =>
+        setShareLink({ status: 'error', error: e instanceof Error ? e.message : 'Не удалось получить ссылку' }),
+      );
+  };
 
   // Вкладки грузят полные данные своего списка при открытии; состав (и мгновенное удаление) — из контекста.
   // Хуки — до раннего return для гостя: их число не должно меняться между рендерами.
@@ -133,23 +153,7 @@ export const UserProfileModal: React.FC = () => {
   const waitlistData = useProductList(getWaitlist, authed && activeProfileTab === 'waitlist');
 
   if (!isLoggedIn || !currentUser) {
-    return (
-      <div className="mx-auto flex max-w-md flex-col items-center px-4 py-20 text-center">
-        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-100 text-purple-700">
-          <Lock className="h-6 w-6" />
-        </div>
-        <h1 className="font-display text-lg font-bold text-slate-900">Войдите в аккаунт</h1>
-        <p className="mt-2 text-sm text-slate-500">
-          Профиль, заказы, избранное и вишлист доступны после входа по номеру телефона.
-        </p>
-        <button
-          onClick={() => setIsAuthModalOpen(true)}
-          className="mt-6 h-btn cursor-pointer rounded-2xl bg-purple-600 px-6 text-sm font-bold text-white shadow-lg shadow-purple-500/25 transition-colors hover:bg-purple-700"
-        >
-          Войти или зарегистрироваться
-        </button>
-      </div>
-    );
+    return <LoginPrompt description="Профиль, заказы, избранное и вишлист доступны после входа по номеру телефона." />;
   }
 
   const handleSaveProfile = async (e: React.FormEvent) => {
@@ -161,9 +165,11 @@ export const UserProfileModal: React.FC = () => {
   };
 
   const handleCopyWishlistLink = () => {
-    const link = `https://colorvisionoflife.com/wishlist/${currentUser.id}`;
-    navigator.clipboard.writeText(link);
-    showToast('Ссылка на вишлист скопирована в буфер обмена!');
+    if (!shareLink.url) return;
+    navigator.clipboard
+      .writeText(shareLink.url)
+      .then(() => showToast('Ссылка на вишлист скопирована в буфер обмена!'))
+      .catch(() => showToast('Не удалось скопировать ссылку', 'info'));
   };
 
   const favoriteProducts = favoritesData.items.filter((p) => favorites.includes(p.id));
@@ -394,7 +400,7 @@ export const UserProfileModal: React.FC = () => {
 
               <div className="flex gap-2">
                 <button
-                  onClick={() => setIsShareWishlistOpen(true)}
+                  onClick={openShareWishlist}
                   className="flex h-btn flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-purple-600 px-3 text-xs font-bold text-white shadow-xs transition-colors hover:bg-purple-700"
                 >
                   <Share2 className="h-3.5 w-3.5" />
@@ -627,7 +633,7 @@ export const UserProfileModal: React.FC = () => {
               <p className="text-xs text-slate-500">Сформируйте список подарков и отправьте ссылку друзьям</p>
             </div>
             <button
-              onClick={() => setIsShareWishlistOpen(true)}
+              onClick={openShareWishlist}
               className="flex h-btn cursor-pointer items-center gap-1.5 rounded-xl bg-purple-600 px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-purple-700"
             >
               <Share2 className="h-4 w-4" />
@@ -884,20 +890,34 @@ export const UserProfileModal: React.FC = () => {
             </div>
 
             <p className="text-xs leading-relaxed text-slate-600">
-              Любой человек с этой ссылкой сможет увидеть желаемые вами наборы алмазной мозаики и оформить подарок:
+              Любой, у кого есть эта ссылка, после входа в аккаунт увидит желаемые вами наборы алмазной мозаики и сможет
+              оформить подарок:
             </p>
 
-            <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-              <span className="max-w-[240px] truncate font-mono text-slate-700">
-                https://colorvisionoflife.com/wishlist/{currentUser.id}
-              </span>
-              <button
-                onClick={handleCopyWishlistLink}
-                className="cursor-pointer rounded-lg bg-purple-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-purple-700"
-              >
-                Копировать
-              </button>
-            </div>
+            {shareLink.status === 'loading' && (
+              <div className="flex justify-center rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <Loader2 className="h-5 w-5 animate-spin text-purple-600" />
+              </div>
+            )}
+            {shareLink.status === 'error' && (
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+                <span>{shareLink.error}</span>
+                <button onClick={openShareWishlist} className="shrink-0 cursor-pointer font-bold hover:underline">
+                  Повторить
+                </button>
+              </div>
+            )}
+            {shareLink.status === 'ready' && (
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+                <span className="min-w-0 truncate font-mono text-slate-700">{shareLink.url}</span>
+                <button
+                  onClick={handleCopyWishlistLink}
+                  className="shrink-0 cursor-pointer rounded-lg bg-purple-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-purple-700"
+                >
+                  Копировать
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

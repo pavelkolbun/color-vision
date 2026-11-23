@@ -15,8 +15,9 @@ import { formatPrice } from '../../lib/format';
 export const ProfileProductCard: React.FC<{
   product: Product;
   onOpen: () => void;
-  onRemove: () => void;
-  removeLabel: string;
+  /** Без onRemove кнопки удаления нет (чужой вишлист). */
+  onRemove?: () => void;
+  removeLabel?: string;
   onAddToCart?: () => void;
   waitlist?: { active: boolean; onToggle: () => void };
   /** 'favorite' — кнопка удаления в виде активного сердечка (вкладка «Избранное»), иначе — корзина. */
@@ -45,7 +46,7 @@ export const ProfileProductCard: React.FC<{
             </div>
           )}
         </button>
-        {removeIcon === 'favorite' ? (
+        {!onRemove ? null : removeIcon === 'favorite' ? (
           <button
             onClick={onRemove}
             className="absolute top-2 right-2 cursor-pointer p-2 text-purple-600 transition-colors hover:text-purple-700 active:scale-90"
