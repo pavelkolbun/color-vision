@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 @AGENTS.md
 
-Веб-приложение Color Vision of Life (магазин алмазной мозаики): Next.js 16 App Router, React 19, Tailwind v4, TypeScript (`strict: false`). Проект растёт в продакшн-веб: со временем моки заменяются реальным API.
+Веб-приложение Color Vision of Life (магазин алмазной мозаики): Next.js 16 App Router, React 19, Tailwind v4, TypeScript (`strict: false`). Проект растёт в продакшн-веб; данные приходят с реального API.
 
 ## Команды
 
@@ -17,10 +17,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - Всё состояние и бизнес-логика — в `src/context/AppContext.tsx` (клиентский провайдер в `src/app/layout.tsx`). Шапка, футер, нижняя навигация и модалки живут в layout, страницы в `src/app/**/page.tsx` только монтируют компонент раздела.
 - URL — источник истины для навигации. `activeTab`, `selectedProductModal` вычисляются из `pathname`; `setActiveTab`/`openProductPage` делают `router.push`. Соответствие разделов и путей — только в `src/lib/routes.ts`; новый раздел = запись там + `page.tsx`.
-- Данные — моки из `src/data/mockData.ts`, сохраняются в `localStorage` (ключи `cvl_*`) через `usePersistentState`. Никогда не читать `localStorage`/`window` при рендере или в инициализаторе `useState` — это ломает SSR и гидрацию; только в эффектах и обработчиках.
+- Данные — с бэкенда через `src/api`; локальное клиентское состояние сохраняется в `localStorage` (ключи `cvl_*`) через `usePersistentState`. Никогда не читать `localStorage`/`window` при рендере или в инициализаторе `useState` — это ломает SSR и гидрацию; только в эффектах и обработчиках.
 - Компоненты с хуками/контекстом помечены `'use client'`. Метаданные страниц (`metadata`, `generateMetadata`) — в серверных `page.tsx`. `params` в Next 16 — Promise.
-- Раскладка `src/`: `api/` — запросы к бэкенду (пока моки с той же сигнатурой, что у будущего запроса), по файлу на домен; `lib/` — константы, справочники и чистые функции без побочных эффектов; `data/mockData.ts` — начальные мок-данные для состояния.
-- При замене моков на API держать запросы в `src/api`, не в компонентах UI. Контракт бэкенда — OpenAPI в `doc/api.json` (папка в .gitignore, есть только локально).
+- Раскладка `src/`: `api/` — запросы к бэкенду, по файлу на домен; `lib/` — константы, справочники и чистые функции без побочных эффектов.
+- Запросы держать в `src/api`, не в компонентах UI. Контракт бэкенда — OpenAPI в `doc/api.json` (папка в .gitignore, есть только локально).
 
 ## Стили
 
