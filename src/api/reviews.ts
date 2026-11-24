@@ -64,8 +64,8 @@ export interface ReviewsPage {
 }
 
 export const REVIEW_TEXT_MAX = 5000;
-/** maxItems из StoreReviewRequest.attachments. */
-export const REVIEW_PHOTOS_MAX = 6;
+/** Лимит продукта; бэкенд (StoreReviewRequest.attachments.maxItems) допускает до 6. */
+export const REVIEW_PHOTOS_MAX = 5;
 /** Лимит размера в контракте не указан — ограничиваем на клиенте, чтобы не гонять заведомо тяжёлые файлы. */
 export const REVIEW_PHOTO_MAX_BYTES = 10 * 1024 * 1024;
 
