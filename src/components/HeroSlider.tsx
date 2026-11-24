@@ -60,7 +60,7 @@ const HERO_SLIDES: HeroSlide[] = [
     badge: 'КЛУБ ПРИВИЛЕГИЙ',
     badgeColor: 'bg-fuchsia-600 text-white shadow-md shadow-fuchsia-500/30',
     title: 'Программа лояльности «Алмазики»',
-    highlightText: '500 бонусов при регистрации',
+    highlightText: 'Бонусы за каждую покупку',
     description:
       'Кэшбэк до 10% с каждой покупки. Оплачивайте баллами до 30% стоимости картин и делитесь промокодом с друзьями.',
     image: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=1600&q=80',

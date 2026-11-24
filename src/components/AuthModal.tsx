@@ -111,6 +111,7 @@ export const AuthModal: React.FC = () => {
     if (!firstName.trim()) return setDetailsError('Укажите ваше имя');
     if (!lastName.trim()) return setDetailsError('Укажите вашу фамилию');
     if (!birthDate.trim()) return setDetailsError('Укажите дату рождения');
+    if (!email.trim()) return setDetailsError('Укажите email');
 
     setIsSubmitting(true);
     setDetailsError(null);
@@ -122,15 +123,11 @@ export const AuthModal: React.FC = () => {
       });
       // В CompleteRegistrationRequest email нет — сохраняем его отдельным PATCH /v1/users/me.
       // Регистрация к этому моменту уже прошла, поэтому ошибка email её не откатывает.
-      if (email.trim()) {
-        try {
-          loginUser(await updateProfile({ email }));
-        } catch (err) {
-          loginUser(await getMe());
-          showToast(errorText(err, 'email', 'Не удалось сохранить email — укажите его в профиле'), 'error');
-        }
-      } else {
+      try {
+        loginUser(await updateProfile({ email: email.trim() }));
+      } catch (err) {
         loginUser(await getMe());
+        showToast(errorText(err, 'email', 'Не удалось сохранить email — укажите его в профиле'), 'error');
       }
       confetti({ particleCount: 60, spread: 70, origin: { y: 0.5 } });
       handleClose();
@@ -251,7 +248,7 @@ export const AuthModal: React.FC = () => {
                         rel="noopener noreferrer"
                         className="font-semibold text-purple-600 underline"
                       >
-                         рекламных и маркетинговых сообщений
+                        рекламных и маркетинговых сообщений
                       </a>
                     </span>
                   </label>
@@ -441,13 +438,16 @@ export const AuthModal: React.FC = () => {
                   </span>
                 </div>
 
-                {/* Email (optional) */}
+                {/* Email (Mandatory) */}
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">Email</label>
+                  <label className="mb-1 block text-xs font-bold text-slate-700">
+                    Email <span className="text-rose-500">*</span>
+                  </label>
                   <div className="relative">
                     <Mail className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-slate-400" />
                     <input
                       type="email"
+                      required
                       maxLength={255}
                       autoComplete="email"
                       value={email}
@@ -459,9 +459,6 @@ export const AuthModal: React.FC = () => {
                       className="h-input w-full rounded-xl border border-input-border bg-white pr-4 pl-10 input-text text-slate-900 outline-none focus:border-purple-600"
                     />
                   </div>
-                  <span className="mt-1 block text-[11px] text-slate-500">
-                    Необязательно — для чеков и инструкций к мозаике
-                  </span>
                 </div>
 
                 {detailsError && (
@@ -473,11 +470,11 @@ export const AuthModal: React.FC = () => {
 
                 <button
                   type="submit"
-                  disabled={!firstName.trim() || !lastName.trim() || !birthDate.trim() || isSubmitting}
+                  disabled={!firstName.trim() || !lastName.trim() || !birthDate.trim() || !email.trim() || isSubmitting}
                   className="mt-2 flex h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400"
                 >
                   <Sparkles className="h-4 w-4 text-amber-300" />
-                  <span>Завершить регистрацию (+500 бонусов)</span>
+                  <span>Завершить регистрацию</span>
                 </button>
               </form>
             )}
