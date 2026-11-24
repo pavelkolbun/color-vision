@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import confetti from 'canvas-confetti';
-import { X, Phone, ArrowRight, AlertCircle, CheckCircle2, Lock, Gift, ArrowLeft, Sparkles, Mail } from 'lucide-react';
+import { X, Phone, ArrowRight, AlertCircle, CheckCircle2, Lock, Gift, ArrowLeft, Mail } from 'lucide-react';
 
 import { ApiError } from '../api/http';
 import { sendOtp, verifyOtp, completeRegistration } from '../api/auth';
@@ -473,7 +473,6 @@ export const AuthModal: React.FC = () => {
                   disabled={!firstName.trim() || !lastName.trim() || !birthDate.trim() || !email.trim() || isSubmitting}
                   className="mt-2 flex h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400"
                 >
-                  <Sparkles className="h-4 w-4 text-amber-300" />
                   <span>Завершить регистрацию</span>
                 </button>
               </form>
