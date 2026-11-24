@@ -14,7 +14,7 @@ import {
   type NotificationSettings,
 } from '../api/users';
 import { getAllProducts, getProduct } from '../api/catalog';
-import { CART_MAX_QUANTITY, getCartItems, removeCartItem, setCartQuantities } from '../api/cart';
+import { getCartItems, removeCartItem, setCartQuantities } from '../api/cart';
 import { addToWaitlist, getWaitlist, removeFromWaitlist } from '../api/waitlist';
 import { addFavorite, getFavorites, removeFavorite } from '../api/favorites';
 import { addToWishlist, getWishlist, removeFromWishlist } from '../api/wishlist';
@@ -377,8 +377,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const syncSeq = useRef(0);
   // Загрузка серверной корзины; если есть гостевая — сначала сливаем её одним PATCH.
-  // Правило слияния: количества складываются (с ограничением 10), так не теряется то,
-  // что пользователь положил с другого устройства.
+  // Правило слияния: количества складываются, так не теряется то, что пользователь положил
+  // с другого устройства. Остаток склада сервер применяет сам (урезает количество).
   const syncCart = async () => {
     const seq = ++syncSeq.current;
     setCartStatus('loading');
@@ -388,19 +388,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const guest = normalizeGuestCart(guestCartRef.current);
       if (guest.length) {
         const onServer = new Map(items.map((i) => [i.productId, i.quantity]));
-        const merged = guest.map((g) => {
-          const total = (onServer.get(g.productId) ?? 0) + g.quantity;
-          return {
-            productId: g.productId,
-            quantity: Math.min(CART_MAX_QUANTITY, total),
-            capped: total > CART_MAX_QUANTITY,
-          };
-        });
+        const merged = guest.map((g) => ({
+          productId: g.productId,
+          quantity: (onServer.get(g.productId) ?? 0) + g.quantity,
+        }));
         await setCartQuantities(merged);
         setGuestCart([]);
         items = await getCartItems();
-        if (merged.some((m) => m.capped)) {
-          showToast(`Количество некоторых товаров ограничено ${CART_MAX_QUANTITY} шт.`, 'info');
+        const actual = new Map(items.map((i) => [i.productId, i.quantity]));
+        if (merged.some((m) => (actual.get(m.productId) ?? 0) < m.quantity)) {
+          showToast('Количество некоторых товаров ограничено остатком на складе', 'info');
         }
       }
       if (seq !== syncSeq.current) return;
@@ -442,7 +439,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return next;
     });
   const isQuantityPending = (productId: string) => !!pendingIncrease[productId];
-  const getMaxQuantity = (productId: string) => Math.min(CART_MAX_QUANTITY, stockLimits[productId] ?? Infinity);
+  const getMaxQuantity = (productId: string) => stockLimits[productId] ?? Infinity;
 
   const failCartSync = (e: unknown) => {
     // 422 (например, на складе меньше, чем запрошено): у Laravel message — сводка с «(and N more errors)»,
@@ -500,12 +497,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const limitToast = (productId: string, name: string) => {
     const max = getMaxQuantity(productId);
-    showToast(
-      max < CART_MAX_QUANTITY
-        ? `«${name}»: на складе доступно только ${max} шт.`
-        : `Можно добавить не больше ${CART_MAX_QUANTITY} шт. одного товара`,
-      'info',
-    );
+    showToast(max > 0 ? `«${name}»: на складе доступно только ${max} шт.` : `«${name}» закончился на складе`, 'info');
   };
 
   const addToCart = (product: Product, qty: number = 1) => {

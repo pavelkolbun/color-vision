@@ -4,9 +4,6 @@ import type { CartItem } from '../types';
 import { flag, num } from '../lib/apiValues';
 import { request } from './http';
 
-/** Лимит количества одной позиции (UpdateCartItemRequest: 1..10). */
-export const CART_MAX_QUANTITY = 10;
-
 interface CartItemResource {
   id: number | string;
   product: {
