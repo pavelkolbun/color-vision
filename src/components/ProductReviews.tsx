@@ -67,6 +67,7 @@ export const ProductReviews: React.FC<{ product: Product }> = ({ product }) => {
   const [text, setText] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
+  const [textError, setTextError] = useState('');
   const [photos, setPhotos] = useState<File[]>([]);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const photoPreviews = useMemo(() => photos.map((f) => URL.createObjectURL(f)), [photos]);
@@ -140,13 +141,18 @@ export const ProductReviews: React.FC<{ product: Product }> = ({ product }) => {
     setText('');
     setPhotos([]);
     setFormError('');
+    setTextError('');
     setConsentChecked(false);
     setIsModalOpen(true);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!text.trim() || submitting || (!hasConsent && !consentChecked)) return;
+    if (submitting || (!hasConsent && !consentChecked)) return;
+    if (!text.trim()) {
+      setTextError('Поле «Текст отзыва» обязательно для заполнения');
+      return;
+    }
     setSubmitting(true);
     setFormError('');
     try {
@@ -337,16 +343,29 @@ export const ProductReviews: React.FC<{ product: Product }> = ({ product }) => {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Текст отзыва</label>
+                <label htmlFor="review-text" className="mb-1 block text-xs font-semibold text-slate-700">
+                  Текст отзыва <span className="text-rose-600">*</span>
+                </label>
                 <textarea
-                  required
+                  id="review-text"
+                  aria-required
+                  aria-invalid={!!textError}
+                  aria-describedby={textError ? 'review-text-error' : undefined}
                   rows={4}
                   maxLength={REVIEW_TEXT_MAX}
                   value={text}
-                  onChange={(e) => setText(e.target.value)}
+                  onChange={(e) => {
+                    setText(e.target.value);
+                    if (textError) setTextError('');
+                  }}
                   placeholder="Поделитесь впечатлениями о качестве кристаллов, клеевого слоя и результате сборки..."
-                  className="w-full resize-none rounded-xl border border-input-border bg-white p-3 input-text text-slate-900 outline-none focus:border-purple-600"
+                  className="w-full resize-none rounded-xl border border-input-border bg-white p-3 input-text text-slate-900 outline-none focus:border-purple-600 aria-invalid:border-rose-500"
                 />
+                {textError && (
+                  <p id="review-text-error" className="mt-1 text-xs text-rose-600">
+                    {textError}
+                  </p>
+                )}
                 <p className="mt-1 text-[10px] text-slate-400">Имя возьмём из вашего профиля.</p>
               </div>
 
@@ -417,7 +436,7 @@ export const ProductReviews: React.FC<{ product: Product }> = ({ product }) => {
 
               <button
                 type="submit"
-                disabled={submitting || !text.trim() || (!hasConsent && !consentChecked)}
+                disabled={submitting || (!hasConsent && !consentChecked)}
                 className="flex h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-purple-600 text-xs font-extrabold text-white transition-all hover:bg-purple-700 disabled:opacity-60"
               >
                 {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
