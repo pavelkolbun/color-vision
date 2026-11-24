@@ -5,16 +5,17 @@ import { useApp } from '../context/AppContext';
 import confetti from 'canvas-confetti';
 import { X, Phone, ArrowRight, AlertCircle, CheckCircle2, Lock, Gift, ArrowLeft, Mail } from 'lucide-react';
 
-import { ApiError } from '../api/http';
+import { ApiError, REGISTRATION_INCOMPLETE } from '../api/http';
 import { sendOtp, verifyOtp, completeRegistration } from '../api/auth';
 import { PhoneInput, EMPTY_PHONE, formatPhone, toApiPhone } from './PhoneInput';
-import { getMe, needsRegistration, updateProfile } from '../api/users';
+import { getMe, needsRegistration } from '../api/users';
+import type { User } from '../types';
 import { LEGAL_PAGES } from '../lib/legalPages';
 
 const SEND_ERROR = 'Не удалось отправить код. Проверьте соединение и повторите попытку позднее.';
 
 export const AuthModal: React.FC = () => {
-  const { isAuthModalOpen, setIsAuthModalOpen, loginUser, showToast } = useApp();
+  const { isAuthModalOpen, setIsAuthModalOpen, isRegistrationIncomplete, loginUser, logoutUser, showToast } = useApp();
 
   const [step, setStep] = useState<'phone' | 'otp' | 'profile_details'>('phone');
   const [phone, setPhone] = useState(EMPTY_PHONE);
@@ -31,16 +32,40 @@ export const AuthModal: React.FC = () => {
   const [birthDate, setBirthDate] = useState('');
   const [email, setEmail] = useState('');
   const [detailsError, setDetailsError] = useState<string | null>(null);
+  // Номер из профиля: при восстановленной сессии шаг ввода телефона пропущен.
+  const [knownPhone, setKnownPhone] = useState('');
 
   // Checkboxes per Section 2.1
   const [consentGdpr, setConsentGdpr] = useState(true);
   const [consentMarketing, setConsentMarketing] = useState(false);
+
+  function prefillDetails(user: User) {
+    setFirstName((v) => v || user.firstName || '');
+    setLastName((v) => v || user.lastName || '');
+    setBirthDate((v) => v || user.birthDate || '');
+    setEmail((v) => v || user.email || '');
+    if (user.phone) setKnownPhone(user.phone);
+  }
+
+  const openRegistrationStep = () => {
+    setStep('profile_details');
+    showToast('Номер подтвержден! Заполните данные для завершения регистрации');
+  };
 
   useEffect(() => {
     if (resendIn <= 0) return;
     const t = setTimeout(() => setResendIn((s) => s - 1), 1000);
     return () => clearTimeout(t);
   }, [resendIn]);
+
+  // Сессия есть, но регистрация не завершена (status incomplete / registration_incomplete) — сразу на дорегистрацию.
+  useEffect(() => {
+    if (!isAuthModalOpen || !isRegistrationIncomplete) return;
+    setStep('profile_details');
+    getMe()
+      .then(prefillDetails)
+      .catch(() => {}); // профиль может быть закрыт до завершения регистрации — тогда поля пустые
+  }, [isAuthModalOpen, isRegistrationIncomplete]);
 
   if (!isAuthModalOpen) return null;
 
@@ -88,12 +113,18 @@ export const AuthModal: React.FC = () => {
     setIsSubmitting(true);
     setOtpError(null);
     try {
-      await verifyOtp({ phone: apiPhone, operationId, code: otpCode, marketingConsent: consentMarketing });
-      // Значения status из verify не задокументированы — новый ли это пользователь, решаем по профилю.
-      const user = await getMe();
-      if (needsRegistration(user)) {
-        setStep('profile_details');
-        showToast('Номер подтвержден! Заполните данные для завершения регистрации');
+      const auth = await verifyOtp({ phone: apiPhone, operationId, code: otpCode, marketingConsent: consentMarketing });
+      let user: User | null = null;
+      try {
+        user = await getMe();
+      } catch (err) {
+        // До завершения регистрации профиль может отвечать registration_incomplete.
+        if (!(err instanceof ApiError && err.code === REGISTRATION_INCOMPLETE)) throw err;
+      }
+      if (user) prefillDetails(user);
+      // status incomplete — регистрация не завершена; профиль проверяем как запасной признак.
+      if (auth.status === 'incomplete' || !user || needsRegistration(user)) {
+        openRegistrationStep();
       } else {
         loginUser(user);
         handleClose();
@@ -116,23 +147,18 @@ export const AuthModal: React.FC = () => {
     setIsSubmitting(true);
     setDetailsError(null);
     try {
+      // Email уходит в /auth/phone/complete: PATCH /users/me до завершения регистрации бэкенд отклоняет.
       await completeRegistration({
         nickname: firstName.trim(),
         fio: `${lastName.trim()} ${firstName.trim()}`,
         birthday: birthDate,
+        email: email.trim(),
       });
-      // В CompleteRegistrationRequest email нет — сохраняем его отдельным PATCH /v1/users/me.
-      // Регистрация к этому моменту уже прошла, поэтому ошибка email её не откатывает.
-      try {
-        loginUser(await updateProfile({ email: email.trim() }));
-      } catch (err) {
-        loginUser(await getMe());
-        showToast(errorText(err, 'email', 'Не удалось сохранить email — укажите его в профиле'), 'error');
-      }
+      loginUser(await getMe());
       confetti({ particleCount: 60, spread: 70, origin: { y: 0.5 } });
       handleClose();
     } catch (err) {
-      setDetailsError(errorText(err, undefined, 'Не удалось сохранить данные. Попробуйте ещё раз.'));
+      setDetailsError(errorText(err, 'email', 'Не удалось сохранить данные. Попробуйте ещё раз.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -148,8 +174,12 @@ export const AuthModal: React.FC = () => {
       setOperationId(null);
       setOtpError(null);
       setDetailsError(null);
+      setKnownPhone('');
     }, 250);
   };
+
+  // На шаге дорегистрации сессия уже есть, но пользоваться сайтом без завершённой регистрации нельзя.
+  const canClose = step !== 'profile_details';
 
   const formatTimer = (sec: number) => {
     const m = Math.floor(sec / 60);
@@ -161,8 +191,8 @@ export const AuthModal: React.FC = () => {
     <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true">
       {/* Backdrop overlay */}
       <div
-        onClick={handleClose}
-        className="animate-in fade-in fixed inset-0 cursor-pointer bg-black/60 backdrop-blur-xs transition-opacity duration-300"
+        onClick={canClose ? handleClose : undefined}
+        className={`animate-in fade-in fixed inset-0 ${canClose ? 'cursor-pointer' : ''} bg-black/60 backdrop-blur-xs transition-opacity duration-300`}
       />
 
       {/* Slide-over panel container on the right */}
@@ -188,13 +218,15 @@ export const AuthModal: React.FC = () => {
               </div>
             </div>
 
-            <button
-              onClick={handleClose}
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-slate-200/80 text-slate-700 transition-colors hover:bg-slate-300 sm:h-9 sm:w-9"
-              title="Закрыть панель"
-            >
-              <X className="h-4 w-4 sm:h-5 sm:w-5" />
-            </button>
+            {canClose && (
+              <button
+                onClick={handleClose}
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-slate-200/80 text-slate-700 transition-colors hover:bg-slate-300 sm:h-9 sm:w-9"
+                title="Закрыть панель"
+              >
+                <X className="h-4 w-4 sm:h-5 sm:w-5" />
+              </button>
+            )}
           </div>
 
           {/* Drawer Body (Scrollable) */}
@@ -366,7 +398,7 @@ export const AuthModal: React.FC = () => {
                 <div className="space-y-1 rounded-2xl border border-purple-200 bg-purple-50 p-3.5 text-xs">
                   <div className="flex items-center gap-2 font-bold text-slate-900">
                     <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                    <span>Номер {fullPhone} подтвержден</span>
+                    <span>Номер {knownPhone || fullPhone} подтвержден</span>
                   </div>
                   <p className="text-[11px] text-slate-600">
                     Для завершения создания личного кабинета заполните информацию ниже. Поля со звёздочкой обязательны.
@@ -474,6 +506,19 @@ export const AuthModal: React.FC = () => {
                   className="mt-2 flex h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400"
                 >
                   <span>Завершить регистрацию</span>
+                </button>
+
+                {/* Единственный выход с шага: модалка здесь не закрывается. */}
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={() => {
+                    logoutUser();
+                    handleClose();
+                  }}
+                  className="w-full cursor-pointer py-2 text-xs font-medium text-slate-500 hover:text-purple-700 disabled:cursor-default disabled:opacity-50"
+                >
+                  Выйти
                 </button>
               </form>
             )}

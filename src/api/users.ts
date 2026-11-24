@@ -61,8 +61,8 @@ function toUser(r: UserResource): User {
   };
 }
 
-/** Профиль не дозаполнен — нужен шаг /auth/phone/complete. */
-export const needsRegistration = (u: User) => !u.firstName || !u.lastName || !u.birthDate;
+/** Профиль не дозаполнен — нужен шаг /auth/phone/complete. Email тоже обязателен. */
+export const needsRegistration = (u: User) => !u.firstName || !u.lastName || !u.birthDate || !u.email;
 
 export const getMe = async () => toUser(await request<UserResource>('v1/users/me'));
 

@@ -55,8 +55,11 @@ export const verifyOtp = (params: {
     },
   });
 
-/** Дорегистрация нового пользователя. fio — «Фамилия Имя» (минимум два слова). */
-export const completeRegistration = (data: { nickname: string; fio: string; birthday: string }) =>
+/**
+ * Дорегистрация нового пользователя. fio — «Фамилия Имя» (минимум два слова).
+ * email обязателен: PATCH /users/me до завершения регистрации недоступен.
+ */
+export const completeRegistration = (data: { nickname: string; fio: string; birthday: string; email: string }) =>
   request<unknown>('v1/auth/phone/complete', { method: 'POST', body: data });
 
 export const logout = () => request<unknown>('v1/auth/phone/logout', { method: 'POST' });

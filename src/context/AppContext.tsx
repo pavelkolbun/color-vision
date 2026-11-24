@@ -4,10 +4,11 @@ import React, { createContext, useContext, useState, useEffect, useRef } from 'r
 import { usePathname, useRouter } from 'next/navigation';
 import { CircleAlert, CircleCheck, Info } from 'lucide-react';
 import { usePersistentState } from '../hooks/usePersistentState';
-import { ApiError, setUnauthorizedHandler } from '../api/http';
+import { ApiError, setRegistrationIncompleteHandler, setUnauthorizedHandler } from '../api/http';
 import { logout as apiLogout } from '../api/auth';
 import {
   getMe,
+  needsRegistration,
   updateProfile as apiUpdateProfile,
   updateNotificationSettings as apiUpdateNotificationSettings,
   type NotificationSettings,
@@ -108,6 +109,8 @@ interface AppContextType {
   isLoggedIn: boolean;
   isAuthModalOpen: boolean;
   setIsAuthModalOpen: (open: boolean) => void;
+  /** Сессия есть, но регистрация не завершена — модалка открывается сразу на шаге дорегистрации. */
+  isRegistrationIncomplete: boolean;
   /** 'unknown' — профиль ещё грузится; гостевой UI в этот момент не показываем. */
   authStatus: 'unknown' | 'guest' | 'authed';
   /** Принимает профиль, загруженный из API после verify/complete. */
@@ -157,7 +160,15 @@ interface AppContextType {
     actionHref?: string;
   } | null;
   setActiveStory: (
-    story: { id: string; title: string; image: string; text: string; actionText?: string; actionTab?: AppTab; actionHref?: string } | null,
+    story: {
+      id: string;
+      title: string;
+      image: string;
+      text: string;
+      actionText?: string;
+      actionTab?: AppTab;
+      actionHref?: string;
+    } | null,
   ) => void;
 }
 
@@ -236,15 +247,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setCurrentUser(null);
       setAuthStatus('guest');
     });
+    // Бэкенд отвечает registration_incomplete, пока не заполнены имя, дата рождения и email.
+    // Такого пользователя не пускаем дальше, а сразу ведём на дорегистрацию.
+    setRegistrationIncompleteHandler(() => {
+      setCurrentUser(null);
+      setAuthStatus('guest');
+      setIsRegistrationIncomplete(true);
+      setIsAuthModalOpen(true);
+    });
     getMe()
       .then((u) => {
+        if (needsRegistration(u)) {
+          setAuthStatus('guest');
+          setIsRegistrationIncomplete(true);
+          setIsAuthModalOpen(true);
+          return;
+        }
         setCurrentUser(u);
         setAuthStatus('authed');
       })
       .catch(() => setAuthStatus('guest'));
-    return () => setUnauthorizedHandler(null);
+    return () => {
+      setUnauthorizedHandler(null);
+      setRegistrationIncompleteHandler(null);
+    };
   }, []);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isRegistrationIncomplete, setIsRegistrationIncomplete] = useState(false);
 
   // Каталог из API. Список отдаёт превью; полную карточку (фото, комплект, рейтинг) догружаем при открытии.
   const loadCatalog = () => {
@@ -581,6 +610,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const loginUser = (user: User) => {
     setCurrentUser(user);
     setAuthStatus('authed');
+    setIsRegistrationIncomplete(false);
     setIsAuthModalOpen(false);
     showToast(`Добро пожаловать, ${user.name}!`);
   };
@@ -594,6 +624,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setCurrentUser(null);
     setAuthStatus('guest');
     setIsCartOpenRaw(false);
+    // Выход с шага дорегистрации: модалка там не закрывается сама.
+    setIsRegistrationIncomplete(false);
+    setIsAuthModalOpen(false);
     if (activeTab === 'profile' || activeTab === 'favorites' || activeTab === 'wishlist' || activeTab === 'orders') {
       router.push('/');
     }
@@ -794,6 +827,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         authStatus,
         isAuthModalOpen,
         setIsAuthModalOpen,
+        isRegistrationIncomplete,
         loginUser,
         logoutUser,
         isLogoutConfirmOpen,

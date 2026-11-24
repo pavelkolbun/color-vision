@@ -7,12 +7,21 @@ export class ApiError extends Error {
   fieldErrors: Record<string, string[]>;
   /** true — запрос не дошёл (нет сети / сервер недоступен) */
   isNetwork: boolean;
+  /** Машинный код ошибки бэкенда (error_code), напр. registration_incomplete */
+  code?: string;
 
-  constructor(message: string, status: number, fieldErrors: Record<string, string[]> = {}, isNetwork = false) {
+  constructor(
+    message: string,
+    status: number,
+    fieldErrors: Record<string, string[]> = {},
+    isNetwork = false,
+    code?: string,
+  ) {
     super(message);
     this.status = status;
     this.fieldErrors = fieldErrors;
     this.isNetwork = isNetwork;
+    this.code = code;
   }
 
   /** Первое сообщение для поля или общее сообщение. */
@@ -27,6 +36,15 @@ const NETWORK_MESSAGE = 'Нет подключения к интернету. П
 let onUnauthorized: (() => void) | null = null;
 export function setUnauthorizedHandler(handler: (() => void) | null) {
   onUnauthorized = handler;
+}
+
+/** Пользователь вошёл, но не дозаполнил профиль (нет имени, даты рождения или email). */
+export const REGISTRATION_INCOMPLETE = 'registration_incomplete';
+
+// Подписка на registration_incomplete: контекст открывает шаг дорегистрации.
+let onRegistrationIncomplete: (() => void) | null = null;
+export function setRegistrationIncompleteHandler(handler: (() => void) | null) {
+  onRegistrationIncomplete = handler;
 }
 
 export async function request<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
@@ -54,8 +72,9 @@ export async function request<T>(path: string, init: { method?: string; body?: u
 
   if (!res.ok) {
     if (res.status === 401) onUnauthorized?.();
+    if (data?.error_code === REGISTRATION_INCOMPLETE) onRegistrationIncomplete?.();
     const message = data?.message || 'Что-то пошло не так. Попробуйте ещё раз.';
-    throw new ApiError(message, res.status, data?.errors ?? {}, res.status === 502);
+    throw new ApiError(message, res.status, data?.errors ?? {}, res.status === 502, data?.error_code);
   }
 
   return data as T;
