@@ -5,7 +5,7 @@ import { ArrowLeft, X } from 'lucide-react';
 import { ApiError } from '../../api/http';
 import { sendPhoneChangeCode, verifyPhoneChangeCode } from '../../api/users';
 import { formatTimer, useOtpResend } from '../../hooks/useOtpResend';
-import { EMPTY_PHONE, PhoneInput, formatPhone, toApiPhone } from '../PhoneInput';
+import { EMPTY_PHONE, PhoneInput, formatPhone, isPhoneComplete, toApiPhone } from '../PhoneInput';
 
 const SEND_ERROR = 'Не удалось отправить код. Попробуйте позже.';
 const NETWORK_ERROR = 'Нет соединения с сервером. Проверьте интернет и попробуйте снова.';
@@ -47,7 +47,7 @@ export const ChangePhoneDialog = ({ onClose, onChanged }: Props) => {
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!phone.number.trim()) return;
+    if (!isPhoneComplete(phone)) return;
     requestCode(toApiPhone(phone));
   };
 
@@ -104,7 +104,7 @@ export const ChangePhoneDialog = ({ onClose, onChanged }: Props) => {
               <PhoneInput value={phone} onChange={setPhone} required autoFocus />
             </div>
             {errorBox}
-            <button type="submit" disabled={isSubmitting || !phone.number.trim()} className={primaryBtn}>
+            <button type="submit" disabled={isSubmitting || !isPhoneComplete(phone)} className={primaryBtn}>
               {isSubmitting ? 'Отправляем…' : 'Отправить код подтверждения'}
             </button>
           </form>

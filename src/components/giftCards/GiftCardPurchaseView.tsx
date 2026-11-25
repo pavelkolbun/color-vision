@@ -17,7 +17,7 @@ import { fromLocalInputs, formatLongDate, nextTimeSlot, toDateInputValue } from 
 import { DatePicker } from '../DatePicker';
 import { TimeSelect } from '../TimeSelect';
 
-import { PhoneInput, EMPTY_PHONE, toApiPhone } from '../PhoneInput';
+import { PhoneInput, EMPTY_PHONE, isPhoneComplete, toApiPhone } from '../PhoneInput';
 import { GiftGreetingModal, type GiftGreeting } from '../GiftGreetingModal';
 import { formatPrice } from '../../lib/format';
 import { GiftCardsBackLink } from './GiftCardsBackLink';
@@ -74,6 +74,10 @@ export const GiftCardPurchaseView: React.FC = () => {
     // Покупка — только для вошедших (эндпоинт /users/me/*). Форма сохранится: компонент не размонтируется.
     if (!isLoggedIn) {
       setIsAuthModalOpen(true);
+      return;
+    }
+    if (delivery === 'phone' && !isPhoneComplete(recipientPhone)) {
+      setError('Введите номер телефона получателя полностью.');
       return;
     }
 

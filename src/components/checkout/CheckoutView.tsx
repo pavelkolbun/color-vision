@@ -14,6 +14,7 @@ import { LoadErrorBox, toLoadError, type LoadError } from '../LoadErrorBox';
 import { PickupPointPicker } from './PickupPointPicker';
 import { goToPayment, newIdempotencyKey } from './payment';
 import { plural } from '../../lib/plural';
+import { EMPTY_PHONE, PhoneInput, isPhoneComplete, parsePhone, toApiPhone } from '../PhoneInput';
 
 const ITEM_FORMS: [string, string, string] = ['товар', 'товара', 'товаров'];
 const DIAMOND_FORMS: [string, string, string] = ['алмазик', 'алмазика', 'алмазиков'];
@@ -34,12 +35,6 @@ function deliveryDateLabel(daysMin: number | null, daysMax: number | null): stri
   const to = at(daysMax);
   return from.getMonth() === to.getMonth() ? `${from.getDate()}–${fmt(to)}` : `${fmt(from)} – ${fmt(to)}`;
 }
-
-const normalizePhone = (v: string) => {
-  const digits = v.replace(/\D/g, '');
-  return digits ? `+${digits}` : '';
-};
-const isPhoneValid = (v: string) => /^\+\d{10,15}$/.test(normalizePhone(v));
 
 /** Что изменилось в корзине после отказа бэкенда (цена, наличие, количество). */
 function describeChanges(before: CartItem[], after: CartItem[]): string[] {
@@ -78,7 +73,7 @@ export const CheckoutView: React.FC = () => {
 
   // Получатель
   const [recipientName, setRecipientName] = useState('');
-  const [recipientPhone, setRecipientPhone] = useState('');
+  const [recipientPhone, setRecipientPhone] = useState(EMPTY_PHONE);
   const [touched, setTouched] = useState(false);
 
   // Оплата
@@ -122,7 +117,7 @@ export const CheckoutView: React.FC = () => {
         setLastCity(last.city || null);
         setPoint((p) => p ?? last);
         setRecipientName((v) => v || last.recipientName);
-        setRecipientPhone((v) => v || last.recipientPhone);
+        setRecipientPhone((v) => (v.number ? v : parsePhone(last.recipientPhone)));
       })
       .catch(() => {}); // не критично: пользователь выберет пункт вручную
     return () => {
@@ -134,7 +129,7 @@ export const CheckoutView: React.FC = () => {
     if (!currentUser) return;
     const fullName = [currentUser.firstName, currentUser.lastName].filter(Boolean).join(' ');
     setRecipientName((v) => v || fullName || currentUser.name || '');
-    setRecipientPhone((v) => v || currentUser.phone || '');
+    setRecipientPhone((v) => (v.number ? v : parsePhone(currentUser.phone)));
   }, [currentUser?.id]);
 
   // Пересчёт при изменении корзины, пункта выдачи и переключателей.
@@ -167,7 +162,7 @@ export const CheckoutView: React.FC = () => {
   }, [cartStatus, cart]);
 
   const nameValid = recipientName.trim().length > 0 && recipientName.trim().length <= 100;
-  const phoneValid = isPhoneValid(recipientPhone);
+  const phoneValid = isPhoneComplete(recipientPhone);
   const delivery = preview?.delivery ?? null;
   const previewFresh = previewStatus === 'ready' && preview !== null;
   const canSubmit =
@@ -187,7 +182,7 @@ export const CheckoutView: React.FC = () => {
         deliveryPointId: point.id,
         deliveryPrice: delivery.cost,
         recipientName: recipientName.trim(),
-        recipientPhone: normalizePhone(recipientPhone),
+        recipientPhone: toApiPhone(recipientPhone),
         useDiamonds,
         useGiftCard,
       });
@@ -382,22 +377,16 @@ export const CheckoutView: React.FC = () => {
               {touched && !nameValid && <p className="mt-1 text-xs text-rose-600">Укажите имя получателя</p>}
             </div>
             <div>
-              <label htmlFor="recipient-phone" className="mb-1.5 block text-sm font-bold text-slate-900">
-                Номер телефона
-              </label>
-              <input
-                id="recipient-phone"
-                type="tel"
+              <p className="mb-1.5 text-sm font-bold text-slate-900">Номер телефона</p>
+              <PhoneInput
                 value={recipientPhone}
-                onChange={(e) => setRecipientPhone(e.target.value)}
-                autoComplete="tel"
-                placeholder="+7 900 000-00-00"
-                className={inputCls}
-                aria-invalid={touched && !phoneValid}
+                onChange={setRecipientPhone}
+                aria-label="Номер телефона получателя"
+                aria-describedby={touched && !phoneValid ? 'recipient-phone-error' : undefined}
               />
               {touched && !phoneValid && (
-                <p className="mt-1 text-xs text-rose-600">
-                  Укажите номер в международном формате, например +7 900 000-00-00
+                <p id="recipient-phone-error" className="mt-1 text-xs text-rose-600">
+                  Введите номер телефона полностью
                 </p>
               )}
             </div>

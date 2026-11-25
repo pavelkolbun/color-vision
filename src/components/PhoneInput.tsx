@@ -30,10 +30,49 @@ const flagEmoji = (iso: string) =>
 export interface PhoneValue {
   countryIso: string;
   phoneCode: string;
+  /** Национальная часть, отформатированная по маске страны: «912 345 67 89». */
   number: string;
+  /** Сколько цифр должно быть в национальной части (из маски страны). */
+  length: number;
 }
 
-export const EMPTY_PHONE: PhoneValue = { countryIso: 'RU', phoneCode: '+7', number: '' };
+/** Маска страны: цифры примера → «#», разделители остаются как есть. */
+const maskOf = (c: Country) => c.phone_mask_raw.replace(/\d/g, '#');
+const lengthOf = (c: Country) => c.phone_mask_raw.replace(/\D/g, '').length;
+
+/** Раскладывает цифры по маске, лишние отбрасывает. Разделитель ставится только перед следующей цифрой,
+ *  чтобы Backspace не упирался в хвостовой пробел. */
+function applyMask(raw: string, mask: string): string {
+  const digits = raw.replace(/\D/g, '');
+  let out = '';
+  let i = 0;
+  for (const ch of mask) {
+    if (i >= digits.length) break;
+    out += ch === '#' ? digits[i++] : ch;
+  }
+  return out;
+}
+
+const ofCountry = (c: Country, number = ''): PhoneValue => ({
+  countryIso: c.iso_code,
+  phoneCode: c.phone_code,
+  number: applyMask(number, maskOf(c)),
+  length: lengthOf(c),
+});
+
+export const EMPTY_PHONE: PhoneValue = ofCountry(FALLBACK_COUNTRIES[0]);
+
+/** Номер набран полностью — ровно столько цифр, сколько требует маска страны. */
+export const isPhoneComplete = (p: PhoneValue) => p.number.replace(/\D/g, '').length === p.length;
+
+/** «+375291234567» (из профиля, прошлого заказа) → значение поля. Неизвестный код — пустое поле.
+ *  По справочнику-запаске: +7 распознаётся как Россия. */
+export function parsePhone(phone?: string | null): PhoneValue {
+  const digits = phone?.replace(/[^\d+]/g, '') ?? '';
+  const byCodeLength = [...FALLBACK_COUNTRIES].sort((a, b) => b.phone_code.length - a.phone_code.length);
+  const c = byCodeLength.find((k) => digits.startsWith(k.phone_code));
+  return c ? ofCountry(c, digits.slice(c.phone_code.length)) : EMPTY_PHONE;
+}
 
 /** «+7 912 345 67 89» — для показа пользователю. */
 export const formatPhone = (p: PhoneValue) => `${p.phoneCode} ${p.number}`;
@@ -72,6 +111,16 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
   }, []);
 
   const country = countries.find((c) => c.iso_code === value.countryIso) ?? countries[0];
+  const mask = maskOf(country);
+
+  // Справочник с бэкенда может уточнить маску (или страны не окажется) — приводим значение к ней,
+  // иначе форма считала бы полноту номера по устаревшей длине.
+  useEffect(() => {
+    const next = ofCountry(country, value.number);
+    if (next.countryIso !== value.countryIso || next.number !== value.number || next.length !== value.length) {
+      onChange(next);
+    }
+  }, [country]);
 
   return (
     <div className="flex gap-2">
@@ -87,7 +136,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
           value={country.iso_code}
           onChange={(e) => {
             const c = countries.find((x) => x.iso_code === e.target.value) ?? country;
-            onChange({ ...value, countryIso: c.iso_code, phoneCode: c.phone_code });
+            onChange(ofCountry(c, value.number));
           }}
           aria-label="Код страны"
           className="absolute inset-0 cursor-pointer appearance-none opacity-0"
@@ -103,13 +152,21 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
 
       <input
         type="tel"
+        inputMode="tel"
         autoComplete="tel-national"
         required={required}
         autoFocus={autoFocus}
         value={value.number}
-        onChange={(e) =>
-          onChange({ ...value, countryIso: country.iso_code, phoneCode: country.phone_code, number: e.target.value })
-        }
+        onChange={(e) => onChange(ofCountry(country, e.target.value))}
+        onPaste={(e) => {
+          // Вставка «+7 (912) 345-67-89» целиком: срезаем код страны, иначе его цифры уйдут в номер.
+          const text = e.clipboardData.getData('text').replace(/[^\d+]/g, '');
+          const code = country.phone_code;
+          if (text.startsWith(code) || (text.startsWith(code.slice(1)) && text.length > lengthOf(country))) {
+            e.preventDefault();
+            onChange(ofCountry(country, text.slice(text.startsWith('+') ? code.length : code.length - 1)));
+          }
+        }}
         placeholder={placeholder ?? country.phone_mask_raw}
         aria-label={ariaLabel}
         aria-describedby={describedBy}

@@ -7,7 +7,7 @@ import { X, Phone, ArrowRight, AlertCircle, CheckCircle2, Lock, Gift, ArrowLeft,
 
 import { ApiError, REGISTRATION_INCOMPLETE } from '../api/http';
 import { sendOtp, verifyOtp, completeRegistration } from '../api/auth';
-import { PhoneInput, EMPTY_PHONE, formatPhone, toApiPhone } from './PhoneInput';
+import { PhoneInput, EMPTY_PHONE, formatPhone, isPhoneComplete, toApiPhone } from './PhoneInput';
 import { getMe, needsRegistration } from '../api/users';
 import type { User } from '../types';
 import { LEGAL_PAGES } from '../lib/legalPages';
@@ -99,7 +99,7 @@ export const AuthModal: React.FC = () => {
 
   const handleRequestOtp = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!phone.number.trim()) return;
+    if (!isPhoneComplete(phone)) return;
     if (!consentGdpr) {
       setOtpError('Необходимо предоставить согласие на обработку персональных данных');
       return;
@@ -318,7 +318,7 @@ export const AuthModal: React.FC = () => {
 
                 <button
                   type="submit"
-                  disabled={!phone.number.trim() || isSubmitting}
+                  disabled={!isPhoneComplete(phone) || isSubmitting}
                   className="flex h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 text-sm font-extrabold tracking-wide text-white shadow-lg shadow-purple-500/25 transition-all hover:bg-purple-700 disabled:bg-slate-200 disabled:text-slate-400"
                 >
                   <span>{isSubmitting ? 'Отправляем…' : 'Получить код'}</span>

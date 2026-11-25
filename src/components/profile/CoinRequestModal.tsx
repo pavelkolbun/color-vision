@@ -6,20 +6,7 @@ import { useApp } from '../../context/AppContext';
 import { COIN_FILE_MAX_BYTES, submitCoinRequest } from '../../api/coins';
 import { ApiError } from '../../api/http';
 import { PHOTO_TYPES } from '../../lib/mosaicCrop';
-import { EMPTY_PHONE, PhoneInput, toApiPhone, type PhoneValue } from '../PhoneInput';
-
-// Коды стран, которые умеем распознать в номере из профиля. Длинные — первыми: «+375» раньше «+7».
-const KNOWN_CODES: { iso: string; code: string }[] = [
-  { iso: 'BY', code: '+375' },
-  { iso: 'RU', code: '+7' },
-];
-
-/** Номер из профиля («+375291234567») → значение PhoneInput. Неизвестный код — пустое поле. */
-function phoneFromProfile(phone?: string): PhoneValue {
-  const digits = phone?.replace(/[^\d+]/g, '') ?? '';
-  const c = KNOWN_CODES.find((k) => digits.startsWith(k.code));
-  return c ? { countryIso: c.iso, phoneCode: c.code, number: digits.slice(c.code.length) } : EMPTY_PHONE;
-}
+import { EMPTY_PHONE, PhoneInput, isPhoneComplete, parsePhone, toApiPhone, type PhoneValue } from '../PhoneInput';
 
 type Slot = 'deliveryScreenshot' | 'assembledPhoto' | 'backPhoto';
 type Files = Record<Slot, File | null>;
@@ -110,7 +97,7 @@ export const CoinRequestModal: React.FC<{ open: boolean; onClose: () => void }> 
     if (!open) return;
     setFirstName(currentUser?.firstName ?? '');
     setLastName(currentUser?.lastName ?? '');
-    setPhone(phoneFromProfile(currentUser?.phone));
+    setPhone(parsePhone(currentUser?.phone));
     setFiles(NO_FILES);
     setErrors({});
     setFormError(null);
@@ -126,11 +113,10 @@ export const CoinRequestModal: React.FC<{ open: boolean; onClose: () => void }> 
 
   if (!open) return null;
 
-  const phoneDigits = phone.number.replace(/\D/g, '');
   const complete =
     !!firstName.trim() &&
     !!lastName.trim() &&
-    phoneDigits.length >= 9 &&
+    isPhoneComplete(phone) &&
     !!files.deliveryScreenshot &&
     !!files.assembledPhoto &&
     !!files.backPhoto;
