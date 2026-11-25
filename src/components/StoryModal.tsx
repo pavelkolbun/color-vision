@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useOpenLink } from '../hooks/useOpenLink';
 import { useApp } from '../context/AppContext';
 import { getStory, type Story } from '../api/stories';
 import { ApiError } from '../api/http';
@@ -11,21 +11,9 @@ const TICK_MS = 50;
 
 type Loaded = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ok'; story: Story };
 
-/** Ссылка на свой сайт — через роутер, чужая — в новой вкладке. */
-function openAction(url: string, push: (href: string) => void) {
-  if (url.startsWith('/')) return push(url);
-  try {
-    const u = new URL(url);
-    if (u.origin === window.location.origin) return push(u.pathname + u.search + u.hash);
-  } catch {
-    return;
-  }
-  window.open(url, '_blank', 'noopener,noreferrer');
-}
-
 export const StoryModal: React.FC = () => {
   const { storyViewer, closeStories } = useApp();
-  const router = useRouter();
+  const openLink = useOpenLink();
 
   const stories = storyViewer?.stories ?? [];
   const onViewed = storyViewer?.onViewed;
@@ -283,7 +271,7 @@ export const StoryModal: React.FC = () => {
             {slide.buttonText && slide.actionUrl && (
               <button
                 onClick={() => {
-                  openAction(slide.actionUrl!, router.push);
+                  openLink(slide.actionUrl!);
                   closeStories();
                 }}
                 className="flex h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 text-sm font-bold tracking-wide text-white transition-all hover:bg-purple-700 active:scale-95"
