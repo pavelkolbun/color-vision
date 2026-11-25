@@ -42,6 +42,7 @@ export const ProductPage: React.FC = () => {
     cart,
     updateCartQuantity,
     getMaxQuantity,
+    getStockNotice,
     isQuantityPending,
     toggleFavorite,
     isFavorite,
@@ -551,6 +552,12 @@ export const ProductPage: React.FC = () => {
                   <WishlistGiftIcon className="h-6 w-6" />
                 </button>
               </div>
+
+              {product.inStock && getStockNotice(product.id) && (
+                <p className="-mt-1 text-xs font-semibold text-amber-600" role="status">
+                  {getStockNotice(product.id)}
+                </p>
+              )}
 
               {/* Photo mosaic callout */}
               <div className="flex items-center justify-between rounded-2xl border border-purple-200 bg-gradient-to-r from-purple-50 via-indigo-50/50 to-white p-3.5 shadow-xs">

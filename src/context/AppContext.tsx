@@ -85,6 +85,8 @@ interface AppContextType {
   updateCartQuantity: (productId: string, delta: number) => void;
   /** Сколько штук позиции можно положить: лимит API и известный остаток склада. */
   getMaxQuantity: (productId: string) => number;
+  /** Почему нельзя добавить ещё (упёрлись в остаток склада) — для постоянной подсказки у позиции. */
+  getStockNotice: (productId: string) => string | null;
   /** Увеличение количества позиции ждёт ответа сервера. */
   isQuantityPending: (productId: string) => boolean;
   clearCart: () => void;
@@ -396,7 +398,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setGuestCart([]);
         items = await getCartItems();
         const actual = new Map(items.map((i) => [i.productId, i.quantity]));
-        if (merged.some((m) => (actual.get(m.productId) ?? 0) < m.quantity)) {
+        const capped = merged.filter((m) => (actual.get(m.productId) ?? 0) < m.quantity);
+        if (capped.length) {
+          setStockLimits((prev) => ({
+            ...prev,
+            ...Object.fromEntries(capped.map((m) => [m.productId, actual.get(m.productId) ?? 0])),
+          }));
           showToast('Количество некоторых товаров ограничено остатком на складе', 'info');
         }
       }
@@ -440,6 +447,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   const isQuantityPending = (productId: string) => !!pendingIncrease[productId];
   const getMaxQuantity = (productId: string) => stockLimits[productId] ?? Infinity;
+  const getStockNotice = (productId: string) => {
+    const max = stockLimits[productId];
+    if (max === undefined) return null;
+    const quantity = cart.find((i) => i.productId === productId)?.quantity ?? 0;
+    if (quantity < max) return null;
+    return max > 0 ? `На складе доступно только ${max} шт.` : 'Товар закончился на складе';
+  };
 
   const failCartSync = (e: unknown) => {
     // 422 (например, на складе меньше, чем запрошено): у Laravel message — сводка с «(and N more errors)»,
@@ -450,7 +464,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setPendingIncrease({});
     syncCart(); // откат к состоянию сервера
   };
-  const pushQuantity = (productId: string, quantity: number, name: string, successToast?: string) => {
+  const pushQuantity = (productId: string, quantity: number, successToast?: string) => {
     const timers = pendingQuantity.current;
     pendingTarget.current.set(productId, quantity);
     // Индикатор — пока целевое количество больше показанного (после «+ +−» может оказаться равным).
@@ -470,11 +484,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           setIncreasePending(productId, false);
           const actual = items.find((i) => i.productId === productId)?.quantity ?? 0;
           if (actual < quantity) {
+            // Причину показывает постоянная подсказка у позиции (getStockNotice), не тост.
             setStockLimits((prev) => ({ ...prev, [productId]: actual }));
-            showToast(
-              actual > 0 ? `«${name}»: на складе доступно только ${actual} шт.` : `«${name}» закончился на складе`,
-              'info',
-            );
           } else if (successToast) {
             showToast(successToast);
           }
@@ -495,16 +506,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const intendedQuantity = (productId: string) =>
     pendingTarget.current.get(productId) ?? cart.find((i) => i.productId === productId)?.quantity ?? 0;
 
-  const limitToast = (productId: string, name: string) => {
-    const max = getMaxQuantity(productId);
-    showToast(max > 0 ? `«${name}»: на складе доступно только ${max} шт.` : `«${name}» закончился на складе`, 'info');
-  };
-
   const addToCart = (product: Product, qty: number = 1) => {
     const current = intendedQuantity(product.id);
     const max = getMaxQuantity(product.id);
     const quantity = Math.min(max, current + qty);
-    if (quantity <= current) return limitToast(product.id, product.name);
+    if (quantity <= current) return; // причина — в подсказке у позиции
     const capped = quantity < current + qty;
     const doneToast = capped
       ? `«${product.name}»: в корзине максимум ${max} шт.`
@@ -519,7 +525,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (isServerCart) {
       // Увеличение существующей позиции — только после ответа сервера, иначе при нехватке
       // остатка число «прыгает» туда и обратно.
-      pushQuantity(product.id, quantity, product.name, inCart ? doneToast : undefined);
+      pushQuantity(product.id, quantity, inCart ? doneToast : undefined);
       if (inCart) return;
     }
     showToast(doneToast);
@@ -543,10 +549,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const current = intendedQuantity(productId);
     const quantity = Math.min(getMaxQuantity(productId), current + delta);
     if (quantity <= 0) return removeFromCart(productId);
-    if (quantity === current) return delta > 0 ? limitToast(productId, item.name) : undefined;
+    if (quantity === current) return;
     // Уменьшение безопасно показать сразу; увеличение на сервере ждёт подтверждения.
     if (!isServerCart || quantity < item.quantity) setItemQuantity(productId, quantity);
-    if (isServerCart) pushQuantity(productId, quantity, item.name);
+    if (isServerCart) pushQuantity(productId, quantity);
   };
 
   // Только локально: оформление пока мок, серверную корзину очистит настоящий checkout.
@@ -799,6 +805,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         removeFromCart,
         updateCartQuantity,
         getMaxQuantity,
+        getStockNotice,
         isQuantityPending,
         clearCart,
         cartTotalCount,

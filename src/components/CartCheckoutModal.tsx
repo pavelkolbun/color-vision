@@ -19,6 +19,7 @@ export const CartCheckoutModal: React.FC = () => {
     removeFromCart,
     updateCartQuantity,
     getMaxQuantity,
+    getStockNotice,
     isQuantityPending,
     cartTotalCount,
     cartTotalPrice,
@@ -145,6 +146,11 @@ export const CartCheckoutModal: React.FC = () => {
                         )}
                         {!item.inStock && (
                           <div className="mt-0.5 text-[11px] font-semibold text-rose-500">Нет в наличии</div>
+                        )}
+                        {getStockNotice(item.productId) && (
+                          <div className="mt-0.5 text-[11px] font-semibold text-amber-600" role="status">
+                            {getStockNotice(item.productId)}
+                          </div>
                         )}
                         <div className="mt-1 price text-xs sm:text-sm">{formatPrice(item.price * item.quantity)}</div>
                       </div>
