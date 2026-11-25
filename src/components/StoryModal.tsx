@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useOpenLink } from '../hooks/useOpenLink';
+import Link from 'next/link';
 import { useApp } from '../context/AppContext';
 import { getStory, type Story } from '../api/stories';
 import { ApiError } from '../api/http';
@@ -13,7 +13,6 @@ type Loaded = { status: 'loading' } | { status: 'error'; message: string } | { s
 
 export const StoryModal: React.FC = () => {
   const { storyViewer, closeStories } = useApp();
-  const openLink = useOpenLink();
 
   const stories = storyViewer?.stories ?? [];
   const onViewed = storyViewer?.onViewed;
@@ -269,16 +268,14 @@ export const StoryModal: React.FC = () => {
               </p>
             )}
             {slide.buttonText && slide.actionUrl && (
-              <button
-                onClick={() => {
-                  openLink(slide.actionUrl!);
-                  closeStories();
-                }}
+              <Link
+                href={slide.actionUrl}
+                onClick={closeStories}
                 className="flex h-btn w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-6 text-sm font-bold tracking-wide text-white transition-all hover:bg-purple-700 active:scale-95"
               >
                 <span>{slide.buttonText}</span>
                 <ArrowRight className="h-4 w-4" />
-              </button>
+              </Link>
             )}
           </div>
         )}
