@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { CreditCard, Wallet } from 'lucide-react';
 import { GIFT_CARDS_ACTIVATE_PATH, GIFT_CARDS_BUY_PATH } from '../../lib/routes';
 import { GiftCardHowItWorks } from './GiftCardHowItWorks';
+import { GiftCardBalance } from './GiftCardBalance';
 
 // Стандартные кнопки сайта (h-btn, rounded-btn), обе — основной фиолетовый.
 const ACTIONS = [
@@ -22,7 +23,8 @@ const ACTIONS = [
 export const GiftCardsHub: React.FC = () => {
   return (
     <div className="mx-auto w-full max-w-2xl space-y-6 px-4 py-8 pb-20 sm:px-6">
-      <h1 className="font-display text-xl font-black text-slate-900 sm:text-2xl">Подарочные карты</h1>
+      <h1 className="font-display text-xl font-black text-slate-900 sm:text-2xl">Подарочная карта</h1>
+      <GiftCardBalance />
 
       <div
         role="img"
