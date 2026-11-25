@@ -40,7 +40,20 @@ const findId = (refs: { id: number | string; label: string }[], name: string, no
   refs.find((r) => norm(r.label) === norm(name))?.id;
 
 // В справочнике бэкенда разделитель размера разный: «30х40» (кириллица), «50x70» (латиница); в UI — «30×40».
-const normSize = (s: string) => s.replace(/\s+/g, '').replace(/[xхXХ×*]/g, '×');
+export const normSize = (s: string) => s.replace(/\s+/g, '').replace(/[xхXХ×*]/g, '×');
+
+/** Уникальные размеры по возрастанию площади, при равной — по ширине. Нечисловые — в конце, как пришли. */
+export function sortSizes(sizes: string[]) {
+  const area = (s: string) => {
+    const [w, h] = s.split('×').map(Number);
+    return Number.isFinite(w * h) ? [w * h, w] : [Infinity, 0];
+  };
+  return [...new Set(sizes)].sort((a, b) => {
+    const [aa, aw] = area(a);
+    const [ba, bw] = area(b);
+    return aa - ba || aw - bw;
+  });
+}
 
 /**
  * UI хранит фильтры по названиям, API ждёт id. Возвращает null, если выбранного значения нет

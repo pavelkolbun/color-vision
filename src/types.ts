@@ -1,4 +1,5 @@
-export type MosaicSize = '30×40' | '40×50';
+/** Размер вида «30×40»; набор задаёт справочник бэкенда. */
+export type MosaicSize = string;
 export type SubframeOption = 'На подрамнике' | 'Без подрамника';
 export type ItemStatus = 'Черновик' | 'Опубликован' | 'Скрыт' | 'Архивирован';
 export type UserStatus = 'активен' | 'заблокирован';

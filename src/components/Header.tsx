@@ -352,7 +352,7 @@ export const Header: React.FC = () => {
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && searchQuery.trim()) submitSearch(searchQuery);
               }}
-              placeholder="Поиск по названию, стилю, размеру (30×40, 40×50), артикулу..."
+              placeholder="Поиск по названию, стилю, размеру, артикулу..."
               className="w-full rounded-full border border-slate-200/90 bg-[#f1f3f9] py-2.5 pr-10 pl-11 text-xs text-slate-900 shadow-inner transition-all outline-none placeholder:text-slate-400 hover:bg-[#eaeef6] focus:border-purple-600 focus:bg-white focus:ring-3 focus:ring-purple-500/15 sm:py-3 sm:text-sm"
             />
             {searchQuery && (

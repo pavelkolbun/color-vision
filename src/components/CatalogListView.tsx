@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { X, RotateCcw, Check, Layers } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { ProductCard } from './ProductCard';
-import { useCatalogSearch } from '../hooks/useCatalogSearch';
+import { normSize, sortSizes, useCatalogSearch } from '../hooks/useCatalogSearch';
 import { useCatalogFilters } from '../hooks/useCatalogFilters';
 import { CATEGORY_LABELS, SELECTION_LABELS } from '../lib/catalogFilters';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
@@ -54,6 +54,8 @@ export const CatalogListView: React.FC = () => {
 
   const brands = search.options?.brands.map((b) => b.label.trim()) ?? [];
   const collectionOptions = search.options?.collections.map((c) => c.label.trim()) ?? [];
+  // Размеры — из справочника бэкенда: новые появляются в фильтре без правки кода.
+  const sizeOptions = ['all', ...sortSizes(search.options?.picture_sizes.map((r) => normSize(r.label)) ?? [])];
   const colorCounts = [...new Set(search.options?.colors_counts ?? [])].sort((a, b) => a - b);
 
   const activeFiltersCount =
@@ -119,12 +121,12 @@ export const CatalogListView: React.FC = () => {
             </button>
 
             {/* Quick Size Filter Pills */}
-            <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-1 shadow-xs">
-              {(['all', '30×40', '40×50'] as const).map((s) => (
+            <div className="no-scrollbar flex max-w-full items-center gap-1.5 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 shadow-xs">
+              {sizeOptions.map((s) => (
                 <button
                   key={s}
                   onClick={() => setFilters({ size: s })}
-                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                  className={`shrink-0 cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all ${
                     size === s ? 'bg-purple-600 font-bold text-white shadow-xs' : 'text-slate-600 hover:text-purple-700'
                   }`}
                 >
@@ -380,12 +382,12 @@ export const CatalogListView: React.FC = () => {
             {/* Sizes */}
             <div className="space-y-2">
               <label className="block pb-1.5 text-xs font-bold text-slate-700">Размер картины</label>
-              <div className="grid grid-cols-3 gap-1.5">
-                {(['all', '30×40', '40×50'] as const).map((s) => (
+              <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
+                {sizeOptions.map((s) => (
                   <button
                     key={s}
                     onClick={() => setFilters({ size: s })}
-                    className={`h-btn cursor-pointer rounded-lg border text-xs font-semibold ${
+                    className={`h-btn min-w-[calc((100%-0.75rem)/3)] shrink-0 cursor-pointer rounded-lg border px-3 text-xs font-semibold whitespace-nowrap ${
                       size === s
                         ? 'border-purple-600 bg-purple-600 text-white shadow-xs'
                         : 'border-slate-200 text-slate-700 hover:bg-slate-50'
