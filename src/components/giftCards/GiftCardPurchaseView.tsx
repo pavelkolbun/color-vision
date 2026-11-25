@@ -331,8 +331,8 @@ export const GiftCardPurchaseView: React.FC = () => {
         {/* Greeting */}
         <div className="space-y-2">
           {hasGreeting && (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
-              {recipientName && <p className="text-center font-bold">{recipientName},</p>}
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-base text-slate-700">
+              {recipientName && <p className="text-center font-bold">{recipientName}!</p>}
               {greetingMessage && <p className="text-center whitespace-pre-line">{greetingMessage}</p>}
               {senderName && <p className="mt-1 text-right text-slate-500">{senderName}</p>}
             </div>
