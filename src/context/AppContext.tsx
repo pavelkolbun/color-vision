@@ -1,5 +1,6 @@
 'use client';
 
+import type { StoryPreview } from '../api/stories';
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { CircleAlert, CircleCheck, Info } from 'lucide-react';
@@ -151,27 +152,10 @@ interface AppContextType {
   toasts: Toast[];
   showToast: (message: string, type?: 'success' | 'error' | 'info') => void;
 
-  // Interactive Stories Modal
-  activeStory: {
-    id: string;
-    title: string;
-    image: string;
-    text: string;
-    actionText?: string;
-    actionTab?: AppTab;
-    actionHref?: string;
-  } | null;
-  setActiveStory: (
-    story: {
-      id: string;
-      title: string;
-      image: string;
-      text: string;
-      actionText?: string;
-      actionTab?: AppTab;
-      actionHref?: string;
-    } | null,
-  ) => void;
+  // Просмотрщик сторис: список из ленты и индекс открытой
+  storyViewer: { stories: StoryPreview[]; index: number; onViewed?: (id: string) => void } | null;
+  openStories: (stories: StoryPreview[], index: number, onViewed?: (id: string) => void) => void;
+  closeStories: () => void;
 }
 
 function cartItemFromProduct(p: Product): Omit<CartItem, 'quantity'> {
@@ -345,15 +329,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Modals
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const [activeStory, setActiveStory] = useState<{
-    id: string;
-    title: string;
-    image: string;
-    text: string;
-    actionText?: string;
-    actionTab?: AppTab;
-    actionHref?: string;
+  const [storyViewer, setStoryViewer] = useState<{
+    stories: StoryPreview[];
+    index: number;
+    onViewed?: (id: string) => void;
   } | null>(null);
+  const openStories = (stories: StoryPreview[], index: number, onViewed?: (id: string) => void) =>
+    setStoryViewer({ stories, index, onViewed });
+  const closeStories = () => setStoryViewer(null);
 
   // Toast helper
   const showToast = (message: string, type: 'success' | 'error' | 'info' = 'success') => {
@@ -849,8 +832,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         markAllNotificationsAsRead,
         toasts,
         showToast,
-        activeStory,
-        setActiveStory,
+        storyViewer,
+        openStories,
+        closeStories,
       }}
     >
       {children}
