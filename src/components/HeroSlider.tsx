@@ -28,7 +28,7 @@ const HERO_SLIDES: HeroSlide[] = [
     highlightText: 'Grand Deluxe 40×50',
     description:
       '48 ювелирных оттенков кристаллов 5D. Создайте сверкающий портрет по вашему любимому фото с гарантией идеальной детализации.',
-    image: 'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=1600&q=80',
+    image: '/assets/promo/promo-1.jpg',
     primaryActionText: 'Собрать мозаику по фото',
     primaryActionTab: 'mosaic_studio',
   },
@@ -40,7 +40,7 @@ const HERO_SLIDES: HeroSlide[] = [
     highlightText: '«Оживи!» прямо в браузере',
     description:
       'Наведите камеру смартфона на готовую собранную мозаику — технология распознает полотно и запустит живое видео поверх картины со звуком.',
-    image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1600&q=80',
+    image: '/assets/promo/promo-2.jpg',
     primaryActionText: 'Попробовать AR «Оживи!»',
     primaryActionTab: 'ar_live',
   },
@@ -51,7 +51,7 @@ const HERO_SLIDES: HeroSlide[] = [
     title: 'Подарочные карты',
     highlightText: 'Color Vision of Life',
     description: `Электронные и дизайнерские сертификаты от ${GIFT_CARD_MIN_AMOUNT_LABEL}. Мгновенная доставка на email с вашим персональным поздравлением.`,
-    image: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=1600&q=80',
+    image: '/assets/promo/promo-3.jpg',
     primaryActionText: 'Выбрать подарочную карту',
     openGiftCards: true,
   },
@@ -63,7 +63,7 @@ const HERO_SLIDES: HeroSlide[] = [
     highlightText: 'Бонусы за каждую покупку',
     description:
       'Кэшбэк до 10% с каждой покупки. Оплачивайте баллами до 30% стоимости картин и делитесь промокодом с друзьями.',
-    image: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=1600&q=80',
+    image: '/assets/promo/promo-4.jpg',
     primaryActionText: 'Зарегистрироваться в клубе',
     openAuth: true,
   },
