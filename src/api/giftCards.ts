@@ -95,12 +95,7 @@ interface IssuedGiftCardResource {
   message: string | null;
 }
 
-/** Активировать карту по коду и CVC (POST /v1/users/me/gift-cards/activate). Баланс уходит на счёт пользователя. */
-export async function activateGiftCard(code: string, cvv: string): Promise<IssuedGiftCard> {
-  const r = await request<IssuedGiftCardResource>('v1/users/me/gift-cards/activate', {
-    method: 'POST',
-    body: { code, cvv },
-  });
+function toIssuedGiftCard(r: IssuedGiftCardResource): IssuedGiftCard {
   return {
     id: r.id,
     code: r.code,
@@ -111,4 +106,19 @@ export async function activateGiftCard(code: string, cvv: string): Promise<Issue
       ? { senderName: r.sender_name, recipientName: r.recipient_name, message: r.message }
       : { senderName: null, recipientName: null, message: null }),
   };
+}
+
+/** Активировать карту по коду и CVC (POST /v1/users/me/gift-cards/activate). Баланс уходит на счёт пользователя. */
+export async function activateGiftCard(code: string, cvv: string): Promise<IssuedGiftCard> {
+  const r = await request<IssuedGiftCardResource>('v1/users/me/gift-cards/activate', {
+    method: 'POST',
+    body: { code, cvv },
+  });
+  return toIssuedGiftCard(r);
+}
+
+/** Активированные карты текущего пользователя (GET /v1/users/me/gift-cards). */
+export async function getMyGiftCards(): Promise<IssuedGiftCard[]> {
+  const res = await request<IssuedGiftCardResource[]>('v1/users/me/gift-cards');
+  return res.map(toIssuedGiftCard);
 }

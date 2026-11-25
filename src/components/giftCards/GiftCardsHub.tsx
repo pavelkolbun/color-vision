@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { CreditCard, Wallet } from 'lucide-react';
 import { GIFT_CARDS_ACTIVATE_PATH, GIFT_CARDS_BUY_PATH } from '../../lib/routes';
 import { GiftCardHowItWorks } from './GiftCardHowItWorks';
-import { GiftCardBalance } from './GiftCardBalance';
+import { GiftCardsGallery } from './GiftCardsGallery';
 
 // Стандартные кнопки сайта (h-btn, rounded-btn), обе — основной фиолетовый.
 const ACTIONS = [
@@ -19,18 +19,13 @@ const ACTIONS = [
   },
 ] as const;
 
-/** Разводящая страница «Подарочные карты»: промо, «Купить» / «Активировать», «Как работает». */
+/** Разводящая страница «Подарочные карты»: карты пользователя (или промо), «Купить» / «Активировать», «Как работает». */
 export const GiftCardsHub: React.FC = () => {
   return (
     <div className="mx-auto w-full max-w-2xl space-y-6 px-4 py-8 pb-20 sm:px-6">
       <h1 className="font-display text-xl font-black text-slate-900 sm:text-2xl">Подарочная карта</h1>
-      <GiftCardBalance />
 
-      <div
-        role="img"
-        aria-label="Подарочные коробки"
-        className="aspect-[656/368] w-full rounded-3xl bg-[url(/assets/gift-cards/bg/1.png)] bg-cover bg-center"
-      />
+      <GiftCardsGallery />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {ACTIONS.map(({ href, label, Icon }) => (
