@@ -68,6 +68,8 @@ export interface User {
   bonusPoints: number;
   /** Именные монетки — отдельная от алмазиков валюта; начисляет и списывает модератор. */
   coins: number;
+  /** Остаток на активированных подарочных картах, в рублях. */
+  giftCardBalance: number;
   loyaltyTier: 'Silver' | 'Gold' | 'Platinum';
   referralCode: string;
   invitedBy?: string;

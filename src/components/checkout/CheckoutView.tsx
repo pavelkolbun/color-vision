@@ -61,8 +61,17 @@ const inputCls =
 
 export const CheckoutView: React.FC = () => {
   const router = useRouter();
-  const { authStatus, currentUser, setIsAuthModalOpen, cart, cartStatus, cartError, reloadCart, setIsCartOpen } =
-    useApp();
+  const {
+    authStatus,
+    currentUser,
+    setIsAuthModalOpen,
+    cart,
+    cartStatus,
+    cartError,
+    reloadCart,
+    setIsCartOpen,
+    refreshUser,
+  } = useApp();
   const authed = authStatus === 'authed';
 
   // Доставка
@@ -186,6 +195,8 @@ export const CheckoutView: React.FC = () => {
         useDiamonds,
         useGiftCard,
       });
+      // Заказ создан — алмазики и остаток подарочных карт уже списаны на бэкенде, обновляем шапку профиля.
+      refreshUser();
       goToPayment(payment, router.push);
       // остаёмся в submitting: идёт переход на форму оплаты
     } catch (err) {

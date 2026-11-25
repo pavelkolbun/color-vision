@@ -20,6 +20,8 @@ interface UserResource {
   referral_code: string;
   diamonds_balance: string;
   coins_balance: string;
+  /** Остаток на активированных подарочных картах, в копейках. */
+  gift_card_balance: string;
   loyalty_level: { id: string; name: string; accrual_percent: string } | null;
   last_activity_at: string | null;
   created_at: string | null;
@@ -54,6 +56,7 @@ function toUser(r: UserResource): User {
     successfulGenerations: 0,
     bonusPoints: Number(r.diamonds_balance) || 0,
     coins: Number(r.coins_balance) || 0,
+    giftCardBalance: (Number(r.gift_card_balance) || 0) / 100,
     loyaltyTier: tier === 'Gold' || tier === 'Platinum' ? tier : 'Silver',
     referralCode: r.referral_code,
     invitedCount: 0,

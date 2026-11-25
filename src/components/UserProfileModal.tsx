@@ -49,7 +49,7 @@ import { LoginPrompt } from './LoginPrompt';
 import { ContactsSection } from './profile/ContactsSection';
 import { DiamondIcon } from './DiamondIcon';
 import { CoinIcon } from './CoinIcon';
-import { formatNumber } from '../lib/format';
+import { formatNumber, formatPrice } from '../lib/format';
 
 const orderDate = (o: OrderPreview) => (o.createdAt ? formatLongDate(new Date(o.createdAt)) : '');
 
@@ -189,7 +189,7 @@ export const UserProfileModal: React.FC = () => {
                 <h1 className="font-display text-xl leading-tight font-black text-slate-900 sm:text-2xl">
                   {currentUser.name || 'Пользователь CVL'}
                 </h1>
-                {/* Балансы всегда в строку: монетки слева, алмазики справа, между ними — разделитель. */}
+                {/* Балансы всегда в строку: монетки, алмазики, подарочные карты; между ними — разделители. */}
                 <div className="flex items-center gap-3 font-display text-lg leading-tight font-black">
                   <div
                     className="flex items-center gap-1.5 text-amber-600"
@@ -205,6 +205,18 @@ export const UserProfileModal: React.FC = () => {
                   >
                     <DiamondIcon className="h-4 w-4" />
                     <span>{formatNumber(currentUser.bonusPoints)}</span>
+                  </div>
+                  <span className="h-5 w-px bg-slate-300" aria-hidden="true" />
+                  <div
+                    className="flex items-center gap-1.5 text-blue-600"
+                    aria-label={`Баланс подарочных карт: ${formatPrice(currentUser.giftCardBalance ?? 0)}`}
+                  >
+                    <img
+                      src="/assets/gift-cards/icon.svg"
+                      alt=""
+                      className="h-4 w-auto rounded-[2px] ring-1 ring-slate-500"
+                    />
+                    <span>{formatPrice(currentUser.giftCardBalance ?? 0)}</span>
                   </div>
                 </div>
               </div>

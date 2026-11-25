@@ -32,7 +32,7 @@ const fieldClass =
 
 /** «Добавить карту»: код + CVC → POST /users/me/gift-cards/activate. */
 export const GiftCardActivateView: React.FC = () => {
-  const { isLoggedIn, setIsAuthModalOpen } = useApp();
+  const { isLoggedIn, setIsAuthModalOpen, refreshUser } = useApp();
   const [code, setCode] = useState('');
   const [cvc, setCvc] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -54,6 +54,8 @@ export const GiftCardActivateView: React.FC = () => {
     setNetworkError(null);
     try {
       setResult({ kind: 'success', card: await activateGiftCard(code, cvc) });
+      // Остаток карт показывается в шапке профиля — подтягиваем свежий gift_card_balance.
+      refreshUser();
     } catch (err) {
       if (err instanceof ApiError && !err.isNetwork && err.status < 500) {
         setResult({ kind: 'rejected', message: err.firstError() });
