@@ -193,7 +193,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     router.push(tabToPath(tab, selectedProductModal?.id));
     window.scrollTo({ top: 0 });
   };
-  const [selectedCity, setSelectedCity] = useState<string>('Москва');
+  const [selectedCity, setSelectedCity] = usePersistentState<string>('cvl_city', 'Москва');
 
   // Products
   const [apiProducts, setApiProducts] = useState<Product[] | null>(null);

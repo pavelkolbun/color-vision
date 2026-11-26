@@ -8,6 +8,7 @@ import { type CatalogUrlFilters, catalogPath } from '../lib/catalogFilters';
 import { notificationPathToSitePath } from '../lib/routes';
 import { SocialIcons } from './SocialIcons';
 import { AppIcon } from './AppIcon';
+import { CitySelector } from './CitySelector';
 import { formatNumber, formatPrice } from '../lib/format';
 import {
   Search,
@@ -18,7 +19,6 @@ import {
   Bell,
   ChevronDown,
   X,
-  MapPin,
   Gift,
   Sparkles,
   Smartphone,
@@ -73,7 +73,6 @@ export const Header: React.FC = () => {
     loadMoreNotifications,
   } = useApp();
 
-  const [isCityDropdownOpen, setIsCityDropdownOpen] = useState(false);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isCategoriesDropdownOpen, setIsCategoriesDropdownOpen] = useState(false);
@@ -83,8 +82,6 @@ export const Header: React.FC = () => {
   const notifContainerRef = useRef<HTMLDivElement>(null);
   const categoriesRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
-
-  const CITIES = ['Москва', 'Минск', 'Санкт-Петербург', 'Екатеринбург', 'Казань', 'Новосибирск', 'Нижний Новгород'];
 
   // Close menus on click outside
   useEffect(() => {
@@ -144,40 +141,7 @@ export const Header: React.FC = () => {
       <div className="border-b border-slate-200/80 bg-[#f8f9fd] text-xs text-slate-500">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 sm:px-6">
           <div className="flex items-center gap-4">
-            {/* City Selector */}
-            <div className="relative">
-              <button
-                onClick={() => setIsCityDropdownOpen(!isCityDropdownOpen)}
-                className="flex cursor-pointer items-center gap-1.5 py-0.5 transition-colors hover:text-purple-700"
-              >
-                <MapPin className="h-3.5 w-3.5 text-purple-600" />
-                <span className="font-semibold text-slate-700">{selectedCity}</span>
-                <ChevronDown className="h-3 w-3 text-slate-400" />
-              </button>
-
-              {isCityDropdownOpen && (
-                <div className="animate-in fade-in slide-in-from-top-1 absolute top-full left-0 z-50 mt-1.5 w-48 rounded-2xl border border-slate-200 bg-white py-2 shadow-xl duration-150">
-                  <div className="px-3 py-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-                    Выберите город
-                  </div>
-                  {CITIES.map((city) => (
-                    <button
-                      key={city}
-                      onClick={() => {
-                        setSelectedCity(city);
-                        setIsCityDropdownOpen(false);
-                      }}
-                      className={`flex h-btn w-full items-center justify-between px-3 text-left text-xs transition-colors hover:bg-purple-50 hover:text-purple-700 ${
-                        selectedCity === city ? 'bg-purple-50/60 font-bold text-purple-700' : 'text-slate-700'
-                      }`}
-                    >
-                      {city}
-                      {selectedCity === city && <div className="h-1.5 w-1.5 rounded-full bg-purple-600" />}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            <CitySelector value={selectedCity} onChange={setSelectedCity} />
 
             <div className="hidden items-center gap-2 text-slate-500 md:flex">
               <span className="inline-block h-1 w-1 rounded-full bg-slate-300" />

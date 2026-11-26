@@ -71,6 +71,7 @@ export const CheckoutView: React.FC = () => {
     reloadCart,
     setIsCartOpen,
     refreshUser,
+    selectedCity,
   } = useApp();
   const authed = authStatus === 'authed';
 
@@ -602,7 +603,7 @@ export const CheckoutView: React.FC = () => {
       {pickerOpen && (
         <PickupPointPicker
           selected={point}
-          initialCity={lastCity}
+          initialCity={lastCity ?? selectedCity}
           onClose={() => setPickerOpen(false)}
           onSave={(p) => {
             setPoint(p);
