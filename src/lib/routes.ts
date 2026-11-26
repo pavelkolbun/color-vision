@@ -44,10 +44,11 @@ export function newsPath(newsId: string | number) {
   return `/news/${encodeURIComponent(String(newsId))}`;
 }
 
-// Бэкенд отдаёт в url уведомлений пути, которых у сайта нет (например, /delivery/{orderId} о заказе).
+// Бэкенд отдаёт в url уведомлений пути, которых у сайта нет (например, /delivery/{orderId}, /orders/{orderId}).
 // Переводим их в разделы сайта; остальные пути возвращаем как есть.
 export function notificationPathToSitePath(pathname: string): string {
   if (/^\/delivery\/[^/]+\/?$/.test(pathname)) return '/profile/deliveries';
+  if (/^\/orders(\/[^/]+)?\/?$/.test(pathname)) return TAB_PATHS.orders;
   return pathname;
 }
 
