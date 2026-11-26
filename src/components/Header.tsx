@@ -369,98 +369,64 @@ export const Header: React.FC = () => {
           </div>
 
           {/* Autocomplete Dropdown */}
-          {isSearchFocused && (
+          {isSearchFocused && searchQuery.trim() && (
             <div className="animate-in fade-in slide-in-from-top-2 absolute top-full right-0 left-0 z-50 mt-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl duration-150">
-              {searchQuery.trim() ? (
-                <div>
-                  <div className="px-2 pb-2 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-                    {suggestions.status === 'loading' ? 'Ищем…' : `Результаты поиска (${searchResults.length})`}
-                  </div>
-                  {suggestions.status === 'loading' ? (
-                    <div className="space-y-1.5" aria-busy="true">
-                      {Array.from({ length: 3 }, (_, i) => (
-                        <div key={i} className="h-16 animate-pulse rounded-xl bg-slate-100" />
-                      ))}
-                    </div>
-                  ) : suggestions.status === 'error' ? (
-                    <div className="py-6 text-center text-xs text-slate-500">
-                      Не удалось выполнить поиск. Попробуйте ещё раз.
-                    </div>
-                  ) : searchResults.length > 0 ? (
-                    <div className="space-y-1.5">
-                      {searchResults.map((p) => (
-                        <div
-                          key={p.id}
-                          onClick={() => {
-                            openProductPage(p);
-                            setIsSearchFocused(false);
-                          }}
-                          className="group flex cursor-pointer items-center gap-3 rounded-xl p-2.5 transition-colors hover:bg-purple-50"
-                        >
-                          <img
-                            src={p.images[0]}
-                            alt={p.name}
-                            className="h-12 w-12 rounded-lg border border-slate-100 object-cover"
-                          />
-                          <div className="min-w-0 flex-1">
-                            <div className="truncate text-xs font-bold text-slate-800 group-hover:text-purple-700">
-                              {p.name}
-                            </div>
-                            <div className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-500">
-                              {[p.size, p.subframe].filter(Boolean).map((v) => (
-                                <span key={v}>{v} •</span>
-                              ))}
-                              <span className="price">{formatPrice(p.price)}</span>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                      <button
-                        onClick={() => submitSearch(searchQuery)}
-                        className="h-btn w-full cursor-pointer rounded-xl bg-slate-100 text-xs font-bold text-slate-800 transition-colors hover:bg-purple-50 hover:text-purple-700"
-                      >
-                        Все результаты в каталоге
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="py-6 text-center text-xs text-slate-500">
-                      По запросу «{searchQuery}» ничего не найдено
-                    </div>
-                  )}
+              <div>
+                <div className="px-2 pb-2 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+                  {suggestions.status === 'loading' ? 'Ищем…' : `Результаты поиска (${searchResults.length})`}
                 </div>
-              ) : (
-                <div>
-                  <div className="px-2 pb-2 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-                    Часто ищут
-                  </div>
-                  <div className="flex flex-wrap gap-1.5 p-1">
-                    {[
-                      'По фото 40×50',
-                      'Классик 30×40',
-                      'Неоновый тигр',
-                      'На подрамнике',
-                      'Моне',
-                      'Подарочные карты',
-                    ].map((tag) => (
-                      <button
-                        key={tag}
-                        onClick={() => {
-                          if (tag === 'Подарочные карты') {
-                            setActiveTab('gift_cards');
-                          } else {
-                            setSearchQuery(tag);
-                            submitSearch(tag);
-                          }
-                          setIsSearchFocused(false);
-                        }}
-                        className="cursor-pointer rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-purple-100 hover:text-purple-700"
-                      >
-                        {tag}
-                      </button>
+                {suggestions.status === 'loading' ? (
+                  <div className="space-y-1.5" aria-busy="true">
+                    {Array.from({ length: 3 }, (_, i) => (
+                      <div key={i} className="h-16 animate-pulse rounded-xl bg-slate-100" />
                     ))}
                   </div>
-                </div>
-              )}
+                ) : suggestions.status === 'error' ? (
+                  <div className="py-6 text-center text-xs text-slate-500">
+                    Не удалось выполнить поиск. Попробуйте ещё раз.
+                  </div>
+                ) : searchResults.length > 0 ? (
+                  <div className="space-y-1.5">
+                    {searchResults.map((p) => (
+                      <div
+                        key={p.id}
+                        onClick={() => {
+                          openProductPage(p);
+                          setIsSearchFocused(false);
+                        }}
+                        className="group flex cursor-pointer items-center gap-3 rounded-xl p-2.5 transition-colors hover:bg-purple-50"
+                      >
+                        <img
+                          src={p.images[0]}
+                          alt={p.name}
+                          className="h-12 w-12 rounded-lg border border-slate-100 object-cover"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-xs font-bold text-slate-800 group-hover:text-purple-700">
+                            {p.name}
+                          </div>
+                          <div className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-500">
+                            {[p.size, p.subframe].filter(Boolean).map((v) => (
+                              <span key={v}>{v} •</span>
+                            ))}
+                            <span className="price">{formatPrice(p.price)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                    <button
+                      onClick={() => submitSearch(searchQuery)}
+                      className="h-btn w-full cursor-pointer rounded-xl bg-slate-100 text-xs font-bold text-slate-800 transition-colors hover:bg-purple-50 hover:text-purple-700"
+                    >
+                      Все результаты в каталоге
+                    </button>
+                  </div>
+                ) : (
+                  <div className="py-6 text-center text-xs text-slate-500">
+                    По запросу «{searchQuery}» ничего не найдено
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </div>
