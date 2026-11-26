@@ -194,7 +194,7 @@ export const Header: React.FC = () => {
       </div>
 
       {/* Main Header Row */}
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3 sm:gap-6 sm:px-6 md:flex-nowrap md:justify-between">
+      <div className="relative mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3 sm:gap-6 sm:px-6 md:flex-nowrap md:justify-between">
         {/* Brand Logo with actual uploaded image */}
         <button
           onClick={() => {
@@ -471,7 +471,7 @@ export const Header: React.FC = () => {
           {isLoggedIn && (
             <>
               {/* Notifications Dropdown */}
-              <div ref={notifContainerRef} className="relative">
+              <div ref={notifContainerRef} className="md:relative">
                 <button
                   onClick={() => {
                     if (!isNotificationsOpen) loadNotifications();
@@ -490,7 +490,7 @@ export const Header: React.FC = () => {
                 </button>
 
                 {isNotificationsOpen && (
-                  <div className="animate-in fade-in absolute top-full right-0 z-50 mt-2 w-80 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl duration-150 sm:w-96">
+                  <div className="animate-in fade-in absolute inset-x-4 top-full z-50 mt-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl duration-150 sm:inset-x-6 md:right-0 md:left-auto md:w-96">
                     <div className="mb-2 flex items-center justify-between border-b border-slate-100 pb-3">
                       <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
                         <span>Уведомления</span>
@@ -604,7 +604,7 @@ export const Header: React.FC = () => {
 
           {/* User Profile / Phone OTP Login Drawer Trigger (Icon only without text) */}
           {isLoggedIn && (
-            <div ref={userMenuRef} className="relative">
+            <div ref={userMenuRef} className="md:relative">
               <button
                 onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
                 className="relative flex cursor-pointer items-center justify-center rounded-full p-2.5 text-slate-700 transition-colors hover:bg-slate-100 hover:text-purple-700"
@@ -616,7 +616,7 @@ export const Header: React.FC = () => {
 
               {/* Account Quick Dropdown */}
               {isUserMenuOpen && (
-                <div className="animate-in fade-in slide-in-from-top-2 absolute top-full right-0 z-50 mt-2 w-64 space-y-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl duration-150">
+                <div className="animate-in fade-in slide-in-from-top-2 absolute inset-x-4 top-full z-50 mt-2 space-y-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl duration-150 sm:inset-x-6 md:right-0 md:left-auto md:w-64">
                   <div className="rounded-xl border border-purple-100 bg-purple-50/70 p-2.5">
                     <div className="truncate text-xs font-black text-slate-900">
                       {currentUser?.name || 'Пользователь CVL'}
