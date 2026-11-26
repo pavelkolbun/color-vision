@@ -194,7 +194,7 @@ export const Header: React.FC = () => {
       </div>
 
       {/* Main Header Row */}
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:gap-6 sm:px-6">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3 sm:gap-6 sm:px-6 md:flex-nowrap md:justify-between">
         {/* Brand Logo with actual uploaded image */}
         <button
           onClick={() => {
@@ -341,7 +341,10 @@ export const Header: React.FC = () => {
         </div>
 
         {/* Longer Search Bar */}
-        <div ref={searchContainerRef} className="relative max-w-xl flex-1 lg:max-w-3xl">
+        <div
+          ref={searchContainerRef}
+          className="relative order-last basis-full md:order-none md:max-w-xl md:flex-1 md:basis-auto lg:max-w-3xl"
+        >
           <div className="relative">
             <Search className="absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
@@ -464,7 +467,7 @@ export const Header: React.FC = () => {
 
         {/* Right Action Icons. A guest sees favorites (leads to sign-in), the cart and the sign-in button;
             notifications and the account menu are for signed-in users. */}
-        <div className="flex flex-shrink-0 items-center gap-1.5 sm:gap-2.5">
+        <div className="ml-auto flex flex-shrink-0 items-center gap-1.5 sm:gap-2.5 md:ml-0">
           {isLoggedIn && (
             <>
               {/* Notifications Dropdown */}
