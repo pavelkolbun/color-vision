@@ -63,8 +63,14 @@ export const HeroSlider: React.FC = () => {
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-slate-950/25" />
       </div>
 
-      {/* Foreground Content Container aligned with site grid */}
-      <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-between px-4 py-8 sm:px-6 sm:py-12 md:py-14">
+      {/* Весь слайд кликабелен: ссылка-подложка под контентом. Для клавиатуры и скринридеров
+          остаётся кнопка слайда, поэтому здесь aria-hidden и tabIndex=-1 */}
+      {slide.buttonLink && (
+        <Link href={slide.buttonLink} aria-hidden tabIndex={-1} className="absolute inset-0 z-[5]" />
+      )}
+
+      {/* Foreground Content Container aligned with site grid; клики по пустым местам и тексту уходят в ссылку-подложку */}
+      <div className="pointer-events-none relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-between px-4 py-8 sm:px-6 sm:py-12 md:py-14">
         <div />
 
         {/* Title & Copy */}
@@ -88,7 +94,7 @@ export const HeroSlider: React.FC = () => {
           )}
 
           {/* Action Buttons */}
-          <div className="flex flex-wrap items-center gap-3 pt-2">
+          <div className="pointer-events-auto flex flex-wrap items-center gap-3 pt-2">
             {slide.buttonText && slide.buttonLink && (
               <Link
                 href={slide.buttonLink}
@@ -115,7 +121,7 @@ export const HeroSlider: React.FC = () => {
         {count > 1 && (
           <div className="flex items-center justify-between pt-4">
             {/* Dots */}
-            <div className="flex items-center gap-2">
+            <div className="pointer-events-auto flex items-center gap-2">
               {slides.map((s, idx) => (
                 <button
                   key={s.id}
