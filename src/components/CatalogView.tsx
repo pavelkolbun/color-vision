@@ -155,11 +155,11 @@ export const CatalogView: React.FC = () => {
           onViewAll={() => router.push(catalogPath({ collections: ['Искусство'] }))}
         />
 
-        {/* News teaser */}
-        <HomeNewsBlock />
-
         {/* Loyalty club teaser */}
         <BonusClubSection variant="home" />
+
+        {/* News teaser */}
+        <HomeNewsBlock />
       </div>
     </div>
   );
