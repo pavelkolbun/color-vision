@@ -44,6 +44,29 @@ const MenuRow: React.FC<{ label: string; onClick: () => void }> = ({ label, onCl
   </button>
 );
 
+// Header action: icon on top, small caption below. The caption is hidden on the narrowest screens,
+// where the header has no room for it and the bottom nav already carries labels.
+const headerActionClass =
+  'relative flex cursor-pointer flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 text-slate-700 transition-colors hover:bg-slate-100 hover:text-purple-700';
+
+const HeaderActionContent: React.FC<{ icon: React.ElementType; label: string; count?: number }> = ({
+  icon: Icon,
+  label,
+  count = 0,
+}) => (
+  <>
+    <span className="relative">
+      <Icon className="h-5 w-5" />
+      {count > 0 && (
+        <span className="absolute -top-1.5 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-purple-600 px-1 text-[10px] leading-none font-black text-white">
+          {count > 99 ? '99+' : count}
+        </span>
+      )}
+    </span>
+    <span className="hidden text-[11px] leading-none font-medium xl:block">{label}</span>
+  </>
+);
+
 export const Header: React.FC = () => {
   const {
     setActiveTab,
@@ -307,7 +330,7 @@ export const Header: React.FC = () => {
         {/* Longer Search Bar */}
         <div
           ref={searchContainerRef}
-          className="relative order-last basis-full md:order-none md:max-w-xl md:flex-1 md:basis-auto lg:max-w-3xl"
+          className="order-last basis-full md:order-none lg:relative md:max-w-xl md:flex-1 md:basis-auto lg:max-w-3xl"
         >
           <div className="relative">
             <Search className="absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -334,7 +357,7 @@ export const Header: React.FC = () => {
 
           {/* Autocomplete Dropdown */}
           {isSearchFocused && searchQuery.trim() && (
-            <div className="animate-in fade-in slide-in-from-top-2 absolute top-full right-0 left-0 z-50 mt-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl duration-150">
+            <div className="animate-in fade-in slide-in-from-top-2 absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-8rem)] overflow-y-auto border-y border-slate-200 bg-white p-4 shadow-2xl duration-150 lg:mt-2 lg:max-h-none lg:overflow-visible lg:rounded-2xl lg:border-x">
               <div>
                 <div className="px-2 pb-2 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
                   {suggestions.status === 'loading' ? 'Ищем…' : `Результаты поиска (${searchResults.length})`}
@@ -407,16 +430,11 @@ export const Header: React.FC = () => {
                     if (!isNotificationsOpen) loadNotifications();
                     setIsNotificationsOpen(!isNotificationsOpen);
                   }}
-                  className="relative cursor-pointer rounded-full p-2.5 text-slate-700 transition-colors hover:bg-slate-100 hover:text-purple-700"
+                  className={headerActionClass}
                   title="Уведомления"
-                  aria-label="Уведомления"
+                  aria-label={unreadNotificationsCount > 0 ? `Уведомления: ${unreadNotificationsCount}` : 'Уведомления'}
                 >
-                  <Bell className="h-5 w-5" />
-                  {unreadNotificationsCount > 0 && (
-                    <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-purple-600 text-[10px] font-black text-white">
-                      {unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}
-                    </span>
-                  )}
+                  <HeaderActionContent icon={Bell} label="Уведомления" count={unreadNotificationsCount} />
                 </button>
 
                 {isNotificationsOpen && (
@@ -520,16 +538,11 @@ export const Header: React.FC = () => {
               setActiveTab('favorites');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="relative cursor-pointer rounded-full p-2.5 text-slate-700 transition-colors hover:bg-slate-100 hover:text-purple-700"
+            className={headerActionClass}
             title="Избранное"
             aria-label={isLoggedIn && favorites.length > 0 ? `Избранное: ${favorites.length}` : 'Избранное'}
           >
-            <Heart className="h-5 w-5" />
-            {isLoggedIn && favorites.length > 0 && (
-              <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-purple-600 px-1 text-[10px] font-black text-white shadow-xs">
-                {favorites.length > 99 ? '99+' : favorites.length}
-              </span>
-            )}
+            <HeaderActionContent icon={Heart} label="Избранное" count={isLoggedIn ? favorites.length : 0} />
           </button>
 
           {/* User Profile / Phone OTP Login Drawer Trigger (Icon only without text) */}
@@ -537,11 +550,11 @@ export const Header: React.FC = () => {
             <div ref={userMenuRef} className="md:relative">
               <button
                 onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                className="relative flex cursor-pointer items-center justify-center rounded-full p-2.5 text-slate-700 transition-colors hover:bg-slate-100 hover:text-purple-700"
+                className={headerActionClass}
                 title={currentUser?.name || 'Мой аккаунт'}
                 aria-label={currentUser?.name || 'Мой аккаунт'}
               >
-                <UserIcon className="h-5 w-5" />
+                <HeaderActionContent icon={UserIcon} label="Профиль" />
               </button>
 
               {/* Account Quick Dropdown */}
@@ -627,27 +640,22 @@ export const Header: React.FC = () => {
           {!isLoggedIn && (
             <button
               onClick={() => setIsAuthModalOpen(true)}
-              className="relative cursor-pointer rounded-full p-2.5 text-slate-700 transition-colors hover:bg-slate-100 hover:text-purple-700"
+              className={headerActionClass}
               title="Войти"
               aria-label="Войти"
             >
-              <UserIcon className="h-5 w-5" />
+              <HeaderActionContent icon={UserIcon} label="Профиль" />
             </button>
           )}
 
           {/* Cart Button */}
           <button
             onClick={() => setIsCartOpen(true)}
-            className="relative cursor-pointer rounded-full p-2.5 text-slate-700 transition-colors hover:bg-slate-100 hover:text-purple-700"
+            className={headerActionClass}
             title="Корзина"
-            aria-label="Корзина"
+            aria-label={cartTotalCount > 0 ? `Корзина: ${cartTotalCount}` : 'Корзина'}
           >
-            <ShoppingBag className="h-5 w-5" />
-            {cartTotalCount > 0 && (
-              <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-purple-600 text-[10px] font-black text-white shadow-xs">
-                {cartTotalCount}
-              </span>
-            )}
+            <HeaderActionContent icon={ShoppingBag} label="Корзина" count={cartTotalCount} />
           </button>
         </div>
       </div>
