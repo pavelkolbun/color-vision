@@ -8,6 +8,7 @@ import { RotateCcw, Sparkles, Gift, Smartphone } from 'lucide-react';
 import { HeroSlider } from './HeroSlider';
 import { StoriesBar } from './StoriesBar';
 import { CategoryProductSlider } from './CategoryProductSlider';
+import { HomeBestsellersBlock } from './home/HomeBestsellersBlock';
 import { HomeNewsBlock } from './home/HomeNewsBlock';
 import { BonusClubSection } from './BonusClubSection';
 import { catalogPath } from '../lib/catalogFilters';
@@ -18,7 +19,6 @@ export const CatalogView: React.FC = () => {
   const router = useRouter();
 
   // Categorized product groups
-  const hitProducts = products.filter((p) => p.badges?.includes('Хит продаж') || p.rating >= 4.9);
   const photoMosaicProducts = products.filter((p) => p.collection === 'DIY Портреты' || p.badges?.includes('По фото'));
   const premiumProducts = products.filter((p) => p.size === '40×50' || p.collection === 'Премиум');
   const artProducts = products.filter((p) => p.collection === 'Искусство' || p.collection === 'Животные');
@@ -57,14 +57,7 @@ export const CatalogView: React.FC = () => {
 
       {/* 3. Category Product Sliders */}
       <div className="space-y-4 pt-4">
-        {/* Slider 1: Хиты продаж */}
-        <CategoryProductSlider
-          title="Хиты продаж"
-          subtitle="Самые популярные наборы алмазной мозаики по выбору покупателей"
-          products={hitProducts}
-          viewAllLabel="Все категории"
-          onViewAll={() => router.push(catalogPath())}
-        />
+        <HomeBestsellersBlock />
 
         {/* Slider 2: Мозаика по фото */}
         <CategoryProductSlider
